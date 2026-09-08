@@ -2,7 +2,7 @@
 //! slot-graph resolution, log append/replay, validation into the checklist,
 //! the fold traversal, and the draft lifecycle.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use types::{
     ChecklistEntry, ChecklistSeverity, ClearPreview, ClearedDecision, Decision, DecisionId,
@@ -155,6 +155,61 @@ impl<S> Engine<S> {
         Ok(state)
     }
 
+    /// Validate persisted choices in one traversal, including availability
+    /// at each decision. Unlike repeated append, this never clones/refolds
+    /// a large recorded-input history for every later choice.
+    fn validate_stored(&self, log: &[Decision]) -> Result<S, EngineError> {
+        let mut state = (self.new_state)();
+        let mut ids = BTreeSet::new();
+        let mut slots = BTreeSet::new();
+        for (index, decision) in log.iter().enumerate() {
+            let error = |message: String| EngineError::InvalidDecision {
+                index,
+                slot: decision.slot.clone(),
+                message,
+            };
+            if !ids.insert(&decision.id)
+                || !slots.insert(&decision.slot)
+                || decision.order as usize != index
+            {
+                return Err(error("duplicate decision or invalid order".into()));
+            }
+            let reg =
+                self.registration(&decision.slot)
+                    .ok_or_else(|| EngineError::UnknownSlot {
+                        index,
+                        slot: decision.slot.clone(),
+                    })?;
+            if (reg.unlock)(&state) != Availability::Open {
+                return Err(error(
+                    "choice was not available at this point in the build".into(),
+                ));
+            }
+            (reg.apply)(&mut state, decision).map_err(|e| error(e.message))?;
+        }
+        Ok(state)
+    }
+
+    /// Validate without constructing option catalogs or history labels.
+    pub fn revalidate(&self, log: &[Decision]) -> Result<Vec<ChecklistEntry>, EngineError> {
+        let state = self.validate_stored(log)?;
+        let mut entries = Vec::new();
+        for reg in &self.slots {
+            if self
+                .steps
+                .iter()
+                .any(|s| s.id == reg.step && (s.live)(&state))
+                && (reg.unlock)(&state) != Availability::Hidden
+            {
+                entries.extend((reg.validate)(
+                    &state,
+                    log.iter().find(|d| d.slot == reg.id),
+                ));
+            }
+        }
+        Ok(entries)
+    }
+
     /// Derive the sheet for a log (the materialized-sheet source of truth).
     pub fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError> {
         Ok((self.sheet)(&self.fold(log)?))
@@ -164,7 +219,7 @@ impl<S> Engine<S> {
     pub fn project(&self, log: &[Decision]) -> Result<ProjectionView, EngineError> {
         let state = self.fold(log)?;
         let mut checklist: Vec<ChecklistEntry> = Vec::new();
-        let mut slot_views: Vec<(StepId, SlotView)> = Vec::new();
+        let mut slot_views: BTreeMap<StepId, Vec<SlotView>> = BTreeMap::new();
         // Step liveness: only live steps render, and a dead step's slots
         // are neither rendered nor validated (they stay appendable — that
         // is what lets a ruleset keep a slot open to a route without ever
@@ -229,9 +284,10 @@ impl<S> Engine<S> {
             } else {
                 Vec::new()
             };
-            slot_views.push((
-                reg.step.clone(),
-                SlotView {
+            slot_views
+                .entry(reg.step.clone())
+                .or_default()
+                .push(SlotView {
                     id: reg.id.clone(),
                     label: reg.label.clone(),
                     kind,
@@ -242,19 +298,14 @@ impl<S> Engine<S> {
                     meters,
                     decision: decision.cloned(),
                     options,
-                },
-            ));
+                });
         }
 
         let steps = live
             .iter()
             .map(|st| {
                 let (id, title) = (&st.id, &st.title);
-                let slots: Vec<SlotView> = slot_views
-                    .iter()
-                    .filter(|(step, _)| step == id)
-                    .map(|(_, v)| v.clone())
-                    .collect();
+                let slots = slot_views.remove(id).unwrap_or_default();
                 // A pure fold over slot statuses: any Illegal wins; any
                 // required actionable gap shows Incomplete; required slots
                 // that exist but are locked mean Waiting — "nothing to do

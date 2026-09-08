@@ -70,6 +70,12 @@ impl Ruleset for Dnd5eRuleset {
     fn name_slot(&self) -> SlotId {
         SlotId::new(mechanics::SLOT_NAME)
     }
+    fn narrative_slots(&self) -> Vec<SlotId> {
+        vec![
+            SlotId::new(mechanics::SLOT_NAME),
+            SlotId::new(mechanics::SLOT_DESCRIPTION),
+        ]
+    }
     fn class_slot(&self) -> SlotId {
         SlotId::new(mechanics::SLOT_CLASS)
     }

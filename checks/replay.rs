@@ -1810,6 +1810,7 @@ fn golden_garrek_quick_build() {
 fn fixture_logs_match_golden_builders() {
     let engine = engine();
     for (name, log) in [
+        ("sylvenne-3", leveling::sylvenne_3(&engine)),
         ("torvald", torvald_log(&engine)),
         ("elyse", elyse_log(&engine)),
         ("krivvy", krivvy_log(&engine)),
@@ -1843,6 +1844,7 @@ fn regen_fixtures() {
     let dir = checks::workspace_root().join("checks/fixtures");
     std::fs::create_dir_all(&dir).unwrap();
     for (name, log) in [
+        ("sylvenne-3", leveling::sylvenne_3(&engine)),
         ("torvald", torvald_log(&engine)),
         ("elyse", elyse_log(&engine)),
         ("krivvy", krivvy_log(&engine)),
@@ -1868,8 +1870,17 @@ fn regen_fixtures() {
 fn fixture_sheets_match_replay() {
     let engine = engine();
     for name in [
-        "torvald", "elyse", "krivvy", "caelith", "fizzwick", "wenna", "bramble", "grashk", "maera",
+        "torvald",
+        "elyse",
+        "krivvy",
+        "caelith",
+        "fizzwick",
+        "wenna",
+        "bramble",
+        "grashk",
+        "maera",
         "garrek",
+        "sylvenne-3",
     ] {
         let dir = checks::workspace_root().join("checks/fixtures");
         let log: Vec<Decision> = serde_json::from_str(

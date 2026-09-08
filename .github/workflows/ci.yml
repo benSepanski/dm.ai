@@ -42,6 +42,8 @@ jobs:
           cargo test --workspace --no-run
           cargo build -p server
       - name: Test suite (includes checks/) with wall-time budget
+        env:
+          DMAI_SERVER_BIN: ${{ github.workspace }}/target/debug/server
         # < 20 s execution budget (architecture perf table). Compilation is
         # excluded — the suite was built in the previous step.
         run: |
@@ -51,6 +53,9 @@ jobs:
           elapsed=$((end - start))
           echo "test suite wall time: ${elapsed}s (budget 20s)"
           test "$elapsed" -lt 20
+
+      - name: Revision archive save budget
+        run: cargo test -p checks --test perf revision_archive_save_budget -- --ignored
 
       - name: WASM build
         # wasm-pack drops a .gitignore ('*') into the out-dir that would
@@ -136,8 +141,15 @@ jobs:
         run: npm run typecheck
       - name: Lint (no-explicit-any, no-restricted-imports)
         run: npm run lint
-      - name: Component tests
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build authority for server/WASM parity
+        run: cargo build -p server
+        working-directory: .
+      - name: Component and server/WASM parity tests
         run: npm test
+        env:
+          DMAI_SERVER_BIN: ${{ github.workspace }}/target/debug/server
 
   e2e:
     runs-on: ubuntu-latest

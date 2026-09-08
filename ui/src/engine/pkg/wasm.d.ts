@@ -132,7 +132,7 @@ export type SlotId = string;
 /**
  * A single character as fetched by ID.
  */
-export type CharacterView = ({ state: "draft" } & DraftView) | { state: "finalized"; id: CharacterId; sheet: SheetView; version_status: VersionStatus; version: number; next_level?: number } | { state: "leveling"; id: CharacterId; sheet: SheetView; draft: DraftView } | { state: "flagged_draft"; id: CharacterId; name: string; sheet: SheetView; version: number; status: VersionStatus };
+export type CharacterView = ({ state: "draft" } & DraftView) | { state: "finalized"; id: CharacterId; sheet: SheetView; version_status: VersionStatus; version: number; next_level?: number; revision_pending?: boolean } | { state: "leveling"; id: CharacterId; sheet: SheetView; draft: DraftView } | { state: "flagged_draft"; id: CharacterId; name: string; sheet: SheetView; version: number; status: VersionStatus };
 
 /**
  * A stable rules-data record ID, e.g. `ancestry.dwarf`.
@@ -341,6 +341,12 @@ export interface LevelUpRequest {
  * instantiated.
  */
 export interface WireTypeExports {
+    edit_request: EditRequest;
+    edit_outcome: EditOutcome;
+    edit_view: EditView;
+    history_page: HistoryPage;
+    history_detail: HistoryDetail;
+    saved_roll_page: SavedRollPage;
     roster: RosterView;
     campaign: CampaignView;
     declare_campaign_request: DeclareCampaignRequest;
@@ -539,6 +545,11 @@ export interface ChecklistEntry {
     source: string;
 }
 
+export interface ChoiceChange {
+    before: ClearedDecision | undefined;
+    after: ClearedDecision | undefined;
+}
+
 export interface ClearRequest {
     slot: SlotId;
     version: number;
@@ -569,6 +580,44 @@ export interface CreateCharacterRequest {
     name: string | undefined;
 }
 
+export interface EditLevel {
+    level: number;
+    choices: ClearedDecision[];
+}
+
+export interface EditOutcome {
+    /**
+     * saved | already_applied | conflict
+     */
+    outcome: string;
+    message: string | undefined;
+    view: EditView;
+}
+
+export interface EditRequest {
+    operation_id: string;
+    version: number;
+    session: string | undefined;
+    action: EditAction;
+}
+
+export interface EditView {
+    id: CharacterId;
+    version: number;
+    baseline: SheetView;
+    session: string | undefined;
+    target_level: number;
+    current_level: number;
+    draft: DraftView | undefined;
+    candidate: SheetView | undefined;
+    deltas: SheetDiff[];
+    changed_choices: ChoiceChange[];
+    levels: EditLevel[];
+    reference: EditLevel[];
+    narrative: SlotView[];
+    blocked: string | undefined;
+}
+
 export interface FinalizeRequest {
     version: number;
 }
@@ -576,6 +625,39 @@ export interface FinalizeRequest {
 export interface GameOption {
     id: string;
     name: string;
+}
+
+export interface HistoryDetail {
+    summary: HistorySummary;
+    baseline: SheetView;
+    candidate: SheetView;
+    deltas: SheetDiff[];
+    changes: ChoiceChange[];
+    operations: HistoryOperation[];
+    next: number | undefined;
+}
+
+export interface HistoryOperation {
+    id: string;
+    action: string;
+    at_millis: number;
+    removed: Decision[];
+    added: Decision[];
+    changes: ChoiceChange[];
+}
+
+export interface HistoryPage {
+    entries: HistorySummary[];
+    next: number | undefined;
+    cloned_from: string | undefined;
+}
+
+export interface HistorySummary {
+    sequence: number;
+    outcome: string;
+    reason: string;
+    at_millis: number;
+    rules_version: string;
 }
 
 export interface OptionView {
@@ -622,6 +704,7 @@ export interface RosterEntry {
      * Rules-data version flag — computed at load, never written by it.
      */
     version: VersionStatus;
+    revision_pending?: boolean;
 }
 
 export interface RosterProblem {
@@ -652,6 +735,16 @@ export interface RosterView {
      * none (the roster then shows no quick-build control).
      */
     quick_build?: ClassOption;
+}
+
+export interface SavedRoll {
+    record: string;
+    choice: ClearedDecision;
+}
+
+export interface SavedRollPage {
+    rolls: SavedRoll[];
+    next: number | undefined;
 }
 
 export interface SheetSection {
@@ -722,9 +815,11 @@ export type ChecklistSeverity = "incomplete" | "illegal";
 
 export type ClearOutcome = { outcome: "cleared"; draft: DraftView; preview: ClearPreview } | { outcome: "conflict"; current: DraftView };
 
-export type EngineRequest = { request: "project"; log: Decision[] } | { request: "preview"; log: Decision[]; candidate: DecisionInput } | { request: "clear_preview"; log: Decision[]; slot: SlotId };
+export type EditAction = { kind: "start"; level: number } | { kind: "reopen"; level: number } | { kind: "confirm"; decision: DecisionInput } | { kind: "clear"; slot: SlotId } | { kind: "roll"; slot: SlotId } | { kind: "reuse"; slot: SlotId; record: string } | { kind: "continue" } | { kind: "apply"; reason: string } | { kind: "cancel" } | { kind: "step"; step: StepId } | { kind: "details"; changes: DecisionInput[] };
 
-export type EngineResponse = { response: "projection"; projection: ProjectionView } | { response: "clear_preview"; preview: ClearPreview } | { response: "error"; message: string };
+export type EngineRequest = { request: "project"; log: Decision[] } | { request: "preview"; log: Decision[]; candidate: DecisionInput } | { request: "edit_preview"; log: Decision[]; candidates: DecisionInput[] } | { request: "reopen"; log: Decision[]; level: number } | { request: "validate_levels"; log: Decision[] } | { request: "clear_preview"; log: Decision[]; slot: SlotId };
+
+export type EngineResponse = { response: "projection"; projection: ProjectionView } | { response: "clear_preview"; preview: ClearPreview } | { response: "reopened"; log: Decision[]; boundary: number } | { response: "valid" } | { response: "error"; message: string };
 
 export type FillRemainingOutcome = { outcome: "filled"; draft: DraftView; unresolved: UnresolvedSuggestion[] } | { outcome: "conflict"; current: DraftView };
 

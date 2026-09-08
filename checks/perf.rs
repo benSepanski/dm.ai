@@ -220,3 +220,128 @@ fn fold_of_level_3_logs_is_under_5ms() {
         "level-3 fold took {per_run:?} per run — budget is 5 ms"
     );
 }
+
+#[test]
+#[allow(clippy::disallowed_methods)]
+fn revision_full_validation_with_thousand_sets_is_under_20ms() {
+    let rs = ruleset_dnd5e::embedded();
+    let mut log: Vec<Decision> = serde_json::from_str(
+        &std::fs::read_to_string(
+            checks::workspace_root().join("checks/fixtures/ysolde-3.log.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let roll = log
+        .iter_mut()
+        .find_map(|d| match &mut d.selection {
+            types::Selection::Rolled(sets) => Some(sets),
+            _ => None,
+        })
+        .unwrap();
+    let set = roll.last().unwrap().clone();
+    roll.resize(1000, set);
+    for _ in 0..5 {
+        engine_core::revision::validate_levels(rs.as_ref(), &log).unwrap();
+    }
+    let start = std::time::Instant::now();
+    for _ in 0..100 {
+        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log)).unwrap();
+    }
+    let mean = start.elapsed() / 100;
+    eprintln!("full validation and projection: {mean:?}");
+    assert!(
+        mean < std::time::Duration::from_millis(20),
+        "validation took {mean:?}"
+    );
+}
+
+#[path = "revision_helpers.rs"]
+mod revision_perf;
+#[test]
+#[ignore = "large archive filesystem budget runs in its own CI step"]
+#[allow(clippy::disallowed_methods)]
+fn revision_archive_save_budget() {
+    use revision_perf as r;
+    use serde_json::{json, Value};
+    let dir = tempfile::tempdir().unwrap();
+    let id = r::fixture(dir.path(), "pf2e", "torvald");
+    let c = reqwest::blocking::Client::new();
+    {
+        let s = checks::TestServer::spawn(dir.path());
+        let mut v = r::view(&c, &s, &id);
+        r::apply(
+            &c,
+            &s,
+            &id,
+            &mut v,
+            "large-details",
+            json!({"kind":"details","changes":[r::field("pf2e.details.description","A recorded character note.")]}),
+        );
+    }
+    let mut doc = r::lv::read_doc(dir.path(), &id);
+    let template = doc["revision_history"][0].clone();
+    let mut history = Vec::new();
+    for n in 0..100 {
+        let mut e = template.clone();
+        e["sequence"] = json!(n + 1);
+        e["revision"]["session"] = json!(format!("op-{n}-0"));
+        let op = e["revision"]["operations"][0].clone();
+        let mut operations = Vec::new();
+        for i in 0..10 {
+            let mut o = op.clone();
+            let key = format!("op-{n}-{i}");
+            o["id"] = json!(key);
+            let mut payload: Value = serde_json::from_str(o["payload"].as_str().unwrap()).unwrap();
+            payload["operation_id"] = json!(key);
+            if i > 0 {
+                payload["session"] = json!(format!("op-{n}-0"));
+                payload["action"] = json!({"kind":"confirm","decision":r::field("pf2e.details.description","A recorded character note.")});
+                o["action"] = json!("confirm");
+            }
+            o["payload"] = json!(serde_json::to_string(&payload).unwrap());
+            operations.push(o);
+        }
+        e["revision"]["operations"] = json!(operations);
+        history.push(e);
+    }
+    doc["revision_history"] = json!(history);
+    let bytes = serde_json::to_vec_pretty(&doc).unwrap();
+    assert!(
+        bytes.len() >= 5 * 1024 * 1024,
+        "archive fixture has {} bytes",
+        bytes.len()
+    );
+    eprintln!("archive fixture: {} bytes", bytes.len());
+    std::fs::write(dir.path().join(format!("characters/{id}.json")), bytes).unwrap();
+    let s = checks::TestServer::spawn(dir.path());
+    let mut v = r::view(&c, &s, &id);
+    r::apply(
+        &c,
+        &s,
+        &id,
+        &mut v,
+        "warm",
+        json!({"kind":"details","changes":[r::field("pf2e.details.name","Warm")]}),
+    );
+    let start = std::time::Instant::now();
+    for n in 0..10 {
+        r::apply(
+            &c,
+            &s,
+            &id,
+            &mut v,
+            &format!("measure-{n}"),
+            json!({"kind":"details","changes":[r::field("pf2e.details.name",&format!("Measured {n}"))]}),
+        );
+    }
+    let mean = start.elapsed() / 10;
+    eprintln!("archive mutation mean: {mean:?}");
+    assert!(
+        mean < std::time::Duration::from_millis(500),
+        "archive save took {mean:?}"
+    );
+}
+
+#[path = "leveling_helpers.rs"]
+pub(crate) mod leveling;

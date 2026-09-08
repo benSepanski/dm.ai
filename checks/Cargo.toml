@@ -100,3 +100,7 @@ proptest = { workspace = true }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "edits"
+path = "edits.rs"

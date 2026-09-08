@@ -1,0 +1,9 @@
+{
+  "id": "choose-roll",
+  "slot": "dnd5e.level.3.hit-points",
+  "selection": {
+    "kind": "option",
+    "value": "hp.roll"
+  },
+  "source": "player"
+}

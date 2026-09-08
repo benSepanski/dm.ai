@@ -20,6 +20,10 @@ import type {
 } from './engine';
 import { newDecisionId } from './log';
 
+export class ApiFailure extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     headers: { 'content-type': 'application/json' },
@@ -35,7 +39,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Non-JSON error body; keep the status line.
     }
-    throw new Error(message);
+    throw new ApiFailure(message, response.status);
   }
   if (response.status === 204) {
     return undefined as T;
@@ -208,4 +212,23 @@ export function resolveVersion(
     method: 'POST',
     body: JSON.stringify({ version }),
   });
+}
+
+export function fetchEdits(id: string): Promise<import('./engine').EditView> {
+  return request(`/api/characters/${encodeURIComponent(id)}/edits`);
+}
+export function mutateEdit(id: string, body: import('./engine').EditRequest): Promise<import('./engine').EditOutcome> {
+  return request(`/api/characters/${encodeURIComponent(id)}/edits`, {method:'POST', body:JSON.stringify(body)});
+}
+export function fetchHistory(id: string, before?: number): Promise<import('./engine').HistoryPage> {
+  return request(`/api/characters/${encodeURIComponent(id)}/history${before === undefined ? '' : `?before=${before}`}`);
+}
+export function fetchHistoryDetail(id: string, sequence: number, offset = 0): Promise<import('./engine').HistoryDetail> {
+  return request(`/api/characters/${encodeURIComponent(id)}/history/${sequence}?offset=${offset}`);
+}
+export function fetchSavedRolls(id: string, offset = 0): Promise<import('./engine').SavedRollPage> {
+  return request(`/api/characters/${encodeURIComponent(id)}/edits/rolls?offset=${offset}`);
+}
+export function fetchVersionHistory(id: string): Promise<Array<{action:string;from:string;to:string;at_millis:number;note:string;superseded_values:import('./engine').SheetDiff[];cleared_decisions:import('./engine').Decision[]}>> {
+  return request(`/api/characters/${encodeURIComponent(id)}/version-history`);
 }

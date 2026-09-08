@@ -10,7 +10,7 @@ use checks::TestServer;
 use serde_json::{json, Value};
 
 #[path = "leveling_helpers.rs"]
-mod leveling;
+pub(crate) mod leveling;
 
 /// Deterministic pseudo-randomness (no rand dependency, reproducible runs).
 struct Lcg(u64);
@@ -875,4 +875,150 @@ fn rolls_under_sigkill_are_prior_or_next_state() {
         roster["problems"].as_array().unwrap().is_empty(),
         "{roster}"
     );
+}
+
+#[path = "revision_helpers.rs"]
+mod revision_checks;
+
+/// Every new lifecycle write is one complete document, including its receipt.
+/// Killing before acknowledgment may leave either version; a retry reconciles
+/// both possibilities and preserves the baseline until publication.
+fn revision_lifecycle_under_sigkill(kind: &str) {
+    use revision_checks as r;
+    let c = reqwest::blocking::Client::builder()
+        .timeout(std::time::Duration::from_secs(2))
+        .build()
+        .unwrap();
+    for delay in [0, 3, 10] {
+        let dir = tempfile::tempdir().unwrap();
+        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let mut s = TestServer::spawn(dir.path());
+        let mut v = r::view(&c, &s, &id);
+        if kind != "start" && kind != "details" {
+            r::apply(
+                &c,
+                &s,
+                &id,
+                &mut v,
+                "setup",
+                json!({"kind":"start","level":if kind=="continue"{2}else{3}}),
+            );
+        }
+        if kind == "roll" {
+            r::apply(
+                &c,
+                &s,
+                &id,
+                &mut v,
+                "choose-roll",
+                json!({"kind":"confirm","decision":{"id":"choose-roll","slot":"dnd5e.level.3.hit-points","selection":{"kind":"option","value":"hp.roll"},"source":"player"}}),
+            );
+        }
+        let action = match kind {
+            "start" => json!({"kind":"start","level":2}),
+            "confirm" => {
+                let sl = v["draft"]["projection"]["steps"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|s| s["slots"].as_array().unwrap())
+                    .find(|s| s["decision"]["selection"]["kind"] == "option")
+                    .unwrap();
+                json!({"kind":"confirm","decision":sl["decision"]})
+            }
+            "roll" => {
+                let sl = v["draft"]["projection"]["steps"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .flat_map(|s| s["slots"].as_array().unwrap())
+                    .find(|s| s["kind"]["kind"] == "roll")
+                    .unwrap();
+                json!({"kind":"roll","slot":sl["id"]})
+            }
+            "reopen" => json!({"kind":"reopen","level":1}),
+            "apply" => json!({"kind":"apply","reason":"crash recovery"}),
+            "details" => {
+                json!({"kind":"details","changes":[r::field("dnd5e.details.name","Crash-safe name")]})
+            }
+            _ => json!({"kind":kind}),
+        };
+        let q = r::body(&v, "in-flight", action);
+        let previous = r::lv::read_doc(dir.path(), &id);
+        let fire = std::thread::spawn({
+            let c = c.clone();
+            let url = format!("{}/api/characters/{id}/edits", s.url);
+            let q = q.clone();
+            move || {
+                c.post(url)
+                    .json(&q)
+                    .send()
+                    .ok()
+                    .map(|r| r.status().as_u16())
+            }
+        });
+        std::thread::sleep(std::time::Duration::from_millis(delay));
+        s.kill();
+        let ack = fire.join().unwrap();
+        let s = TestServer::spawn(dir.path());
+        let saved = r::lv::read_doc(dir.path(), &id);
+        let old = previous["draft_version"].as_u64().unwrap();
+        let now = saved["draft_version"].as_u64().unwrap();
+        assert!(now == old || now == old + 1, "{kind}");
+        if ack == Some(200) {
+            assert_eq!(now, old + 1, "acknowledged {kind} lost");
+        }
+        if now == old {
+            assert_eq!(saved, previous);
+        }
+        let (code, result) = r::post(&c, &s, &id, q.clone());
+        assert_eq!(code, 200, "{kind}: {result}");
+        let (code, retry) = r::post(&c, &s, &id, q);
+        assert_eq!(code, 200, "{kind}: {retry}");
+        assert_eq!(retry["outcome"], "already_applied");
+        assert_eq!(retry["view"]["version"], old + 1);
+        assert_eq!(TestServer::run_verify(dir.path(), &[]).0, 0, "{kind}");
+    }
+}
+
+// Independent lifecycle cases let the standard test runner schedule them,
+// while each still exercises all three interrupt delays and exact receipts.
+#[test]
+fn revision_start_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("start");
+}
+
+#[test]
+fn revision_confirm_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("confirm");
+}
+
+#[test]
+fn revision_roll_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("roll");
+}
+
+#[test]
+fn revision_continue_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("continue");
+}
+
+#[test]
+fn revision_reopen_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("reopen");
+}
+
+#[test]
+fn revision_apply_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("apply");
+}
+
+#[test]
+fn revision_cancel_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("cancel");
+}
+
+#[test]
+fn revision_details_under_sigkill_is_old_or_complete_next_state() {
+    revision_lifecycle_under_sigkill("details");
 }

@@ -1,0 +1,364 @@
+{
+  "name": "Sylvenne",
+  "summary": [
+    "Elf (Arctic Elf) Wizard 3",
+    "Medium · Speed 35 feet · low-light vision"
+  ],
+  "sections": [
+    {
+      "title": "Attributes",
+      "entries": [
+        {
+          "label": "Strength",
+          "value": "+0",
+          "detail": null
+        },
+        {
+          "label": "Dexterity",
+          "value": "+2",
+          "detail": "+1 ancestry, +1 free boost"
+        },
+        {
+          "label": "Constitution",
+          "value": "+0",
+          "detail": "+1 free boost, -1 ancestry flaw"
+        },
+        {
+          "label": "Intelligence",
+          "value": "+4",
+          "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+        },
+        {
+          "label": "Wisdom",
+          "value": "+2",
+          "detail": "+1 ancestry, +1 free boost"
+        },
+        {
+          "label": "Charisma",
+          "value": "+1",
+          "detail": "+1 background"
+        }
+      ]
+    },
+    {
+      "title": "Defense",
+      "entries": [
+        {
+          "label": "Hit Points",
+          "value": "24",
+          "detail": "6 ancestry + (6 class + 0 Con) × 3 levels"
+        },
+        {
+          "label": "Armor Class",
+          "value": "17",
+          "detail": "10 + 2 Dex + 5 trained unarmored"
+        },
+        {
+          "label": "Fortitude",
+          "value": "+5",
+          "detail": "5 trained + 0 Con"
+        },
+        {
+          "label": "Reflex",
+          "value": "+7",
+          "detail": "5 trained + 2 Dex"
+        },
+        {
+          "label": "Will",
+          "value": "+9",
+          "detail": "7 expert + 2 Wis"
+        },
+        {
+          "label": "Perception",
+          "value": "+7",
+          "detail": "5 trained + 2 Wis (initiative)"
+        },
+        {
+          "label": "Class DC",
+          "value": "19",
+          "detail": "10 + 5 trained + 4 Int"
+        }
+      ]
+    },
+    {
+      "title": "Attacks",
+      "entries": [
+        {
+          "label": "Fist",
+          "value": "+7 · 1d4 B",
+          "detail": "5 trained + 2 Dex · agile, finesse, nonlethal, unarmed"
+        },
+        {
+          "label": "Staff",
+          "value": "+5 · 1d4 B",
+          "detail": "5 trained (simple) + 0 Str · monk, two-hand 1d8"
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "entries": [
+        {
+          "label": "Acrobatics",
+          "value": "+2",
+          "detail": "0 untrained + 2 Dex"
+        },
+        {
+          "label": "Arcana",
+          "value": "+11",
+          "detail": "7 expert + 4 Int · from Wizard · 1 skill increase"
+        },
+        {
+          "label": "Athletics",
+          "value": "+0",
+          "detail": "0 untrained + 0 Str"
+        },
+        {
+          "label": "Crafting",
+          "value": "+9",
+          "detail": "5 trained + 4 Int · from Background: Artisan"
+        },
+        {
+          "label": "Deception",
+          "value": "+6",
+          "detail": "5 trained + 1 Cha · from Wizard"
+        },
+        {
+          "label": "Diplomacy",
+          "value": "+6",
+          "detail": "5 trained + 1 Cha · from Wizard"
+        },
+        {
+          "label": "Intimidation",
+          "value": "+1",
+          "detail": "0 untrained + 1 Cha"
+        },
+        {
+          "label": "Medicine",
+          "value": "+2",
+          "detail": "0 untrained + 2 Wis"
+        },
+        {
+          "label": "Nature",
+          "value": "+7",
+          "detail": "5 trained + 2 Wis · from Wizard"
+        },
+        {
+          "label": "Occultism",
+          "value": "+9",
+          "detail": "5 trained + 4 Int · from Wizard"
+        },
+        {
+          "label": "Performance",
+          "value": "+1",
+          "detail": "0 untrained + 1 Cha"
+        },
+        {
+          "label": "Religion",
+          "value": "+2",
+          "detail": "0 untrained + 2 Wis"
+        },
+        {
+          "label": "Society",
+          "value": "+9",
+          "detail": "5 trained + 4 Int · from Wizard"
+        },
+        {
+          "label": "Stealth",
+          "value": "+7",
+          "detail": "5 trained + 2 Dex · from Wizard"
+        },
+        {
+          "label": "Survival",
+          "value": "+2",
+          "detail": "0 untrained + 2 Wis"
+        },
+        {
+          "label": "Thievery",
+          "value": "+2",
+          "detail": "0 untrained + 2 Dex"
+        }
+      ]
+    },
+    {
+      "title": "Features",
+      "entries": [
+        {
+          "label": "Low-Light Vision",
+          "value": "Elf ancestry",
+          "detail": "You can see in dim light as though it were bright light, so you ignore the concealed condition due to dim light."
+        },
+        {
+          "label": "Arctic Elf",
+          "value": "heritage",
+          "detail": "You gain cold resistance equal to half your level (minimum 1), and you treat environmental cold effects as if they were one step less extreme."
+        },
+        {
+          "label": "Unwavering Mien",
+          "value": "ancestry feat",
+          "detail": "Your mystic control is difficult to disrupt. Reduce the duration of mental effects on you by 1 round (a 1-round effect is negated). You still get a saving throw against sleep effects even when asleep, and improve their outcome by one degree."
+        },
+        {
+          "label": "Arcane Spellcasting",
+          "value": "Wizard feature",
+          "detail": "You cast spells of the arcane tradition using the Cast a Spell activity. At 1st level you can prepare two 1st-rank spells and five cantrips each morning from your spellbook, plus one extra curriculum cantrip and one extra curriculum spell of each rank you can cast from your arcane school."
+        },
+        {
+          "label": "Arcane Thesis",
+          "value": "Wizard feature",
+          "detail": "During your studies you produced a thesis of unique magical research; you gain a special benefit depending on its topic."
+        },
+        {
+          "label": "Arcane School",
+          "value": "Wizard feature",
+          "detail": "You choose the arcane school where you learned your magic; it grants a school spell (a focus spell you cast with your pool of 1 Focus Point) and extra curriculum spells and slots."
+        },
+        {
+          "label": "Arcane Bond",
+          "value": "Wizard feature",
+          "detail": "You place some of your magical power in a bonded item, designated each day during preparations; you gain the Drain Bonded Item free action to recover an expended spell once per day."
+        },
+        {
+          "label": "Spellbook",
+          "value": "Wizard feature",
+          "detail": "Your spellbook contains your choice of 10 arcane cantrips and five 1st-rank arcane spells, plus two more 1st-rank spells added from your school's curriculum."
+        },
+        {
+          "label": "Conceal Spell",
+          "value": "class feat (level 2)",
+          "detail": "Spellshape. If your next action is to Cast a Spell, the spell gains the subtle trait, hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting. The spell doesn't gain the subtle trait if it comes from a magic item."
+        },
+        {
+          "label": "Arcane Sense",
+          "value": "skill feat (level 2)",
+          "detail": "Your study of magic allows you to instinctively sense its presence. You can cast 1st-rank detect magic at will as an arcane innate spell. If you're a master in Arcana, the spell is heightened to 3rd rank; if you're legendary, to 4th rank."
+        },
+        {
+          "label": "Fleet",
+          "value": "general feat (level 3)",
+          "detail": "You move more quickly on foot. Your Speed increases by 5 feet."
+        },
+        {
+          "label": "Specialty Crafting",
+          "value": "skill feat — Artisan",
+          "detail": "You trained in a specific artisanal craft — perhaps as a blacksmith's apprentice toiling over the forge."
+        }
+      ]
+    },
+    {
+      "title": "Equipment",
+      "entries": [
+        {
+          "label": "Staff",
+          "value": "1 Bulk",
+          "detail": "Wizard Kit"
+        },
+        {
+          "label": "Adventurer's Pack",
+          "value": "1 Bulk",
+          "detail": "Wizard Kit"
+        },
+        {
+          "label": "Writing Set",
+          "value": "1 L",
+          "detail": "Wizard Kit"
+        },
+        {
+          "label": "Coins",
+          "value": "13 gp, 3 sp",
+          "detail": "15 gp starting wealth - 1 gp, 7 sp spent"
+        },
+        {
+          "label": "Bulk",
+          "value": "2 Bulk, 1 L",
+          "detail": "encumbered above 5 Bulk, maximum 10 Bulk"
+        }
+      ]
+    },
+    {
+      "title": "Spellcasting",
+      "entries": [
+        {
+          "label": "Tradition",
+          "value": "Arcane",
+          "detail": null
+        },
+        {
+          "label": "Spell attack",
+          "value": "+9",
+          "detail": "5 trained + 4 Int"
+        },
+        {
+          "label": "Spell DC",
+          "value": "19",
+          "detail": "10 + 5 trained + 4 Int"
+        },
+        {
+          "label": "Cantrips",
+          "value": "6/day",
+          "detail": "heightened to rank 2 (half level, rounded up) · includes 1 school cantrip (School of Battle Magic curriculum)"
+        },
+        {
+          "label": "Rank 1 slots",
+          "value": "4",
+          "detail": "includes 1 school slot (School of Battle Magic curriculum only)"
+        },
+        {
+          "label": "Rank 2 slots",
+          "value": "3",
+          "detail": "includes 1 school slot (School of Battle Magic curriculum only)"
+        },
+        {
+          "label": "Arcane thesis",
+          "value": "Spell Substitution",
+          "detail": null
+        },
+        {
+          "label": "Arcane school",
+          "value": "School of Battle Magic",
+          "detail": null
+        },
+        {
+          "label": "Focus pool",
+          "value": "1 Focus Point",
+          "detail": "focus spell: Force Bolt (from School of Battle Magic)"
+        },
+        {
+          "label": "Spellbook (cantrips)",
+          "value": "Caustic Blast, Detect Magic, Electric Arc, Figment, Frostbite, Gouging Claw, Ignition, Light, Message, Shield",
+          "detail": null
+        },
+        {
+          "label": "Spellbook (rank 1)",
+          "value": "Command, Fear, Grease, Jump, Sleep, Breathe Fire, Force Barrage, Grim Tendrils, Illusory Disguise",
+          "detail": "includes the School of Battle Magic curriculum additions"
+        },
+        {
+          "label": "Spellbook (rank 2)",
+          "value": "Acid Grip, Blur",
+          "detail": null
+        },
+        {
+          "label": "Preparation",
+          "value": "at the table",
+          "detail": "Daily preparation is session play, not character creation —                  it arrives with the play features."
+        }
+      ]
+    },
+    {
+      "title": "Languages & Lore",
+      "entries": [
+        {
+          "label": "Languages",
+          "value": "Common, Elven, Draconic, Empyrean, Fey, Gnomish",
+          "detail": null
+        },
+        {
+          "label": "Guild Lore",
+          "value": "trained",
+          "detail": "Background: Artisan"
+        }
+      ]
+    }
+  ]
+}

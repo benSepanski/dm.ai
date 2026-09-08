@@ -103,8 +103,10 @@ fn assert_fidelity(source_doc: &Value, clone_doc: &Value, clone_name: &str, requ
     );
     assert_eq!(clone_doc["sheet"]["name"], clone_name);
 
+    assert_eq!(clone_doc["cloned_from"], source_doc["id"]);
     let normalize = |doc: &Value| -> Value {
         let mut doc = doc.clone();
+        doc.as_object_mut().unwrap().remove("cloned_from");
         doc["id"] = Value::from("<id>");
         doc["sheet"]["name"] = Value::from("<name>");
         for d in doc["log"].as_array_mut().unwrap() {
@@ -117,7 +119,7 @@ fn assert_fidelity(source_doc: &Value, clone_doc: &Value, clone_name: &str, requ
     assert_eq!(
         normalize(source_doc),
         normalize(clone_doc),
-        "outside id, file, and the name decision, the documents are identical"
+        "outside id, clone provenance, and the name decision, the documents are identical"
     );
 }
 

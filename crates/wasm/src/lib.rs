@@ -37,7 +37,7 @@ pub fn engine_request(
 ) -> Result<Ts<EngineResponse>, JsError> {
     let request: EngineRequest = request.to_rust()?;
     let response = match ruleset_for(system) {
-        Some(rs) => handle(rs.engine(), request),
+        Some(rs) => handle(rs.as_ref(), request),
         None => EngineResponse::Error {
             message: format!("unknown game system '{system}'"),
         },
@@ -45,8 +45,27 @@ pub fn engine_request(
     Ok(response.into_ts()?)
 }
 
-fn handle(engine: &dyn engine_core::EngineOps, request: EngineRequest) -> EngineResponse {
+fn handle(rs: &dyn Ruleset, request: EngineRequest) -> EngineResponse {
+    let engine = rs.engine();
     match request {
+        EngineRequest::EditPreview { log, candidates } => {
+            match engine_core::revision::edit_preview(rs, &log, candidates) {
+                Ok(projection) => EngineResponse::Projection { projection },
+                Err(message) => EngineResponse::Error { message },
+            }
+        }
+        EngineRequest::Reopen { log, level } => {
+            match engine_core::revision::reopen(rs, &log, level) {
+                Ok((log, boundary)) => EngineResponse::Reopened { log, boundary },
+                Err(message) => EngineResponse::Error { message },
+            }
+        }
+        EngineRequest::ValidateLevels { log } => {
+            match engine_core::revision::validate_levels(rs, &log) {
+                Ok(_) => EngineResponse::Valid,
+                Err(message) => EngineResponse::Error { message },
+            }
+        }
         EngineRequest::Project { log } => match engine.project(&log) {
             Ok(projection) => EngineResponse::Projection { projection },
             Err(e) => EngineResponse::Error {
@@ -74,6 +93,12 @@ fn handle(engine: &dyn engine_core::EngineOps, request: EngineRequest) -> Engine
 /// instantiated.
 #[derive(Tsify, serde::Serialize, serde::Deserialize)]
 pub struct WireTypeExports {
+    pub edit_request: types::EditRequest,
+    pub edit_outcome: types::EditOutcome,
+    pub edit_view: types::EditView,
+    pub history_page: types::HistoryPage,
+    pub history_detail: types::HistoryDetail,
+    pub saved_roll_page: types::SavedRollPage,
     pub roster: types::RosterView,
     pub campaign: types::CampaignView,
     pub declare_campaign_request: types::DeclareCampaignRequest,

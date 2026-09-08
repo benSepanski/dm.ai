@@ -88,7 +88,7 @@ export function Roster({
           {roster.entries.map((entry) => (
             <li key={entry.id} className="roster-entry">
               <button type="button" className="roster-open" onClick={() => onOpen(entry.id)}>
-                <span className="roster-name">{entry.name}</span>
+                <span className="roster-name">{entry.name}{entry.revision_pending ? ' · Revision in progress' : ''}</span>
                 <span className="roster-summary">{entry.summary}</span>
                 <span className="roster-state">
                   {entry.state.state === 'draft'

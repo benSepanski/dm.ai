@@ -43,8 +43,8 @@ export function SheetDiffTable({
             <th scope="row">
               <span className="diff-section">{d.section}</span> {d.label}
             </th>
-            <td className="version-old">{d.old}</td>
-            <td className="version-new">
+            <td className="version-old" data-heading={oldHeading}>{d.old}</td>
+            <td className="version-new" data-heading={newHeading}>
               {markers?.[d.label] === undefined ? (
                 d.new
               ) : (
@@ -59,7 +59,7 @@ export function SheetDiffTable({
               )}
             </td>
             {explained && (
-              <td className="diff-why">
+              <td className="diff-why" data-heading="Why">
                 {markers?.[d.label] === undefined
                   ? (d.why ?? '')
                   : (d.why ?? '').split('\n')[0]}

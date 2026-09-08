@@ -168,6 +168,27 @@ fn verify(
         println!("CORRUPT   {file}: {message}");
     }
     for c in &load.characters {
+        if let Some(r) = &c.revision {
+            if r.rules_version == rules_version {
+                if let Err(message) = r.validate_markers(rs.as_ref()) {
+                    failures += 1;
+                    println!("REVISION {}: {message}", c.id);
+                }
+                match engine.project(&r.log) {
+                    Ok(p) if p.sheet == r.sheet => {}
+                    other => {
+                        failures += 1;
+                        println!(
+                            "REVISION {}: candidate replay differs or fails: {other:?}",
+                            c.id
+                        );
+                    }
+                }
+            } else {
+                println!("REVISION {}: older rules, preserved read-only", c.id);
+            }
+        }
+
         if c.rules_version != rules_version {
             // Older-known pins replay against current data; unknown pins
             // cannot. The version guard's load-time statuses, in print.

@@ -64,3 +64,8 @@ export function clearPreview(log: Decision[], slot: SlotId): ClearPreview {
   }
   throw new Error(response.response === 'error' ? response.message : 'unexpected engine response');
 }
+
+/** Revision preview follows exactly the same cascade/amend plan as a save. */
+export function editPreview(log: Decision[], candidates: DecisionInput[]): ProjectionView {
+  return expectProjection(engineRequest({ request: 'edit_preview', log, candidates }));
+}

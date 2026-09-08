@@ -1237,3 +1237,40 @@ li.option-group-heading {
     min-width: 5.5em;
   }
 }
+
+/* Revision work stays distinct from the playable baseline at every width. */
+.revision-page { max-width: 1440px; margin: auto; padding: 1rem; }
+.revision-header, .revision-review, .revision-reference, .revision-history {
+  padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border, #766d6040);
+  border-radius: .5rem; overflow-wrap: anywhere;
+}
+.revision-review { background: var(--surface, #faf7f0); }
+.revision-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0; }
+.revision-page label { display: grid; gap: .3rem; margin: .75rem 0; }
+.revision-page input, .revision-page textarea { max-width: 100%; box-sizing: border-box; font: inherit; padding: .5rem; }
+.revision-page textarea { min-height: 5rem; }
+.revision-header button, .revision-review button, .revision-reference button, .revision-history button { margin: .25rem; }
+.revision-page pre, .revision-history pre { max-width: 100%; overflow: auto; font-size: .85rem; }
+.revision-choices { padding-left: 1.3rem; }
+.revision-choices li { margin: .6rem 0; }
+.saved-roll { border-top: 1px solid var(--border, #766d6040); padding: .5rem 0; }
+@media (max-width: 600px) { .revision-page { padding: .5rem; } .revision-review { padding: .65rem; } }
+
+/* Long correction explanations remain readable on a phone. Preserve the
+   value labels while giving each revision value a full line. */
+@media (max-width: 600px) {
+  .revision-review .version-diff,
+  .revision-history .version-diff,
+  .revision-review .version-diff tbody,
+  .revision-history .version-diff tbody { display: block; }
+  .revision-review .version-diff thead,
+  .revision-history .version-diff thead { display: none; }
+  .revision-review .version-diff tr,
+  .revision-history .version-diff tr { display: block; margin-bottom: .8rem; }
+  .revision-review .version-diff th,
+  .revision-history .version-diff th,
+  .revision-review .version-diff td,
+  .revision-history .version-diff td { display: block; width: auto; max-width: none; overflow-wrap: break-word; }
+  .revision-review .version-diff td::before,
+  .revision-history .version-diff td::before { content: attr(data-heading) ": "; font-weight: 600; color: var(--ink); }
+}

@@ -57,6 +57,8 @@ pub struct RosterEntry {
     pub state: RosterCharacterState,
     /// Rules-data version flag — computed at load, never written by it.
     pub version: VersionStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub revision_pending: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
