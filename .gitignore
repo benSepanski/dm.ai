@@ -15,3 +15,6 @@ campaign.backup-pre-0.2.0/
 # per-machine tooling state
 .cheese/
 .claude/launch.json
+
+# build output of the checkpoint workflow's standalone tools
+.claude/skills/**/target/

@@ -1,5 +1,18 @@
 {
   "enabledPlugins": {
-    "checkpoints@panski-dev": true
+    "checkpoints@panski-dev": false
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cargo run --quiet --release --locked --manifest-path \"$CLAUDE_PROJECT_DIR/.claude/skills/checkpoints/crates/gate/Cargo.toml\" -- hook"
+          }
+        ]
+      }
+    ]
   }
 }
