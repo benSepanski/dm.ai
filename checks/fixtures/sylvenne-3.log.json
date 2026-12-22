@@ -1,0 +1,316 @@
+[
+  {
+    "id": "golden-1",
+    "slot": "pf2e.ancestry",
+    "selection": {
+      "kind": "option",
+      "value": "ancestry.elf"
+    },
+    "source": "player",
+    "order": 0
+  },
+  {
+    "id": "golden-2",
+    "slot": "pf2e.ancestry.heritage",
+    "selection": {
+      "kind": "option",
+      "value": "heritage.elf.arctic"
+    },
+    "source": "player",
+    "order": 1
+  },
+  {
+    "id": "golden-3",
+    "slot": "pf2e.ancestry.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.elf.unwavering-mien"
+    },
+    "source": "player",
+    "order": 2
+  },
+  {
+    "id": "golden-4",
+    "slot": "pf2e.boosts.ancestry-free",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 3
+  },
+  {
+    "id": "golden-5",
+    "slot": "pf2e.background",
+    "selection": {
+      "kind": "option",
+      "value": "background.artisan"
+    },
+    "source": "player",
+    "order": 4
+  },
+  {
+    "id": "golden-6",
+    "slot": "pf2e.boosts.background-choice",
+    "selection": {
+      "kind": "option",
+      "value": "attr.int"
+    },
+    "source": "player",
+    "order": 5
+  },
+  {
+    "id": "golden-7",
+    "slot": "pf2e.boosts.background-free",
+    "selection": {
+      "kind": "option",
+      "value": "attr.cha"
+    },
+    "source": "player",
+    "order": 6
+  },
+  {
+    "id": "golden-8",
+    "slot": "pf2e.class",
+    "selection": {
+      "kind": "option",
+      "value": "class.wizard"
+    },
+    "source": "player",
+    "order": 7
+  },
+  {
+    "id": "golden-9",
+    "slot": "pf2e.class.key-attribute",
+    "selection": {
+      "kind": "option",
+      "value": "attr.int"
+    },
+    "source": "player",
+    "order": 8
+  },
+  {
+    "id": "golden-10",
+    "slot": "pf2e.class.thesis",
+    "selection": {
+      "kind": "option",
+      "value": "thesis.spell-substitution"
+    },
+    "source": "player",
+    "order": 9
+  },
+  {
+    "id": "golden-11",
+    "slot": "pf2e.class.school",
+    "selection": {
+      "kind": "option",
+      "value": "school.battle-magic"
+    },
+    "source": "player",
+    "order": 10
+  },
+  {
+    "id": "golden-12",
+    "slot": "pf2e.class.spellbook.cantrips",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "spell.caustic-blast",
+        "spell.detect-magic",
+        "spell.electric-arc",
+        "spell.figment",
+        "spell.frostbite",
+        "spell.gouging-claw",
+        "spell.ignition",
+        "spell.light",
+        "spell.message",
+        "spell.shield"
+      ]
+    },
+    "source": "player",
+    "order": 11
+  },
+  {
+    "id": "golden-13",
+    "slot": "pf2e.class.spellbook.rank1",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "spell.command",
+        "spell.fear",
+        "spell.grease",
+        "spell.jump",
+        "spell.sleep",
+        "spell.breathe-fire",
+        "spell.force-barrage"
+      ]
+    },
+    "source": "player",
+    "order": 12
+  },
+  {
+    "id": "golden-14",
+    "slot": "pf2e.skills.class-choice",
+    "selection": {
+      "kind": "option",
+      "value": "skill.arcana"
+    },
+    "source": "player",
+    "order": 13
+  },
+  {
+    "id": "golden-15",
+    "slot": "pf2e.skills.trained",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "skill.society",
+        "skill.occultism",
+        "skill.nature",
+        "skill.stealth",
+        "skill.diplomacy",
+        "skill.deception"
+      ]
+    },
+    "source": "player",
+    "order": 14
+  },
+  {
+    "id": "golden-16",
+    "slot": "pf2e.boosts.free",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.int",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 15
+  },
+  {
+    "id": "golden-17",
+    "slot": "pf2e.ancestry.languages",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "lang.draconic",
+        "lang.empyrean",
+        "lang.fey",
+        "lang.gnomish"
+      ]
+    },
+    "source": "player",
+    "order": 16
+  },
+  {
+    "id": "golden-18",
+    "slot": "pf2e.equipment.kit",
+    "selection": {
+      "kind": "option",
+      "value": "kit.wizard"
+    },
+    "source": "player",
+    "order": 17
+  },
+  {
+    "id": "golden-19",
+    "slot": "pf2e.details.name",
+    "selection": {
+      "kind": "text",
+      "value": "Sylvenne"
+    },
+    "source": "player",
+    "order": 18
+  },
+  {
+    "id": "level-2-advance",
+    "slot": "pf2e.level.2.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.2"
+    },
+    "source": "player",
+    "order": 19
+  },
+  {
+    "id": "s-l2-cf",
+    "slot": "pf2e.level.2.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.wizard.conceal-spell"
+    },
+    "source": "player",
+    "order": 20
+  },
+  {
+    "id": "s-l2-sf",
+    "slot": "pf2e.level.2.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.arcane-sense"
+    },
+    "source": "player",
+    "order": 21
+  },
+  {
+    "id": "s-l2-sb",
+    "slot": "pf2e.level.2.spellbook",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "spell.grim-tendrils",
+        "spell.illusory-disguise"
+      ]
+    },
+    "source": "player",
+    "order": 22
+  },
+  {
+    "id": "level-3-advance",
+    "slot": "pf2e.level.3.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.3"
+    },
+    "source": "player",
+    "order": 23
+  },
+  {
+    "id": "s-l3-gf",
+    "slot": "pf2e.level.3.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.fleet"
+    },
+    "source": "player",
+    "order": 24
+  },
+  {
+    "id": "s-l3-si",
+    "slot": "pf2e.level.3.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.arcana"
+    },
+    "source": "player",
+    "order": 25
+  },
+  {
+    "id": "s-l3-sb",
+    "slot": "pf2e.level.3.spellbook",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "spell.acid-grip",
+        "spell.blur"
+      ]
+    },
+    "source": "player",
+    "order": 26
+  }
+]

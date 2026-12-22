@@ -933,8 +933,10 @@ fn clone_in_a_5e_campaign_keeps_fidelity_and_pending_levels() {
     let a = lv::read_doc(dir.path(), &source);
     let b = lv::read_doc(dir.path(), &clone);
     assert_eq!(b["system"], SYSTEM);
+    assert_eq!(b["cloned_from"], source);
     let strip = |doc: &Value| {
         let mut d = doc.clone();
+        d.as_object_mut().unwrap().remove("cloned_from");
         d["id"] = Value::Null;
         let log = d["log"].as_array_mut().unwrap();
         for decision in log.iter_mut() {
@@ -945,7 +947,11 @@ fn clone_in_a_5e_campaign_keeps_fidelity_and_pending_levels() {
         d["sheet"]["name"] = Value::Null;
         d
     };
-    assert_eq!(strip(&a), strip(&b), "only id and the name decision differ");
+    assert_eq!(
+        strip(&a),
+        strip(&b),
+        "only id, clone provenance, and the name decision differ"
+    );
 
     // A leveling source: start level 3 on the source (2 is empty), clone.
     let draft = lv::start_level(&client, url, &source);

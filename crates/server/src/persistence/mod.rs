@@ -9,7 +9,9 @@
 //! character file from another game is refused in place — reported, never
 //! loaded, never written, never moved.
 
+pub(crate) mod revisions;
 mod storage;
+pub(crate) use revisions::{Operation, Revision, RevisionEntry};
 
 use std::fs;
 use std::io::Write as _;
@@ -61,6 +63,9 @@ pub(crate) struct Loaded {
     pub version_history: Vec<VersionEvent>,
     /// Standing keep-old decision, if any; preserved by every save.
     pub keep_old: Option<KeepOldMarker>,
+    pub revision: Option<Revision>,
+    pub revision_history: Vec<RevisionEntry>,
+    pub cloned_from: Option<String>,
 }
 
 impl Loaded {
@@ -139,6 +144,9 @@ fn loaded_from(doc: CharacterDoc, system: String) -> Loaded {
         rules_version: doc.rules_version,
         version_history: doc.version_history,
         keep_old: doc.keep_old,
+        revision: doc.revision,
+        revision_history: doc.revision_history,
+        cloned_from: doc.cloned_from,
     }
 }
 
@@ -176,6 +184,8 @@ pub(crate) struct Store {
     /// Render-ready game names by system id, for messages.
     names: Vec<(String, String)>,
     declaration: Declaration,
+    #[cfg(test)]
+    pub sync_failure: std::sync::atomic::AtomicU8,
 }
 
 impl Store {
@@ -190,6 +200,8 @@ impl Store {
             systems: systems.iter().map(|(id, _)| id.clone()).collect(),
             names: systems.to_vec(),
             declaration: Declaration::Absent,
+            #[cfg(test)]
+            sync_failure: std::sync::atomic::AtomicU8::new(0),
         };
         store.sweep_temp_files()?;
         store.declaration = store.read_declaration();
@@ -589,36 +601,35 @@ impl Store {
     /// Durably persist a character: temp file in the same directory, fsync,
     /// atomic rename over the target, fsync the directory.
     pub fn save(&self, loaded: &Loaded) -> Result<(), StoreError> {
-        let doc = CharacterDoc {
-            schema_version: SCHEMA_VERSION,
-            id: loaded.id.to_string(),
-            system: Some(loaded.system.clone()),
-            rules_version: loaded.rules_version.clone(),
-            state: loaded.state,
-            current_step: loaded.current_step.clone(),
-            draft_version: loaded.draft_version,
-            sheet: loaded.sheet.clone(),
-            log: loaded.log.clone(),
-            finalized_through: Some(loaded.finalized_through),
-            version_history: loaded.version_history.clone(),
-            keep_old: loaded.keep_old.clone(),
-        };
         let target = self.character_path(&loaded.id);
         let tmp = self
             .characters_dir()
             .join(format!("{}.tmp-{}", loaded.id, std::process::id()));
-        let text =
-            serde_json::to_string_pretty(&doc).map_err(|e| StoreError::Storage(e.to_string()))?;
+        let text = storage::encode(loaded).map_err(|e| StoreError::Storage(e.to_string()))?;
         {
             let mut f = fs::File::create(&tmp)?;
             f.write_all(text.as_bytes())?;
             f.sync_all()?;
         }
         fs::rename(&tmp, &target)?;
-        if let Ok(dir) = fs::File::open(self.characters_dir()) {
-            let _ = dir.sync_all();
-        }
+        self.confirm_durability()?;
         Ok(())
+    }
+
+    pub fn confirm_durability(&self) -> Result<(), StoreError> {
+        let sync = || -> std::io::Result<()> {
+            #[cfg(test)]
+            if self.sync_failure.load(std::sync::atomic::Ordering::Relaxed) == 1 {
+                return Err(std::io::Error::other("injected directory-open failure"));
+            }
+            let dir = fs::File::open(self.characters_dir())?;
+            #[cfg(test)]
+            if self.sync_failure.load(std::sync::atomic::Ordering::Relaxed) == 2 {
+                return Err(std::io::Error::other("injected directory-fsync failure"));
+            }
+            dir.sync_all()
+        };
+        sync().map_err(|e| StoreError::Storage(format!("Save outcome uncertain: directory sync failed ({e}); retry the same operation to reconcile")))
     }
 
     /// Move a character's file to trash/ (recoverable by hand, invisible

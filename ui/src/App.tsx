@@ -28,13 +28,14 @@ import { Roster } from './Roster';
 import { Sheet } from './Sheet';
 import { VersionFlagPanel } from './VersionFlag';
 import { Wizard } from './Wizard';
+import { Revision, RevisionHistory } from './Revision';
 
-type Route = { view: 'roster' } | { view: 'character'; id: string };
+type Route = { view: 'roster' } | { view: 'character'; id: string; editing?: boolean };
 
 function parseHash(): Route {
   const match = /^#\/c\/([^/]+)/.exec(window.location.hash);
   if (match?.[1] !== undefined) {
-    return { view: 'character', id: decodeURIComponent(match[1]) };
+    return { view: 'character', id: decodeURIComponent(match[1]), editing: window.location.hash.endsWith('/edit') };
   }
   return { view: 'roster' };
 }
@@ -212,6 +213,10 @@ export function App() {
     return <p className="loading">Loading…</p>;
   }
 
+  if (route.view === 'character' && route.editing) {
+    return <Revision id={character.id} onExit={() => goto(`#/c/${character.id}/sheet`)} onApplied={() => {void loadRoute({view:'character',id:character.id});goto(`#/c/${character.id}/sheet`);}} />;
+  }
+
   if (character.state === 'draft' || character.state === 'leveling') {
     // Creation drafts and pending levels are the same guided dialog over
     // whatever steps the projection says are live; the router only picks
@@ -258,7 +263,7 @@ export function App() {
       <button type="button" className="wizard-back" onClick={() => goto('#/')}>
         ← Roster
       </button>
-      {character.version_status.status !== 'current' && (
+      {!character.revision_pending && character.version_status.status !== 'current' && (
         <VersionFlagPanel
           status={character.version_status}
           isDraft={false}
@@ -267,6 +272,9 @@ export function App() {
           onResolve={resolve(character.id, character.version)}
         />
       )}
+      <div className="revision-actions"><button onClick={() => goto(`#/c/${character.id}/edit`)}>{character.revision_pending ? "Resume revision" : "Edit character"}</button></div>
+      {character.revision_pending && <p role="status">Revision in progress. This is your playable baseline until the changes are applied.</p>}
+      <RevisionHistory id={character.id} />
       {character.next_level !== undefined ? (
         <div className="level-up-bar">
           <button
@@ -285,7 +293,7 @@ export function App() {
           </button>
         </div>
       ) : (
-        character.version_status.status === 'current' && (
+        !character.revision_pending && character.version_status.status === 'current' && (
           <p className="level-cap-note">Higher levels are coming.</p>
         )
       )}

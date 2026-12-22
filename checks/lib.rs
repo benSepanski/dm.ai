@@ -61,10 +61,20 @@ use std::io::BufRead;
 use std::process::{Child, Command, Stdio};
 
 /// Path to the freshly built server binary (builds it if stale).
+/// CI explicitly supplies its prebuilt binary to keep repeated cargo startup
+/// outside the execution-only test budget, as the browser harness also does.
 pub fn server_binary() -> PathBuf {
     static BUILT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     BUILT
         .get_or_init(|| {
+            if let Some(path) = std::env::var_os("DMAI_SERVER_BIN") {
+                let path = PathBuf::from(path);
+                assert!(
+                    path.is_absolute() && path.is_file(),
+                    "DMAI_SERVER_BIN must name an existing absolute binary path"
+                );
+                return path;
+            }
             let root = workspace_root();
             let status = Command::new(env!("CARGO"))
                 .args(["build", "-p", "server", "--quiet"])

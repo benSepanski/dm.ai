@@ -6,20 +6,22 @@ export function Checklist({
   entries,
   onJump,
   pendingCount = 0,
+  completionAction = "finalize",
 }: {
   entries: ChecklistEntry[];
   onJump: (entry: ChecklistEntry) => void;
   /** Slots with unconfirmed edits — a clean checklist is not "ready to
    * finalize" while any exist, and the banner must not claim it is. */
   pendingCount?: number;
+  completionAction?: string;
 }) {
   if (entries.length === 0) {
     return (
       <div className="checklist checklist-clear" data-testid="checklist">
         <p className="checklist-done">
           {pendingCount === 0
-            ? '✓ Everything checks out — ready to finalize.'
-            : '✓ Everything checks out — confirm your unconfirmed changes to finalize.'}
+            ? `✓ Everything checks out — ready to ${completionAction}.`
+            : `✓ Everything checks out — confirm your unconfirmed changes to ${completionAction}.`}
         </p>
       </div>
     );

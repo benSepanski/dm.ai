@@ -2,6 +2,8 @@
 //! re-derives natively; responses are view types from `types`, never
 //! storage documents.
 
+mod edits;
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -103,6 +105,20 @@ pub(crate) type SharedApp = Arc<App>;
 
 pub(crate) fn router(app: SharedApp) -> Router {
     Router::new()
+        .route(
+            "/api/characters/{id}/edits",
+            get(edits::get).post(edits::mutate),
+        )
+        .route("/api/characters/{id}/history", get(edits::history))
+        .route(
+            "/api/characters/{id}/history/{sequence}",
+            get(edits::history_detail),
+        )
+        .route("/api/characters/{id}/edits/rolls", get(edits::saved_rolls))
+        .route(
+            "/api/characters/{id}/version-history",
+            get(edits::version_history),
+        )
         .route("/api/campaign", get(campaign).post(declare_campaign))
         .route("/api/roster", get(roster))
         .route("/api/characters", post(create_character))
@@ -279,7 +295,10 @@ fn level_up_view(cx: &Ctx, loaded: &Loaded) -> Result<LevelUpView, Failure> {
 /// The level a finalized character can advance to, when its pin is
 /// current and the class's advancement table has more (the cap is data).
 fn next_level_for(cx: &Ctx, loaded: &Loaded, status: &VersionStatus) -> Option<u32> {
-    if *status != VersionStatus::Current || loaded.state != DocState::Finalized {
+    if loaded.revision.is_some()
+        || *status != VersionStatus::Current
+        || loaded.state != DocState::Finalized
+    {
         return None;
     }
     cx.rs.next_level(loaded.finalized_prefix()).ok()?
@@ -308,6 +327,7 @@ fn character_view(cx: &Ctx, loaded: &Loaded) -> Result<CharacterView, Failure> {
             next_level: next_level_for(cx, loaded, &status),
             version_status: status,
             version: loaded.draft_version,
+            revision_pending: loaded.revision.as_ref().map(|_| true),
         },
         DocState::Draft if status == VersionStatus::Current => {
             CharacterView::Draft(draft_view(cx, loaded)?)
@@ -343,6 +363,7 @@ fn guard_wizard_write(cx: &Ctx, loaded: &Loaded) -> Result<(), Failure> {
 /// refusal precedes every idempotency shortcut, so a retried tail confirm
 /// after the level finalized can never answer "confirmed".
 fn guard_wizard_target(loaded: &Loaded) -> Result<(), Failure> {
+    edits::guard_idle(loaded)?;
     if loaded.state == DocState::Finalized && !loaded.has_pending_tail() {
         return Err(Failure::Unprocessable(
             "character is finalized — build decisions are locked (start a level-up to make \
@@ -503,6 +524,7 @@ async fn roster(State(app): State<SharedApp>) -> Result<Json<RosterView>, Failur
                 DocState::Finalized => RosterCharacterState::Finalized,
             },
             version: status_for(cx.rs.engine(), cx.known, c),
+            revision_pending: c.revision.as_ref().map(|_| true),
         })
         .collect();
     entries.sort_by(|a, b| a.id.cmp(&b.id));
@@ -584,6 +606,9 @@ async fn create_character(
         rules_version: cx.rs.rules_version().to_string(),
         version_history: Vec::new(),
         keep_old: None,
+        revision: None,
+        revision_history: Vec::new(),
+        cloned_from: None,
     };
     store.save(&loaded)?;
     Ok(Json(draft_view(cx, &loaded)?))
@@ -627,6 +652,7 @@ async fn confirm(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     let request = entered_only(request)?;
     Ok(Json(write_decision(
         cx,
@@ -647,6 +673,7 @@ async fn amend(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     let request = entered_only(request)?;
     Ok(Json(write_decision(
         cx,
@@ -750,6 +777,7 @@ async fn roll(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(&id))?;
+    edits::guard_idle(&loaded)?;
     let input = DecisionInput {
         id: request.decision_id,
         slot: request.slot,
@@ -873,6 +901,7 @@ async fn clear(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     guard_wizard_target(&loaded)?;
     guard_wizard_write(cx, &loaded)?;
     if cx.rs.is_advance_slot(&request.slot) {
@@ -917,6 +946,7 @@ async fn set_step(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     guard_wizard_target(&loaded)?;
     guard_wizard_write(cx, &loaded)?;
     // The step cursor is navigation, not a decision: last write wins and no
@@ -943,6 +973,7 @@ async fn finalize(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     // "Finalize what is pending": nothing pending on a finalized character
     // is an idempotent no-op returning the current sheet (the retry after
     // a crash between a level finalize's save and its ack lands here).
@@ -993,6 +1024,7 @@ async fn level_up(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if loaded.state == DocState::Draft {
         return Err(Failure::Unprocessable(
             "finish creating this character before leveling it up".into(),
@@ -1063,6 +1095,7 @@ async fn abandon_level(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if !loaded.has_pending_tail() {
         return Err(Failure::Unprocessable(
             "no level-up is in progress on this character".into(),
@@ -1240,6 +1273,9 @@ async fn quick_build(
         rules_version: cx.rs.rules_version().to_string(),
         version_history: Vec::new(),
         keep_old: None,
+        revision: None,
+        revision_history: Vec::new(),
+        cloned_from: None,
     };
     store.save(&loaded)?;
     Ok(Json(QuickBuildResult {
@@ -1263,6 +1299,7 @@ async fn fill_remaining(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     guard_wizard_target(&loaded)?;
     if loaded.has_pending_tail() {
         return Err(Failure::Unprocessable(
@@ -1667,6 +1704,9 @@ async fn random_mint(
         rules_version: cx.rs.rules_version().to_string(),
         version_history: Vec::new(),
         keep_old: None,
+        revision: None,
+        revision_history: Vec::new(),
+        cloned_from: None,
     };
     store.save(&loaded)?;
     Ok(Json(QuickBuildResult {
@@ -1809,6 +1849,9 @@ async fn clone_character(
         rules_version: source.rules_version.clone(),
         version_history: source.version_history.clone(),
         keep_old: source.keep_old.clone(),
+        revision: None,
+        revision_history: Vec::new(),
+        cloned_from: Some(source.id.to_string()),
     };
     store.save(&loaded)?;
     Ok(Json(CloneResult {
@@ -1855,6 +1898,7 @@ async fn version_repin(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if request.version != loaded.draft_version {
         return Ok(Json(VersionResolutionOutcome::Conflict {
             character: Box::new(character_view(cx, &loaded)?),
@@ -1914,6 +1958,7 @@ async fn version_accept(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if request.version != loaded.draft_version {
         return Ok(Json(VersionResolutionOutcome::Conflict {
             character: Box::new(character_view(cx, &loaded)?),
@@ -1988,6 +2033,7 @@ async fn version_keep_old(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if request.version != loaded.draft_version {
         return Ok(Json(VersionResolutionOutcome::Conflict {
             character: Box::new(character_view(cx, &loaded)?),
@@ -2046,6 +2092,7 @@ async fn version_resolve_errors(
     let store = app.store.lock().await;
     let cx = &app.ctx(&store)?;
     let mut loaded = store.load(&CharacterId::new(id))?;
+    edits::guard_idle(&loaded)?;
     if request.version != loaded.draft_version {
         return Ok(Json(VersionResolutionOutcome::Conflict {
             character: Box::new(character_view(cx, &loaded)?),

@@ -12,8 +12,9 @@ use types::{Decision, SheetDiff, SheetView, StepId};
 /// (level-up: how much of the log the stored sheet reflects); v5 = v4 plus
 /// `system` (the game the character belongs to); v6 = v5 plus the `rolled`
 /// selection kind (dnd-dice: recorded dice in the log). Structurally
-/// identical otherwise; absent fields are fixed up on read.
-pub(crate) const SCHEMA_VERSION: u32 = 6;
+/// v7 adds optional staged revisions and append-only revision history.
+/// Absent fields are fixed up on read.
+pub(crate) const SCHEMA_VERSION: u32 = 7;
 /// Oldest schema this binary still reads. v1 files are accepted on load,
 /// never rewritten by loading, and upgraded on their next ordinary write.
 pub(crate) const MIN_SCHEMA_VERSION: u32 = 1;
@@ -56,6 +57,12 @@ pub(crate) struct CharacterDoc {
     /// `evaluated_against` again. Cleared by a later re-pin or accept.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) keep_old: Option<KeepOldMarker>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) revision: Option<super::Revision>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) revision_history: Vec<super::RevisionEntry>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) cloned_from: Option<String>,
 }
 
 /// One recorded version-resolution action.
@@ -109,24 +116,10 @@ pub(crate) enum ParsedDoc {
 }
 
 pub(crate) fn parse_doc(text: &str) -> ParsedDoc {
-    // Peek the version first so a newer-schema file is distinguishable
-    // from corruption.
-    let value: serde_json::Value = match serde_json::from_str(text) {
-        Ok(v) => v,
-        Err(e) => {
-            return ParsedDoc::Corrupt {
-                message: format!("not valid JSON: {e}"),
-            }
-        }
-    };
-    let version = value
-        .get("schema_version")
-        .and_then(|v| v.as_u64())
-        .unwrap_or(0) as u32;
-    if version > SCHEMA_VERSION {
-        return ParsedDoc::NewerSchema { version };
-    }
-    match serde_json::from_value::<CharacterDoc>(value) {
+    // Parse the whole document once: a long archive makes a separate version
+    // pass expensive. Only a failed parse needs the version peek, to tell a
+    // newer-schema file from corruption.
+    match serde_json::from_str::<CharacterDoc>(text) {
         Ok(doc) if (MIN_SCHEMA_VERSION..=SCHEMA_VERSION).contains(&doc.schema_version) => {
             // A marker past the log's end is structural corruption, not a
             // pending level.
@@ -135,13 +128,152 @@ pub(crate) fn parse_doc(text: &str) -> ParsedDoc {
                     message: "schema-invalid: finalized_through exceeds the decision log".into(),
                 };
             }
+            if let Err(message) = super::revisions::validate(
+                doc.revision.as_ref(),
+                &doc.revision_history,
+                doc.state == DocState::Finalized,
+                doc.finalized_through
+                    .is_some_and(|m| m > 0 && m < doc.log.len()),
+            ) {
+                return ParsedDoc::Corrupt { message };
+            }
+            if doc.revision.as_ref().is_some_and(|r| {
+                r.baseline_log != doc.log
+                    || r.baseline_sheet != doc.sheet
+                    || r.rules_version != doc.rules_version
+                    || r.baseline_version >= doc.draft_version
+            }) {
+                return ParsedDoc::Corrupt {
+                    message: "revision baseline does not match the playable document".into(),
+                };
+            }
             ParsedDoc::Ok(Box::new(doc))
         }
+        Ok(doc) if doc.schema_version > SCHEMA_VERSION => ParsedDoc::NewerSchema {
+            version: doc.schema_version,
+        },
         Ok(doc) => ParsedDoc::Corrupt {
             message: format!("unsupported schema version {}", doc.schema_version),
         },
+        Err(e) => classify_unreadable(text, &e),
+    }
+}
+
+/// Why a document failed to parse: written by a newer binary, not JSON at
+/// all, or JSON that does not match the schema.
+fn classify_unreadable(text: &str, error: &serde_json::Error) -> ParsedDoc {
+    #[derive(Deserialize)]
+    struct VersionPeek {
+        schema_version: Option<u64>,
+    }
+    match serde_json::from_str::<VersionPeek>(text) {
         Err(e) => ParsedDoc::Corrupt {
-            message: format!("schema-invalid: {e}"),
+            message: format!("not a valid character document: {e}"),
         },
+        Ok(VersionPeek {
+            schema_version: Some(version),
+        }) if version > u64::from(SCHEMA_VERSION) => ParsedDoc::NewerSchema {
+            version: version.min(u64::from(u32::MAX)) as u32,
+        },
+        Ok(_) => ParsedDoc::Corrupt {
+            message: format!("schema-invalid: {error}"),
+        },
+    }
+}
+
+/// Serialize borrowed fields: a long archive must not be duplicated in memory
+/// merely to atomically save one new operation. The owned read shape stays
+/// private and independently schema-validated.
+pub(super) fn encode(l: &super::Loaded) -> Result<String, serde_json::Error> {
+    #[derive(Serialize)]
+    struct WriteDoc<'a> {
+        schema_version: u32,
+        id: &'a str,
+        system: &'a str,
+        rules_version: &'a str,
+        state: DocState,
+        current_step: &'a StepId,
+        draft_version: u64,
+        sheet: &'a SheetView,
+        log: &'a [Decision],
+        finalized_through: usize,
+        #[serde(skip_serializing_if = "<[VersionEvent]>::is_empty")]
+        version_history: &'a [VersionEvent],
+        #[serde(skip_serializing_if = "Option::is_none")]
+        keep_old: &'a Option<KeepOldMarker>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        revision: &'a Option<super::Revision>,
+        #[serde(skip_serializing_if = "<[super::RevisionEntry]>::is_empty")]
+        revision_history: &'a [super::RevisionEntry],
+        #[serde(skip_serializing_if = "Option::is_none")]
+        cloned_from: &'a Option<String>,
+    }
+    serde_json::to_string_pretty(&WriteDoc {
+        schema_version: SCHEMA_VERSION,
+        id: l.id.as_str(),
+        system: &l.system,
+        rules_version: &l.rules_version,
+        state: l.state,
+        current_step: &l.current_step,
+        draft_version: l.draft_version,
+        sheet: &l.sheet,
+        log: &l.log,
+        finalized_through: l.finalized_through,
+        version_history: &l.version_history,
+        keep_old: &l.keep_old,
+        revision: &l.revision,
+        revision_history: &l.revision_history,
+        cloned_from: &l.cloned_from,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn newer(text: &str) -> Option<u32> {
+        match parse_doc(text) {
+            ParsedDoc::NewerSchema { version } => Some(version),
+            _ => None,
+        }
+    }
+    fn corrupt(text: &str) -> String {
+        match parse_doc(text) {
+            ParsedDoc::Corrupt { message } => message,
+            other => panic!("expected corrupt, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn unreadable_documents_are_classified_by_version_then_shape() {
+        // A newer file is never called corrupt, whether or not this binary
+        // can still read its shape or even its version number.
+        assert_eq!(newer(r#"{"schema_version":8,"unknown":[]}"#), Some(8));
+        assert_eq!(newer(r#"{"schema_version":99999999999}"#), Some(u32::MAX));
+        let readable = |version: u32| {
+            serde_json::json!({
+                "schema_version": version, "id": "x", "rules_version": "r",
+                "state": "draft", "current_step": "s", "draft_version": 1,
+                "sheet": engine_sheet(), "log": []
+            })
+            .to_string()
+        };
+        assert!(matches!(
+            parse_doc(&readable(SCHEMA_VERSION)),
+            ParsedDoc::Ok(_)
+        ));
+        assert_eq!(
+            newer(&readable(SCHEMA_VERSION + 1)),
+            Some(SCHEMA_VERSION + 1)
+        );
+        assert!(corrupt(&readable(0)).starts_with("unsupported schema version 0"));
+
+        assert!(corrupt("{ torn").starts_with("not a valid character document"));
+        assert!(corrupt(r#"{"schema_version":7}"#).starts_with("schema-invalid"));
+        assert!(corrupt(r#"{"id":"x"}"#).starts_with("schema-invalid"));
+    }
+
+    fn engine_sheet() -> SheetView {
+        crate::shipped_rulesets()[0].engine().sheet(&[]).unwrap()
     }
 }

@@ -10,15 +10,31 @@ use crate::{ClearPreview, Decision, DecisionInput, ProjectionView, SlotId};
 #[serde(tag = "request", rename_all = "snake_case")]
 pub enum EngineRequest {
     /// Project the wizard (steps, options, checklist, sheet) from a log.
-    Project { log: Vec<Decision> },
+    Project {
+        log: Vec<Decision>,
+    },
     /// Project what the wizard would look like if `candidate` were
     /// confirmed — the live preview while a selection is still tentative.
     Preview {
         log: Vec<Decision>,
         candidate: DecisionInput,
     },
+    EditPreview {
+        log: Vec<Decision>,
+        candidates: Vec<DecisionInput>,
+    },
+    Reopen {
+        log: Vec<Decision>,
+        level: u32,
+    },
+    ValidateLevels {
+        log: Vec<Decision>,
+    },
     /// What would changing this confirmed slot clear?
-    ClearPreview { log: Vec<Decision>, slot: SlotId },
+    ClearPreview {
+        log: Vec<Decision>,
+        slot: SlotId,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +47,11 @@ pub enum EngineResponse {
     ClearPreview {
         preview: ClearPreview,
     },
+    Reopened {
+        log: Vec<Decision>,
+        boundary: usize,
+    },
+    Valid,
     /// The request could not be processed (malformed log, unknown slot).
     Error {
         message: String,

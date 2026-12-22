@@ -24,6 +24,8 @@ use crate::{
 pub trait EngineOps: Send + Sync {
     /// Replay the log and discard the state: "does this log fold?".
     fn folds(&self, log: &[Decision]) -> Result<(), EngineError>;
+    /// Stored-log legality without constructing presentation catalogs.
+    fn revalidate(&self, log: &[Decision]) -> Result<Vec<types::ChecklistEntry>, EngineError>;
     fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError>;
     fn project(&self, log: &[Decision]) -> Result<ProjectionView, EngineError>;
     fn preview(
@@ -55,6 +57,9 @@ pub trait EngineOps: Send + Sync {
 impl<S: Send + Sync + 'static> EngineOps for Engine<S> {
     fn folds(&self, log: &[Decision]) -> Result<(), EngineError> {
         self.fold(log).map(|_| ())
+    }
+    fn revalidate(&self, log: &[Decision]) -> Result<Vec<types::ChecklistEntry>, EngineError> {
+        Engine::revalidate(self, log)
     }
     fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError> {
         Engine::sheet(self, log)
@@ -134,6 +139,8 @@ pub trait Ruleset: Send + Sync {
 
     /// The free-text slot that names the character.
     fn name_slot(&self) -> SlotId;
+    /// Explicit narrative allowlist; free text alone is not permission.
+    fn narrative_slots(&self) -> Vec<SlotId>;
     /// The slot whose options are the shipped classes.
     fn class_slot(&self) -> SlotId;
     /// The character level a log folds to.

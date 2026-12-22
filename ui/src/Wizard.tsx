@@ -14,6 +14,9 @@ import {
 } from './api';
 import { Checklist } from './Checklist';
 import type {
+  EditAction,
+  EditOutcome,
+  ConfirmOutcome,
   ChecklistEntry,
   ClearPreview,
   Decision,
@@ -23,7 +26,7 @@ import type {
   SheetView,
   StepStatus,
 } from './engine';
-import { clearPreview as engineClearPreview, initEngine, project as engineProject } from './engine';
+import { clearPreview as engineClearPreview, editPreview, initEngine, project as engineProject } from './engine';
 import { newDecisionId } from './log';
 import { Sheet } from './Sheet';
 import { ClearConfirmDialog, SlotCard } from './SlotCard';
@@ -85,11 +88,13 @@ export function isRealEdit(saved: Selection | undefined, selection: Selection): 
 
 export function Wizard({
   initial,
+  revision,
   onFinalized,
   onAbandoned,
   onExit,
 }: {
   initial: DraftView;
+  revision?: {send:(action:EditAction, version:number)=>Promise<EditOutcome>; onReview:()=>void; atTarget:boolean};
   onFinalized: (sheet: SheetView) => void;
   /** The draft's pending level was discarded (only offered when the
    * draft view carries one). */
@@ -98,6 +103,17 @@ export function Wizard({
 }) {
   const [draft, setDraft] = useState<DraftView>(initial);
   const [currentStep, setCurrentStep] = useState<string>(initial.current_step);
+  useEffect(() => {
+    if (revision) { setDraft(initial); setCurrentStep(initial.current_step); }
+  }, [initial, revision]);
+  const revisionSend = async (action: EditAction): Promise<ConfirmOutcome> => {
+    if (!revision) throw new Error('revision is not active');
+    const result = await revision.send(action, draft.version);
+    if (!result.view.draft) throw new Error(result.message ?? 'The revision ended or rules changed. Reload the character.');
+    return result.outcome === 'conflict'
+      ? {outcome:'conflict', current: result.view.draft}
+      : {outcome:'confirmed', draft: result.view.draft};
+  };
   const [pending, setPending] = useState<Record<string, Selection>>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -205,6 +221,9 @@ export function Wizard({
       return draft.projection;
     }
     try {
+      if (revision) {
+        return editPreview(serverLog, entries.map(([slot, selection]) => ({id:`preview-${slot}`,slot,selection,source:'player'})));
+      }
       // A tentative selection REPLACES the slot's confirmed decision in the
       // hypothetical (amend semantics) — keeping both would double-count a
       // partial slot's picks.
@@ -229,7 +248,7 @@ export function Wizard({
       setEngineFailure((f) => f ?? message);
       return draft.projection;
     }
-  }, [draft, pending, serverLog, engineReady]);
+  }, [draft, pending, serverLog, engineReady, revision]);
 
   // Gains rows an undecided card in the pending level can still change,
   // matched by label (the UI learns no game word): the table shows no
@@ -266,7 +285,13 @@ export function Wizard({
   const gotoStep = (stepId: string) => {
     setCurrentStep(stepId);
     // Persist the cursor so resume lands here; fire-and-forget.
-    void apiSetStep(draft.id, draft.version, stepId).catch(() => undefined);
+    if (revision) {
+      setBusy(true);
+      void revisionSend({kind:'step', step:stepId}).then((result) => {
+        if(result.outcome === 'confirmed') setDraft(result.draft);
+        else if(result.outcome === 'conflict') {setDraft(result.current);setNotice('This revision changed in another tab — reloaded.');}
+      }).catch((e:unknown)=>setNotice(String(e instanceof Error ? e.message : e))).finally(()=>setBusy(false));
+    } else void apiSetStep(draft.id, draft.version, stepId).catch(() => undefined);
   };
 
   const jumpToEntry = (entry: ChecklistEntry) => {
@@ -286,12 +311,13 @@ export function Wizard({
     try {
       const occupied = serverLog.some((d) => d.slot === slot);
       const send = occupied ? amendDecision : confirmDecision;
-      const outcome = await send(draft.id, draft.version, {
+      const decision = {
         id: newDecisionId(),
         slot,
         selection,
-        source: 'player',
-      });
+        source: 'player' as const,
+      };
+      const outcome = revision ? await revisionSend({kind:'confirm',decision}) : await send(draft.id, draft.version, decision);
       handleOutcome(slot, outcome);
     } catch (error) {
       setCardError({
@@ -335,7 +361,7 @@ export function Wizard({
     setNotice(null);
     setCardError(null);
     try {
-      const outcome = await rollDice(draft.id, draft.version, slot, newDecisionId());
+      const outcome = revision ? await revisionSend({kind:"roll",slot}) : await rollDice(draft.id, draft.version, slot, newDecisionId());
       handleOutcome(slot, outcome);
     } catch (error) {
       setCardError({
@@ -440,7 +466,10 @@ export function Wizard({
     setBusy(true);
     setNotice(null);
     try {
-      const outcome = await clearSlot(draft.id, draft.version, clearDialog.slot);
+      const revised = revision ? await revisionSend({kind:'clear',slot:clearDialog.slot}) : null;
+      const outcome = revised?.outcome === 'confirmed' ? {outcome:'cleared' as const, draft:revised.draft}
+        : revised?.outcome === 'conflict' ? {outcome:'conflict' as const,current:revised.current}
+        : await clearSlot(draft.id, draft.version, clearDialog.slot);
       if (outcome.outcome === 'cleared') {
         setDraft(outcome.draft);
         setPending({});
@@ -507,6 +536,15 @@ export function Wizard({
     setBusy(true);
     setNotice(null);
     try {
+      if (revision) {
+        if (revision.atTarget) revision.onReview();
+        else {
+          const result = await revisionSend({kind:'continue'});
+          if(result.outcome==='confirmed') {setDraft(result.draft);setCurrentStep(result.draft.current_step);setPending({});}
+          else if(result.outcome==='conflict') {setDraft(result.current);setNotice('This revision changed in another tab — reloaded.');}
+        }
+        return;
+      }
       const outcome = await finalizeCharacter(draft.id, draft.version);
       switch (outcome.outcome) {
         case 'finalized':
@@ -537,7 +575,7 @@ export function Wizard({
           className="wizard-back"
           onClick={() => (pendingSlots.length > 0 ? setLeaveDialog(true) : onExit())}
         >
-          ← Roster
+          {revision ? "← Return to sheet" : "← Roster"}
         </button>
         <ol>
           {steps.map((s, index) => (
@@ -545,6 +583,7 @@ export function Wizard({
               <button
                 type="button"
                 className={`step-link ${s.id === step?.id ? 'active' : ''} status-${s.status}`}
+                disabled={busy}
                 onClick={() => gotoStep(s.id)}
               >
                 <span className={`step-badge status-${s.status}`}>{badge(s.status)}</span>
@@ -555,7 +594,7 @@ export function Wizard({
             </li>
           ))}
         </ol>
-        {!displayed.can_finalize && draft.level_up === undefined && (
+        {!revision && !displayed.can_finalize && draft.level_up === undefined && (
           // Hidden (not disabled-with-no-reason) once there is nothing
           // left to fill — or when suggestions don't apply (a pending
           // level: suggested builds cover creation only): a dead control
@@ -584,11 +623,11 @@ export function Wizard({
           onClick={() => void finalize()}
           title={
             draft.projection.can_finalize && pendingSlots.length === 0
-              ? 'Lock in this character'
+              ? (revision ? 'Validate this level before continuing' : 'Lock in this character')
               : undefined
           }
         >
-          {draft.level_up === undefined
+          {revision ? (revision.atTarget ? 'Review changes' : 'Continue to next level') : draft.level_up === undefined
             ? 'Finalize character'
             : `Finalize level ${draft.level_up.level}`}
         </button>
@@ -716,6 +755,7 @@ export function Wizard({
           entries={displayed.checklist}
           onJump={jumpToEntry}
           pendingCount={pendingSlots.length}
+          completionAction={revision ? (revision.atTarget ? "review changes" : "continue to the next level") : "finalize"}
         />
         {draft.level_up !== undefined &&
           draft.level_up.deltas.length > 0 &&

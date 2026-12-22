@@ -73,6 +73,8 @@ pub enum CharacterView {
         /// while the version flag needs resolving.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         next_level: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        revision_pending: Option<bool>,
     },
     /// A finalized character with a pending level: the finalized sheet
     /// (still authoritative) beside the pending level's draft view, which
