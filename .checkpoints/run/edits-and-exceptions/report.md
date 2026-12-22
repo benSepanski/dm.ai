@@ -2,8 +2,8 @@
 
 Checkpoint: `edits-and-exceptions` (8a) · Branch: `checkpoint/edits-and-exceptions`
 
-Status: implemented locally; **full-suite wall-time verification remains open**.
-Report acceptance and publication are pending.
+Status: **accepted 2026-12-22**. The full-suite time limit is enforced by hosted CI
+on the pull request; see the verification caveat below.
 
 ## What changed and why
 
@@ -35,12 +35,39 @@ reconfirmed, even when a person believes they remain legal.
 
 ## How to verify
 
-Run the usual server against the campaign you want to review, then open the
-address it prints:
+Both verification campaigns are already present on this machine, populated
+with sample characters, and checked with the server's verification command.
+The launchers use the already-built server and absolute data/name-pool paths;
+no build, directory creation, or fixture setup is required. Run either command
+from any terminal directory, or run both in separate terminals. Open the address
+printed by each server (normally ports 8081 and 8082; a busy port advances to the
+next available one).
+
+**Pathfinder 2e campaign:**
 
 ```sh
-cargo run -p server -- --data-dir ./data
+/Users/bmsepan/src/dm.ai/campaign-verify-edits-8a-pf2e/start.sh
 ```
+
+**D&D campaign:**
+
+```sh
+/Users/bmsepan/src/dm.ai/campaign-verify-edits-8a-dnd5e/start.sh
+```
+
+| Campaign | Prepared characters | What to verify |
+|---|---|---|
+| Pathfinder 2e | Torvald (Fighter 1), Sylvenne (Wizard 3) | Start a fresh narrative or build correction; use Sylvenne for earlier-level reopening. |
+| Pathfinder 2e | Sylvenne (resume example) | Already has a level-2 working revision over a playable level-3 baseline; resume/reload immediately. |
+| Pathfinder 2e | Torvald (history example) | Already has a narrative save, an applied correction with a reason, and a canceled session. |
+| D&D | Brannock (Fighter 3), Ysolde (Fighter 3) | Fresh corrections; Ysolde has recorded ability-score and HP rolls ready to inspect/reuse. |
+| D&D | Ysolde (history example) | Already has a canceled revision containing an additional app-rolled HP record. |
+
+Changes you make persist in these dedicated sample campaign directories.
+History examples are ready now, so step 6 does not depend on completing the
+other walkthroughs. Setup verification found four Pathfinder characters and
+three D&D characters, with zero problems; both launchers, roster/history routes,
+and the served UI assets were checked successfully.
 
 1. **Correct a name.** Open a finalized character, choose Edit character → Edit
    details, change its name/notes and save. It returns to the playable sheet at
@@ -115,6 +142,8 @@ budget. No checkpoint runtime or new package dependency was added to the product
 
 - Rust workspace: **256 passed, 0 failed, 3 intentionally ignored**.
   Final prebuilt-server run: **91.251 s** locally, above the <20 s CI budget.
+  Rerun 2026-12-22 after merging `main` (dependency updates, no app code changes):
+  same counts, **48 s** straight after a fresh build, then **12 s**.
 - UI: 79 tests passed; final focused checklist/comparison tests also passed.
 - Browser: all 58 Playwright stories passed (1.3 minutes), including all five new
   revision stories and the existing both-game crash, concurrency and layout suite.
@@ -138,8 +167,9 @@ Cargo startup outside the timing window; independent revision crash actions now
 run as separate standard tests, retaining every interrupt delay and assertion.
 The host's endpoint scanner was observed consuming substantial CPU during the
 slow runs; this is context, not proof of the cause. The Ubuntu CI budget remains
-unchanged and enforced. Hosted CI is pending report acceptance/publication;
-no passing hosted wall-time result is claimed here.
+unchanged and enforced. The 2026-12-22 rerun fits a first-run cost, since only the
+run straight after a build was slow, but the cause is still unproven. This report
+was finalized before hosted CI ran, so it claims no hosted wall-time result.
 
 Independent bounded audits: the failure-mode reviewer found no blocking issue
 in the final durability, provenance and publication paths. The constraint audit
@@ -154,5 +184,5 @@ to the checkpoint harness.
 ## Delivery state
 
 Spec and architecture approval: recorded 2026-09-08, commit `c9879fb`.
-Implementation/report: local checkpoint branch. Report acceptance, push, PR,
-hosted CI and merge are separate pending steps; this report does not claim them.
+Report acceptance: recorded 2026-12-22. Push, PR, hosted CI and merge follow
+acceptance; their results are on the pull request, not claimed here.

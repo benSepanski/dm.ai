@@ -47,3 +47,19 @@ are recorded separately; automated execution is not labeled manual review.
 
 These manual observations used isolated, generated fixture campaigns through
 Codex's browser. Timing/crash/concurrency rows above are automated evidence.
+
+
+## Prepared human-verification campaigns
+
+Persistent sample data is available at:
+
+- `/Users/bmsepan/src/dm.ai/campaign-verify-edits-8a-pf2e`
+- `/Users/bmsepan/src/dm.ai/campaign-verify-edits-8a-dnd5e`
+
+Each directory has an executable `start.sh` launcher using the built server,
+absolute campaign/name-pool paths, and a separate preferred port. Launchers were
+executed from outside the repository. Both roster and history endpoints loaded;
+all referenced UI assets returned HTTP 200. The server verification command
+reported 4 PF2e / 3 D&D characters and zero problems. Demonstration histories
+and the resumable workspace were created through the real edit API. Exact
+copyable launch commands and the character-to-story mapping are in the report.
