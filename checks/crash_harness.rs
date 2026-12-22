@@ -24,6 +24,11 @@ impl Lcg {
     }
 }
 
+/// How long a live server may take to answer. Generous because a shared CI
+/// runner can stall fsync for seconds; a killed server drops its connection
+/// at once, so this never delays the crash itself. A real hang still fails.
+const REPLY_LIMIT: std::time::Duration = std::time::Duration::from_secs(10);
+
 /// The decision IDs currently occupying slots, per the server's projection.
 fn decision_ids(draft: &Value) -> Vec<String> {
     let mut ids: Vec<String> = draft["projection"]["steps"]
@@ -65,7 +70,7 @@ enum InFlight {
 fn quick_build_under_sigkill_is_none_or_all() {
     let dir = tempfile::tempdir().unwrap();
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
 
@@ -158,7 +163,7 @@ fn quick_build_under_sigkill_is_none_or_all() {
 fn random_mint_and_clone_under_sigkill_are_none_or_all() {
     let dir = tempfile::tempdir().unwrap();
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
 
@@ -266,7 +271,7 @@ fn random_mint_and_clone_under_sigkill_are_none_or_all() {
 fn kill_dash_nine_loses_no_acknowledged_confirm() {
     let dir = tempfile::tempdir().unwrap();
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
     let mut rng = Lcg(0xD1CE_D1CE);
@@ -425,7 +430,7 @@ fn kill_dash_nine_loses_no_acknowledged_confirm() {
 fn level_transitions_under_sigkill_are_prior_or_next_state() {
     let dir = tempfile::tempdir().unwrap();
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
     let id;
@@ -654,7 +659,7 @@ fn rolls_under_sigkill_are_prior_or_next_state() {
     let dir = tempfile::tempdir().unwrap();
     checks::declare_campaign(dir.path(), "dnd5e");
     let client = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
     let id;
@@ -886,7 +891,7 @@ mod revision_checks;
 fn revision_lifecycle_under_sigkill(kind: &str) {
     use revision_checks as r;
     let c = reqwest::blocking::Client::builder()
-        .timeout(std::time::Duration::from_secs(2))
+        .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
     for delay in [0, 3, 10] {
