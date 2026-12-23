@@ -1078,6 +1078,11 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData, effects: &AbilityEffec
             if let Some(dv) = sp.darkvision {
                 line.push_str(&format!(" · Darkvision {dv} ft."));
             }
+            for e in state.effects(data) {
+                if let Effect::Truesight { feet } = e {
+                    line.push_str(&format!(" · Truesight {feet} ft."));
+                }
+            }
             summary.push(line);
         }
     }

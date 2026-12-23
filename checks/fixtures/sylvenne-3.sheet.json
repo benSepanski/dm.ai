@@ -221,7 +221,7 @@
         {
           "label": "Unwavering Mien",
           "value": "ancestry feat",
-          "detail": "Your mystic control is difficult to disrupt. Reduce the duration of mental effects on you by 1 round (a 1-round effect is negated). You still get a saving throw against sleep effects even when asleep, and improve their outcome by one degree."
+          "detail": "Your mystic control is difficult to disrupt. When a mental effect that lasts at least 2 rounds affects you, you can shorten it by 1 round. Your saving throws against effects that would put you to sleep are one degree of success better; this doesn't help against other ways of falling unconscious, and you still need natural sleep."
         },
         {
           "label": "Specialty Crafting (Woodworking)",

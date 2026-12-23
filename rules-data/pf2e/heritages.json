@@ -422,6 +422,11 @@
     "text": "Your ancestors have traveled from place to place for generations, never content to settle down. You gain two additional languages of your choice, chosen from among the languages available to you, and every time you take the Multilingual feat, you gain another new language.",
     "effects": [
       {
+        "type": "more_languages_from",
+        "feat": "feat.skill.multilingual",
+        "count": 1
+      },
+      {
         "type": "bonus_languages",
         "count": 2
       }

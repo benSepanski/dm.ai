@@ -535,7 +535,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             summary.push(identity);
         }
         if let Some(a) = ancestry {
-            let senses = a.senses_with_effects(state);
+            let senses = a.shown_senses(state);
             let speed = effective_speed(state, data);
             summary.push(format!(
                 "{} · Speed {} feet{}{}{}",
@@ -918,13 +918,23 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             )),
         });
         let str_mod = state.modifier(Attribute::Str);
+        let raised: Vec<(i32, &str)> = (state.build.effects.iter())
+            .filter_map(|s| match &s.effect {
+                Effect::BulkLimit { value } => Some((*value, s.source.as_str())),
+                _ => None,
+            })
+            .collect();
+        let more: i32 = raised.iter().map(|(v, _)| v).sum();
+        let because: String = (raised.iter())
+            .map(|(v, source)| format!(" · {} {source}", format_signed(*v)))
+            .collect();
         entries.push(SheetEntry {
             label: "Bulk".into(),
             value: format_bulk_tenths(bulk_total),
             detail: Some(format!(
-                "encumbered above {} Bulk, maximum {} Bulk",
-                5 + str_mod,
-                10 + str_mod
+                "encumbered above {} Bulk, maximum {} Bulk{because}",
+                5 + str_mod + more,
+                10 + str_mod + more
             )),
         });
         sections.push(SheetSection {
@@ -1089,7 +1099,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             entries.push(SheetEntry {
                 label: lore.name.clone(),
                 value: lore.rank.label().into(),
-                detail: Some(lore.source.clone()),
+                detail: Some(format!("{}{}", lore.source, increases_note(lore.increases))),
             });
         }
         sections.push(SheetSection {
@@ -1107,11 +1117,26 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
 }
 
 impl crate::data::AncestryRecord {
-    fn senses_with_effects(&self, state: &Pf2eState) -> String {
+    /// What the sheet lists: a sense that a better one replaces is left out.
+    fn shown_senses(&self, state: &Pf2eState) -> String {
+        let outdone: Vec<&String> = (state.build.effects())
+            .filter_map(|e| match e {
+                Effect::Sense { replaces, .. } => replaces.as_ref(),
+                _ => None,
+            })
+            .collect();
+        let mut senses = self.senses_with_effects(state);
+        senses.retain(|s| !outdone.contains(&s));
+        senses.join(", ")
+    }
+
+    /// Every sense the character has. Prerequisites count the lesser one
+    /// too: greater darkvision is still darkvision.
+    fn senses_with_effects(&self, state: &Pf2eState) -> Vec<String> {
         let mut senses: Vec<String> = self.senses.clone();
         for e in state.build.effects() {
             match e {
-                Effect::Sense { value } => {
+                Effect::Sense { value, .. } => {
                     if !senses.contains(value) {
                         senses.push(value.clone());
                     }
@@ -1132,7 +1157,16 @@ impl crate::data::AncestryRecord {
                 _ => {}
             }
         }
-        senses.join(", ")
+        senses
+    }
+}
+
+/// How many skill increases the player spent, when any.
+fn increases_note(increases: u32) -> String {
+    match increases {
+        0 => String::new(),
+        1 => " · 1 skill increase".into(),
+        n => format!(" · {n} skill increases"),
     }
 }
 
@@ -1363,10 +1397,12 @@ fn attack_entries(
         let ranked = prof_for(&w.category, &w.group, &w.id);
         let prof = ranked.rank;
         let (extra, extra_note) = extra_damage(prof);
-        // A thrown weapon is a melee weapon you can also throw; only true
-        // ranged weapons (bows, slings) attack and damage with Dex rules.
-        let thrown = w.traits.iter().any(|t| t.starts_with("thrown"));
-        let is_ranged = w.range.is_some() && !thrown;
+        // "Thrown 10 ft." marks a melee weapon you can also throw. Plain
+        // "thrown" marks a ranged weapon (javelin, dart): it attacks with
+        // Dex and still adds Str to damage.
+        let melee_thrown = w.traits.iter().any(|t| t.starts_with("thrown "));
+        let is_ranged = w.range.is_some() && !melee_thrown;
+        let hurled = w.traits.iter().any(|t| t == "thrown");
         let finesse = w.traits.iter().any(|t| t == "finesse");
         let propulsive = w.traits.iter().any(|t| t == "propulsive");
         let (attr, attr_name) = if is_ranged || (finesse && dex > str_) {
@@ -1375,7 +1411,7 @@ fn attack_entries(
             (str_, "Str")
         };
         let bonus = prof.bonus(level) + attr + dm_attack;
-        let dmg_mod = if is_ranged {
+        let dmg_mod = if is_ranged && !hurled {
             if propulsive && str_ > 0 {
                 str_ / 2
             } else if propulsive {
@@ -1586,12 +1622,7 @@ fn skill_entries(state: &Pf2eState, data: &RulesData) -> Vec<SheetEntry> {
             if let Some(source) = trained_source {
                 detail.push_str(&format!(" · from {source}"));
             }
-            if increases > 0 {
-                detail.push_str(&format!(
-                    " · {increases} skill increase{}",
-                    if increases == 1 { "" } else { "s" }
-                ));
-            }
+            detail.push_str(&increases_note(increases));
             if let Some(source) = helped {
                 detail.push_str(&format!(" · untrained bonus from {source}"));
             }
@@ -1730,7 +1761,7 @@ pub fn meets(data: &RulesData, p: &Prerequisite, state: &Pf2eState) -> Option<bo
             .ancestry
             .as_ref()
             .and_then(|a| data.ancestry(a))
-            .is_some_and(|a| a.senses_with_effects(state).split(", ").any(|s| s == sense)),
+            .is_some_and(|a| a.senses_with_effects(state).contains(sense)),
         Prerequisite::AskTable { .. } => return None,
         Prerequisite::AnyOf { of } => {
             let judged: Vec<Option<bool>> = of.iter().map(|p| meets(data, p, state)).collect();

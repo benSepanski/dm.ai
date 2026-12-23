@@ -301,7 +301,7 @@
         {
           "label": "Lunge",
           "value": "class feat (level 2)",
-          "detail": "Requirements: you are wielding a melee weapon. Extending your body to its limits, you attack an opponent that would otherwise be out of reach: make a melee Strike with a reach 5 feet greater than normal."
+          "detail": "Requirements: you are wielding a melee weapon. Make a Strike with it, with your reach 5 feet greater for that Strike. If the weapon has the disarm, shove or trip trait, you can use that action instead of the Strike."
         },
         {
           "label": "Titan Wrestler",
@@ -441,7 +441,7 @@
         {
           "label": "Intimidating Prowess",
           "value": "skill feat (level 20)",
-          "detail": "In situations where you can physically menace the target when you Coerce or Demoralize, you gain a +1 circumstance bonus to your Intimidation check and you ignore the penalty for not sharing a language. If your Intimidation rank is master, the bonus increases to +2."
+          "detail": "In situations where you can physically menace the target when you Coerce or Demoralize, you gain a +1 circumstance bonus to your Intimidation check and you ignore the penalty for not sharing a language. The bonus is +2 if you're a master in Intimidation and your Strength modifier is +5 or higher."
         }
       ]
     },

@@ -33,6 +33,7 @@ pub(crate) fn sort_effect(effect: &Effect) -> Result<(), String> {
     match effect {
         Effect::InitiativeProficiency
         | Effect::RangedAttackBonus { .. }
+        | Effect::Truesight { .. }
         | Effect::ArmorClassBonusArmored { .. } => Ok(()),
         Effect::ChooseSkillsOrTools { count } => Err(format!(
             "proficiency in {count} skills or tools of your choice; grant skill training separately"

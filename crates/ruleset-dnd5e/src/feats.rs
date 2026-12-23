@@ -147,6 +147,7 @@ fn unanswerable(
         Effect::InitiativeProficiency
         | Effect::SpellChoicesUnsupported
         | Effect::RangedAttackBonus { .. }
+        | Effect::Truesight { .. }
         | Effect::ArmorClassBonusArmored { .. } => None,
     })
 }

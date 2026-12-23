@@ -759,8 +759,18 @@ pub enum Effect {
     SpeedBonus { value: i32 },
     /// Ignore armor's Speed reduction (Unburdened Iron).
     IgnoreArmorSpeedPenalty,
-    /// Gain a sense (Cavern Elf darkvision).
-    Sense { value: String },
+    /// Raises both Bulk limits, encumbered and maximum (Hefty Hauler).
+    BulkLimit { value: i32 },
+    /// Gain a sense (Cavern Elf darkvision), in place of a lesser one when
+    /// `replaces` names it (Defy the Darkness).
+    Sense {
+        value: String,
+        #[serde(default)]
+        replaces: Option<String>,
+    },
+    /// Every time this feat is taken it teaches more languages (Nomadic
+    /// Halfling and Multilingual).
+    MoreLanguagesFrom { feat: String, count: u32 },
     /// Conditional sense upgrade (the Aiuvarin/Dromaar rule). Semantics:
     /// grants `otherwise` normally; when the base ancestry's own senses
     /// already include `otherwise`, grants `sense` instead; when they

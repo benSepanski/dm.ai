@@ -9,10 +9,11 @@ use std::sync::Arc;
 use engine_core::{ApplyError, Availability, SlotRegistration};
 use types::{OptionId, OptionView, SlotId, SlotViewKind, StepId};
 
+use crate::build::LORE;
 use crate::catalog::skill_options;
 use crate::data::{LevelChoice, RulesData};
 use crate::mechanics::{
-    count_entries, describe_selection, illegal, incomplete, sel_multi, sel_single,
+    count_entries, describe_selection, display_name, illegal, incomplete, sel_multi, sel_single,
     slot_level_skill_increase, slot_level_skills, step_level, Attribute, Pf2eState, Proficiency,
     SLOT_CLASS_SKILL, SLOT_TRAINED_SKILLS,
 };
@@ -213,17 +214,19 @@ fn increase_options(data: &RulesData, state: &Pf2eState, level: u32) -> Vec<Opti
     let own = state.increases.get(&level);
     data.skills
         .iter()
-        .map(|s| {
-            let now = state.skill_rank(&s.id);
-            let (capped, next) = if own == Some(&s.id) {
+        .map(|s| (s.id.clone(), s.name.clone(), state.skill_rank(&s.id)))
+        .chain((state.build.lores.iter()).map(|l| (l.option_id(), l.name.clone(), l.rank)))
+        .map(|(id, name, now)| {
+            let own = own.is_some_and(|o| o.eq_ignore_ascii_case(&id));
+            let (capped, next) = if own {
                 (now > limit, now)
             } else {
                 (now >= limit, now.next())
             };
             OptionView {
-                id: OptionId::new(&s.id),
-                label: s.name.clone(),
-                summary: match capped || own == Some(&s.id) {
+                id: OptionId::new(id),
+                label: name,
+                summary: match capped || own {
                     true => now.label().to_string(),
                     false => format!("{} → {}", now.label(), next.label()),
                 },
@@ -276,10 +279,16 @@ fn level_registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>
                 options: Box::new(move |state| increase_options(&d, state, level)),
                 apply: Box::new(move |state, decision| {
                     let id = sel_single(&decision.selection)?;
-                    let skill = d_apply
-                        .skill(id.as_str())
-                        .ok_or_else(|| ApplyError::new(format!("unknown skill '{id}'")))?;
-                    state.increases.insert(level, skill.id.clone());
+                    // Which Lores there are is known once the whole build
+                    // is; `validate` flags one that has gone.
+                    let lore = id
+                        .as_str()
+                        .strip_prefix(LORE)
+                        .is_some_and(|n| !n.is_empty());
+                    if !lore && d_apply.skill(id.as_str()).is_none() {
+                        return Err(ApplyError::new(format!("unknown skill '{id}'")));
+                    }
+                    state.increases.insert(level, id.to_string());
                     Ok(())
                 }),
                 validate: Box::new(move |state, _| {
@@ -289,15 +298,18 @@ fn level_registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>
                         let message = format!("Choose a skill to increase (level {level})");
                         return vec![incomplete(&slot_v, &step_v, rule, &message, &source)];
                     };
-                    increase_options(&d_val, state, level)
-                        .iter()
-                        .find(|o| o.id.as_str() == own)
-                        .and_then(|o| {
-                            let reason = o.unavailable_reason.as_ref()?;
-                            let message = format!("{} cannot be increased: {reason}", o.label);
-                            Some(illegal(&slot_v, &step_v, rule, &message, &source))
-                        })
-                        .into_iter()
+                    let options = increase_options(&d_val, state, level);
+                    let option = (options.iter()).find(|o| o.id.as_str().eq_ignore_ascii_case(own));
+                    let message = match option {
+                        None => {
+                            let name = display_name(&d_val, &OptionId::new(own));
+                            Some(format!("{name} cannot be increased: you no longer have it"))
+                        }
+                        Some(o) => (o.unavailable_reason.as_ref())
+                            .map(|reason| format!("{} cannot be increased: {reason}", o.label)),
+                    };
+                    (message.iter())
+                        .map(|m| illegal(&slot_v, &step_v, rule, m, &source))
                         .collect()
                 }),
                 meters: Box::new(|_, _| vec![]),

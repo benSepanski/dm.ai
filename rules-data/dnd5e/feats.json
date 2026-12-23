@@ -499,6 +499,10 @@
           "cha"
         ],
         "max": 30
+      },
+      {
+        "type": "truesight",
+        "feet": 60
       }
     ],
     "source": {

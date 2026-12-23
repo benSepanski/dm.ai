@@ -126,7 +126,7 @@
     "actions": "2 actions (flourish)",
     "prerequisites": [],
     "requirements": null,
-    "text": "You unleash a particularly powerful attack. Make a melee Strike; it counts as two attacks for your multiple attack penalty. On a hit, deal one extra die of weapon damage.",
+    "text": "You unleash a particularly powerful attack. Make a melee Strike; it counts as two attacks for your multiple attack penalty. On a hit, deal one extra die of weapon damage, or two extra dice from 10th level and three from 18th.",
     "source": {
       "book": "Pathfinder Player Core",
       "page": 141,
@@ -143,7 +143,7 @@
     "actions": "Free action",
     "prerequisites": [],
     "requirements": null,
-    "text": "Trigger: you use the Shield Block reaction, and the opponent that triggered it is adjacent to you and is your size or smaller. You push back as you block: the triggering creature is automatically pushed 5 feet away from you or becomes off-guard until the start of your next turn — its choice — and it can't be pushed into a wall or another creature. If the push would move it into a hazard or off a cliff, it is off-guard instead.",
+    "text": "Trigger: you use the Shield Block reaction, and the opponent that triggered it is adjacent to you and is your size or smaller. The opponent chooses: you push it 5 feet in a direction you pick, or it is off-guard until the start of your next turn. If the push would move it into a solid object, difficult terrain or another creature's space, it must become off-guard instead.",
     "source": {
       "book": "Pathfinder Player Core",
       "page": 141,
@@ -177,7 +177,7 @@
     "actions": "1 action (press)",
     "prerequisites": [],
     "requirements": null,
-    "text": "Make a melee Strike with a one-handed weapon while your other hand is free. If the Strike hits, you grab the target with your free hand; it is grabbed until the end of your next turn or until it escapes or moves out of your reach. You can release it as a free action.",
+    "text": "Requirements: you have a hand free, and your target is within reach of that hand. Make a melee Strike while keeping that hand free. If it hits, you grab the target with your free hand; it stays grabbed until the end of your next turn or until it Escapes, whichever comes first.",
     "source": {
       "book": "Pathfinder Player Core",
       "page": 141,
@@ -228,7 +228,7 @@
     "actions": "1 action",
     "prerequisites": [],
     "requirements": "wielding a melee weapon",
-    "text": "Requirements: you are wielding a melee weapon. Extending your body to its limits, you attack an opponent that would otherwise be out of reach: make a melee Strike with a reach 5 feet greater than normal.",
+    "text": "Requirements: you are wielding a melee weapon. Make a Strike with it, with your reach 5 feet greater for that Strike. If the weapon has the disarm, shove or trip trait, you can use that action instead of the Strike.",
     "source": {
       "book": "Pathfinder Player Core",
       "page": 141,

@@ -301,7 +301,7 @@
     "level": 1,
     "name": "Unwavering Mien",
     "prerequisites": [],
-    "text": "Your mystic control is difficult to disrupt. Reduce the duration of mental effects on you by 1 round (a 1-round effect is negated). You still get a saving throw against sleep effects even when asleep, and improve their outcome by one degree.",
+    "text": "Your mystic control is difficult to disrupt. When a mental effect that lasts at least 2 rounds affects you, you can shorten it by 1 round. Your saving throws against effects that would put you to sleep are one degree of success better; this doesn't help against other ways of falling unconscious, and you still need natural sleep.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",
@@ -399,7 +399,7 @@
     "level": 1,
     "name": "Goblin Song",
     "prerequisites": [],
-    "text": "One action. You sing an annoying goblin song: attempt a Performance check against the Will DCs of up to two enemies within 30 feet. On a success the target takes a –1 status penalty to Perception checks and Will saves for 1 round (crit: 1 minute).",
+    "text": "One action. You sing an annoying goblin song: attempt a Performance check against the Will DC of one enemy within 30 feet, or of up to two enemies if you're an expert in Performance, four if you're a master and eight if you're legendary. On a success the target takes a –1 status penalty to Perception checks and Will saves for 1 round (critical success: 1 minute). On a critical failure it is immune to Goblin Song for 1 hour.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",
@@ -749,7 +749,7 @@
     "level": 1,
     "name": "Illusion Sense",
     "prerequisites": [],
-    "text": "Sensing illusion magic is second nature to you. You gain a +1 circumstance bonus to both Perception checks and Will saves against illusions. When you come within 10 feet of an illusion that can be disbelieved, the GM rolls a secret check for you to disbelieve it, even if you didn't spend an action to Interact with the illusion.",
+    "text": "You have an instinct for illusion magic: a +1 circumstance bonus to Perception checks and Will saves against illusions. Whenever you come within 10 feet of an illusion that can be disbelieved, the GM secretly rolls your check to disbelieve it, with no action needed from you.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",
@@ -974,7 +974,7 @@
     "level": 1,
     "name": "Grasping Reach",
     "prerequisites": [],
-    "text": "You can extend a tangle of vines or tendrils to support your arms and extend your reach. When you wield a melee weapon that requires two hands, doesn't have reach, and deals at least 1d6 damage, you can change between a typical two-handed grip and an extended two-handed grasp using an Interact action. Weapons wielded in your extended grasp gain reach of 10 feet, but this grasp is less stable and powerful, reducing the weapon's damage die by 1 step.",
+    "text": "You grow vines or tendrils that brace your arms. With a two-handed melee weapon that has no reach and deals at least 1d6 damage, you can Interact to switch between a normal grip and an extended one. In the extended grip the weapon has a reach of 10 feet, but its damage die is one step smaller.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",
@@ -1602,7 +1602,13 @@
       }
     ],
     "text": "You gain greater darkvision, which sees through magical darkness that hampers ordinary darkvision. You can't cast spells, activate items or use abilities that have the darkness trait.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "sense",
+        "value": "greater darkvision",
+        "replaces": "darkvision"
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 44,
@@ -2130,7 +2136,12 @@
     "name": "Hardy Traveler",
     "prerequisites": [],
     "text": "Your encumbered and maximum Bulk limits each increase by 1, and you gain a +10-foot circumstance bonus to Speed during overland travel.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "bulk_limit",
+        "value": 1
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 65,

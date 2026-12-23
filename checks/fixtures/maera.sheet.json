@@ -100,8 +100,8 @@
         },
         {
           "label": "Javelin",
-          "value": "+9 · 1d6 P+4",
-          "detail": "5 expert (simple) + 4 Str · thrown 30 ft. · thrown"
+          "value": "+6 · 1d6 P+4",
+          "detail": "5 expert (simple) + 1 Dex · thrown 30 ft. · thrown"
         }
       ]
     },

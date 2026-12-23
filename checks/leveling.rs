@@ -491,3 +491,126 @@ fn feats_the_table_must_judge_can_be_taken_and_say_so() {
     }
     assert_eq!(seen, shipped);
 }
+
+fn summary(rs: &dyn Ruleset, log: &[Decision]) -> String {
+    rs.engine().sheet(log, &[]).unwrap().summary.join(" | ")
+}
+
+#[test]
+fn hefty_hauler_raises_both_bulk_limits() {
+    let (rs, log) = cut("pf2e", "torvald-20", 2);
+    let rs = rs.as_ref();
+    let before = entry(rs, &log, "Bulk");
+    assert!(before.contains("above 9 Bulk, maximum 14 Bulk"), "{before}");
+    let hauler = ["feat.skill.hefty-hauler"];
+    let after = entry(
+        rs,
+        &change(rs, &log, "pf2e.level.2.skill-feat", &hauler),
+        "Bulk",
+    );
+    assert!(
+        after.contains("above 11 Bulk, maximum 16 Bulk · +2 Hefty Hauler"),
+        "{after}"
+    );
+}
+
+/// The better sense is shown alone, and still counts as the lesser one, or
+/// the feat would rule itself out.
+#[test]
+fn defy_the_darkness_replaces_darkvision_and_stays_valid() {
+    let (rs, log) = cut("pf2e", "torvald-20", 5);
+    let rs = rs.as_ref();
+    let defy = ["feat.ancestry.dwarf.defy-the-darkness"];
+    let log = change(rs, &log, "pf2e.level.5.ancestry-feat", &defy);
+    let shown = summary(rs, &log);
+    assert!(shown.contains("greater darkvision"), "{shown}");
+    assert_eq!(shown.matches("darkvision").count(), 1, "{shown}");
+    assert!(open_problems(rs, &log).is_empty());
+}
+
+#[test]
+fn a_nomadic_halfling_learns_one_more_language_from_multilingual() {
+    let rs = ah::ruleset("pf2e");
+    let rs = rs.as_ref();
+    let asked = |heritage: &str| {
+        let heritage = format!("heritage.halfling.{heritage}");
+        let forced = |ctx: &engine_core::SuggestionContext| {
+            let id = match ctx.slot.as_str() {
+                "pf2e.ancestry" => "ancestry.halfling",
+                "pf2e.ancestry.heritage" => &heritage,
+                "pf2e.background" => "background.detective",
+                _ => return None,
+            };
+            Some(OptionId::new(id))
+        };
+        let mut sampler = Sampler::new(7);
+        let fighter = OptionId::new("class.fighter");
+        let log = build::create(rs, &fighter, &mut sampler, &forced);
+        let log = build::advance(rs, &log, 2);
+        let feat = "pf2e.level.2.skill-feat";
+        let log = take(rs, &log, feat, &["feat.skill.multilingual"]).unwrap();
+        match slot_at(rs, &log, &format!("{feat}.choice.1")).unwrap().kind {
+            types::SlotViewKind::Multi { count } => count,
+            other => panic!("{other:?}"),
+        }
+    };
+    assert_eq!((asked("gutsy"), asked("nomadic")), (2, 3));
+}
+
+/// A skill increase can go into a Lore, under the same rank limits, and is
+/// flagged rather than lost when the Lore itself goes.
+#[test]
+fn a_skill_increase_can_raise_a_lore() {
+    let (rs, log) = cut("pf2e", "torvald-20", 5);
+    let rs = rs.as_ref();
+    let (three, five) = ("pf2e.level.3.skill-increase", "pf2e.level.5.skill-increase");
+    let card = slot_at(rs, &log, five).unwrap();
+    let lore = card
+        .options
+        .iter()
+        .find(|o| o.id.as_str().starts_with("lore:"))
+        .unwrap();
+    let (id, name) = (lore.id.as_str().to_string(), lore.label.clone());
+    assert!(lore.available && entry(rs, &log, &name).starts_with("trained"));
+    let raised = change(rs, &log, five, &[&id]);
+    let shown = entry(rs, &raised, &name);
+    assert!(
+        shown.starts_with("expert") && shown.ends_with("1 skill increase"),
+        "{shown}"
+    );
+    assert!(open_problems(rs, &raised).is_empty());
+    // Expert is the ceiling before level 7, and a Lore nobody has is refused.
+    let early = rs
+        .engine()
+        .clear(&raised, &types::SlotId::new(three))
+        .unwrap();
+    assert!(take(rs, &early, three, &[&id]).is_err());
+    let bare = rs
+        .engine()
+        .clear(&raised, &types::SlotId::new(five))
+        .unwrap();
+    assert!(take(rs, &bare, five, &["lore:Nonsense Lore"]).is_err());
+    // Without the background its Lore is gone, and the increase says so.
+    let gone = rs
+        .engine()
+        .clear(&raised, &types::SlotId::new("pf2e.background"))
+        .unwrap();
+    if gone.iter().any(|d| d.slot.as_str() == five) {
+        let entries = rs.engine().revalidate(&gone).unwrap();
+        let said = entries.iter().find(|e| e.slot.as_str() == five).unwrap();
+        assert!(
+            said.message.contains("no longer have it"),
+            "{}",
+            said.message
+        );
+    }
+}
+
+#[test]
+fn truesight_is_listed_with_the_other_senses() {
+    let (rs, log) = cut("dnd5e", "brannock-20", 19);
+    let rs = rs.as_ref();
+    assert!(!summary(rs, &log).contains("Truesight"));
+    let log = change(rs, &log, "dnd5e.level.19.feat", &["feat.boon.truesight"]);
+    assert!(summary(rs, &log).contains("Truesight 60 ft."));
+}

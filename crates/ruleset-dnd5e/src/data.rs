@@ -222,6 +222,8 @@ pub enum Effect {
     SpellChoicesUnsupported,
     /// Opens a chooser for `count` skills or tools (Skilled).
     ChooseSkillsOrTools { count: u32 },
+    /// A sense no species here has (Boon of Truesight).
+    Truesight { feet: u32 },
     /// Bonus to attack rolls with Ranged weapons (Archery).
     RangedAttackBonus { bonus: i32 },
     /// Bonus to AC while wearing Light, Medium, or Heavy armor (Defense).

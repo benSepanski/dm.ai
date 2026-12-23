@@ -1140,7 +1140,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "d80ca8b99179e08de8aac2ab2f975d756bab2e67ea93970f99a229031ec88929",
+      "file_hash": "27da1ce2375915cdf69ddf702ee0afc6d60d4f458d56269624b3468949b495bc",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1620,7 +1620,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "5aeb475db98714d594dd93f61d38862fdc8ee9ecfb0fd783d112b1a7e5524dc2",
+      "file_hash": "434d06717a40cb57f54e961c9afff65660396f5db6ac7b94711f0835fa008cbf",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1775,7 +1775,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "6748870ecf70e95da27ffe8a6bac026ac03f489dc5af10bf3bad971383f18d40",
+      "file_hash": "818e3f71be8e26298ab9661fd6e83d3c40267e0a2d7044ab1bd75963448161d2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1960,7 +1960,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "feddc0f2f352f2bef03787942e6980b5d1fb4c702fad0f54b49912ef31757609",
+      "file_hash": "f464c3ae97e153dbab46a6d38b9af2975f5d4b215135187f5079d97b58340a39",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2535,15 +2535,10 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "e4478d6b50c23290f3b830046295a1f54d48e22e023c6fcec641888d0e652c9d",
-      "mismatches": [
-        "effects"
-      ],
-      "verdict": "waived",
-      "waiver": {
-        "reason": "The sheet has no value for this, so it is stated in the text: Bulk limits.",
-        "state_hash": "4d4f80fc1c6641634f67eafcc9017daa1dd07876aec4841b89e3ab0bfe57b342"
-      }
+      "file_hash": "fb04b36c3adc9939edb709703a2ff6ababbaca23d2f8ca4e51b8ffc1cdb71ea5",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
     },
     "feat.ancestry.human.haughty-obstinacy": {
       "fields_checked": [
@@ -2750,7 +2745,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "1da6861ea5274b65d4a119ea9f6e7dda7c6d4a9355d78924752077724f63dbf1",
+      "file_hash": "29caadb3a161597ae71812c4e72682746e04ca698506fd648025ea3db3bada45",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3259,7 +3254,7 @@
         "traits",
         "actions"
       ],
-      "file_hash": "66ba8f8d3fd53848f4884acbe4ccc54eccd3cdda1dcc921ccbc3f2e27a868b04",
+      "file_hash": "13896ca1a232c5121c4739e1e193dde438aabcbf9d1b1facb62a9d28405aac08",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3451,7 +3446,7 @@
         "traits",
         "actions"
       ],
-      "file_hash": "633ab4728782c5fdc1fdc93822f5270773a3d05e4894752d60045e7e46129ccc",
+      "file_hash": "35bd298113a2d732bf831b976f673628109f84a206cd5d96d412ee836fa023e2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4046,7 +4041,7 @@
         "traits",
         "actions"
       ],
-      "file_hash": "ef8d85aa34af331bf888bf9d2220451fe9dc33910f280e6d0f54d6447ebfe0ce",
+      "file_hash": "a8f05a442cb24806765fa1d1a41eaf838b1733dd58c2b31b19bb92979e2e1d08",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4714,7 +4709,7 @@
         "traits",
         "actions"
       ],
-      "file_hash": "bc66f4df59df4727c9686ee3d2d29e65d2d098b0cadb8fa837a17ce796e411f5",
+      "file_hash": "78b487761943c7dcb305ada86c33cb953b653ef733ca7141ec8a4f13d707c4f9",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -5049,7 +5044,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "c73bca19a1985c0ac45df4e1fde484b99d254cf33c60bcff8d7356b8fe4a0002",
+      "file_hash": "5add94fad17fe1690120dbee7165d1032399f2ac8afb645e562d47abb97a0cd3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -5639,15 +5634,10 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "8ce0bca9e29fa5e6fa02b8e273cf26490b17205f8fea7e9a160e48022ff44fe4",
-      "mismatches": [
-        "effects"
-      ],
-      "verdict": "waived",
-      "waiver": {
-        "reason": "The sheet has no value for this, so it is stated in the text: Bulk limits.",
-        "state_hash": "d45726e12ed8ba44a5818611b90c33b9cb6d7821470f110d95708fcb3aca1ec2"
-      }
+      "file_hash": "672653e1a94b3d5f38dfb11e13ac886357fd0fddedc75cb8327a29e2ecde9a20",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
     },
     "feat.skill.hobnobber": {
       "fields_checked": [
@@ -5719,7 +5709,7 @@
         "repeatable",
         "effects"
       ],
-      "file_hash": "b97f61d7c4a55d2bdee7826748265c100165a06cad01edaef29979bdbde5e953",
+      "file_hash": "f6ed5802416ce05e9e2127aa81932dcfa3c5488593826542c8a28523938b54cd",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -8026,7 +8016,7 @@
         "name",
         "effects"
       ],
-      "file_hash": "14590a6dd2b74b0db1d90e275d864dd719cf486d9c3c49450af68c6efb990bff",
+      "file_hash": "79da87bb638571987c04b0de8ea68e8630510e545ccc88d402249dcb672f20aa",
       "mismatches": [],
       "verdict": "match",
       "waiver": null

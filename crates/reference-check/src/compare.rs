@@ -550,6 +550,7 @@ fn uncalculated(our: &Value, s: &Value, ctx: &Ctx) -> BTreeSet<String> {
                         "proficiency".to_string()
                     }
                     ["build", "languages", ..] => "languages".to_string(),
+                    ["inventory", "bulk", ..] => "bulk limits".to_string(),
                     _ if situational => continue,
                     _ => format!("value {path}"),
                 };
@@ -628,6 +629,9 @@ fn uncalculated(our: &Value, s: &Value, ctx: &Ctx) -> BTreeSet<String> {
             }
             "speed_bonus" => {
                 ours.insert("speed".into());
+            }
+            "bulk_limit" => {
+                ours.insert("bulk limits".into());
             }
             "bonus_languages" => ours.extend(["choice".into(), "languages".into()]),
             "armor_training" => ours.extend(["choice".into(), "proficiency".into()]),

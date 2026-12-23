@@ -713,7 +713,12 @@
       }
     ],
     "text": "You can carry more than your frame implies. Increase your maximum and encumbered Bulk limits by 2.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "bulk_limit",
+        "value": 2
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 256,
@@ -1639,7 +1644,7 @@
         "rank": "expert"
       }
     ],
-    "text": "In situations where you can physically menace the target when you Coerce or Demoralize, you gain a +1 circumstance bonus to your Intimidation check and you ignore the penalty for not sharing a language. If your Intimidation rank is master, the bonus increases to +2.",
+    "text": "In situations where you can physically menace the target when you Coerce or Demoralize, you gain a +1 circumstance bonus to your Intimidation check and you ignore the penalty for not sharing a language. The bonus is +2 if you're a master in Intimidation and your Strength modifier is +5 or higher.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",
@@ -1699,7 +1704,7 @@
     "level": 3,
     "name": "Prescient Planner",
     "prerequisites": [],
-    "text": "You always seem to have the right tool: once per day, when you spend 1 minute retrieving an item from your pack, you can produce an item of 1 Bulk or less that you could have purchased in the last settlement you visited, paying its price. You must have had the opportunity to buy it.",
+    "text": "You planned for this. Take 1 minute to go through your backpack and produce an item you hadn't said you bought, paying its Price. It must be common adventuring gear of a level no higher than half yours, light enough that carrying it wouldn't have left you encumbered, and not a weapon, armor, alchemical item, magic item or other treasure. You can't do this again until you've next had a chance to buy goods.",
     "effects": [],
     "source": {
       "book": "Pathfinder Player Core",

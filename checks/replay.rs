@@ -1626,8 +1626,8 @@ fn golden_grashk_orc_iron_fists() {
     // Dex +1 < Str +4), rendered as an effect-granted unarmed attack.
     assert_entry(sheet, "Attacks", "Fist", "+9 · 1d4 B (+4)");
     assert_entry(sheet, "Attacks", "Warhammer", "+9 · 1d8 B+4");
-    // Thrown weapons stay on melee (Str) rules.
-    assert_entry(sheet, "Attacks", "Javelin", "+9 · 1d6 P+4");
+    // The javelin is a ranged weapon: Dex +1 to hit, Str +4 to damage.
+    assert_entry(sheet, "Attacks", "Javelin", "+6 · 1d6 P+4");
 
     // Str +4 meets hide's +2 requirement: no check penalty, and the -5
     // speed penalty is reduced to 0.
@@ -1691,7 +1691,7 @@ fn golden_maera_dwarf_aiuvarin_union() {
     assert_entry(sheet, "Defense", "Perception", "+7");
 
     assert_entry(sheet, "Attacks", "Longsword", "+9 · 1d8 S+4");
-    assert_entry(sheet, "Attacks", "Javelin", "+9 · 1d6 P+4");
+    assert_entry(sheet, "Attacks", "Javelin", "+6 · 1d6 P+4");
 
     // Earned Glory (an aiuvarin feat taken through the union) trains
     // Performance: 3 trained + Cha -1.

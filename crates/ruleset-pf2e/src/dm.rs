@@ -36,6 +36,8 @@ fn sort_effect(effect: &Effect) -> Result<(), String> {
         | Effect::SpeedBonus { .. }
         | Effect::IgnoreArmorSpeedPenalty
         | Effect::Sense { .. }
+        | Effect::BulkLimit { .. }
+        | Effect::MoreLanguagesFrom { .. }
         | Effect::SenseUpgrade { .. }
         | Effect::UnarmedAttack { .. }
         | Effect::GrantSkills { .. }
@@ -124,6 +126,7 @@ fn lay(out: &mut Pf2eState, dm: &mut DmOverlay, data: &RulesData, id: &str) {
                         name: lore.clone(),
                         source: name.to_string(),
                         rank: Proficiency::Trained,
+                        increases: 0,
                     });
                 }
             }

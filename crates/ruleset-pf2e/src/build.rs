@@ -117,6 +117,8 @@ pub struct Lore {
     pub name: String,
     pub source: String,
     pub rank: Proficiency,
+    /// Skill increases the player spent on it.
+    pub increases: u32,
 }
 
 #[derive(Debug, Clone)]
@@ -554,12 +556,18 @@ impl Walk<'_> {
                     if let Some(more) = more_at {
                         self.growth.push((at.level, more.clone()));
                     }
+                    let more = self.build.effects().filter_map(|e| match e {
+                        Effect::MoreLanguagesFrom { feat, count } if feat == at.source_id => {
+                            Some(*count)
+                        }
+                        _ => None,
+                    });
+                    let count = *count + more.sum::<u32>();
                     let in_creation_picker =
                         at.holder == SLOT_HERITAGE || at.holder == SLOT_ANCESTRY_FEAT;
                     if in_creation_picker {
                         self.build.creation_languages += count;
-                    } else if let Some((_, answer, _)) =
-                        self.ask(at, Question::Languages { count: *count })
+                    } else if let Some((_, answer, _)) = self.ask(at, Question::Languages { count })
                     {
                         let named = answer.ids.iter().map(|id| self.data.choice_name(id));
                         self.build.languages.extend(named);
@@ -570,6 +578,8 @@ impl Walk<'_> {
                 | Effect::SpeedBonus { .. }
                 | Effect::IgnoreArmorSpeedPenalty
                 | Effect::Sense { .. }
+                | Effect::BulkLimit { .. }
+                | Effect::MoreLanguagesFrom { .. }
                 | Effect::SenseUpgrade { .. }
                 | Effect::UnarmedAttack { .. }
                 | Effect::ProficiencyOverride { .. }
@@ -740,7 +750,9 @@ impl Walk<'_> {
                 pick(b, SLOT_TRAINED_SKILLS, &state.trained_skills, &source);
                 b.creation_extra = extra;
             } else {
-                if let Some(skill) = state.increases.get(&level) {
+                // A Lore is raised in `lores`, where its rank is kept.
+                let raised = state.increases.get(&level);
+                if let Some(skill) = raised.filter(|id| !id.starts_with(LORE)) {
                     let s = b.skills.entry(skill.clone()).or_insert(TrainedSkill {
                         rank: Proficiency::Untrained,
                         source: String::new(),
@@ -882,21 +894,57 @@ pub fn resolve(state: &Pf2eState, data: &RulesData) -> Build {
     }
     walk.holders();
     walk.train();
-    let level = state.level() as u32;
-    let mut lores: Vec<Lore> = Vec::new();
-    for (name, source, increases_at) in std::mem::take(&mut walk.lores) {
-        let mut rank = Proficiency::Trained;
-        for _ in increases_at.iter().filter(|at| **at <= level) {
-            rank = rank.next();
-        }
-        match lores
+    walk.build.lores = raised_lores(state, std::mem::take(&mut walk.lores));
+    walk.build
+}
+
+/// Each Lore once, at the rank its sources and the player's skill increases
+/// bring it to, level by level.
+fn raised_lores(state: &Pf2eState, sources: Vec<(String, String, Vec<u32>)>) -> Vec<Lore> {
+    let mut lores: Vec<(Lore, Vec<Vec<u32>>)> = Vec::new();
+    for (name, source, increases_at) in sources {
+        let known = lores
             .iter_mut()
-            .find(|l| l.name.eq_ignore_ascii_case(&name))
-        {
-            Some(l) => l.rank = l.rank.max(rank),
-            None => lores.push(Lore { name, source, rank }),
+            .find(|(l, _)| l.name.eq_ignore_ascii_case(&name));
+        match known {
+            Some((_, on_its_own)) => on_its_own.push(increases_at),
+            None => {
+                let lore = Lore {
+                    name,
+                    source,
+                    rank: Proficiency::Trained,
+                    increases: 0,
+                };
+                lores.push((lore, vec![increases_at]));
+            }
         }
     }
-    walk.build.lores = lores;
-    walk.build
+    let raise = |(mut lore, on_its_own): (Lore, Vec<Vec<u32>>)| {
+        for level in 1..=state.level() as u32 {
+            for at in &on_its_own {
+                let steps = at.iter().filter(|l| **l <= level).count();
+                let own = (0..steps).fold(Proficiency::Trained, |r, _| r.next());
+                lore.rank = lore.rank.max(own);
+            }
+            let raised = state.increases.get(&level);
+            if raised.is_some_and(|id| lore.is(id)) {
+                lore.rank = lore.rank.next();
+                lore.increases += 1;
+            }
+        }
+        lore
+    };
+    lores.into_iter().map(raise).collect()
+}
+
+impl Lore {
+    pub fn option_id(&self) -> String {
+        format!("{LORE}{}", self.name)
+    }
+
+    /// Whether this option ID names this Lore, however it was typed.
+    pub fn is(&self, option: &str) -> bool {
+        let name = option.strip_prefix(LORE);
+        name.is_some_and(|n| n.eq_ignore_ascii_case(&self.name))
+    }
 }

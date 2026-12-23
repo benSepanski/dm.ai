@@ -456,11 +456,6 @@
         "state_hash": "aee56bd5996647bbd919d78984562b77026f1c8e1d1c47e2c961fad71c91d2d0"
       },
       {
-        "id": "feat.ancestry.human.hardy-traveler",
-        "reason": "The sheet has no value for this, so it is stated in the text: Bulk limits.",
-        "state_hash": "4d4f80fc1c6641634f67eafcc9017daa1dd07876aec4841b89e3ab0bfe57b342"
-      },
-      {
         "id": "feat.class.fighter.agile-grace",
         "reason": "The sheet has no value for this, so it is stated in the text: the multiple attack penalty.",
         "state_hash": "93ecc14a8e8a4649e8f1649e404820cff8f608c657338b3f8daa141ed2dedddb"
@@ -509,11 +504,6 @@
         "id": "feat.skill.automatic-knowledge",
         "reason": "\"A skill with the Recall Knowledge action\" is spelled out as the skills that have it, and the choice offers only ones Assurance applies to.",
         "state_hash": "78f7c460e41d8e88b3bca6dd9fa43b83383d5a7276b4df0dd36497b7d4b2b298"
-      },
-      {
-        "id": "feat.skill.hefty-hauler",
-        "reason": "The sheet has no value for this, so it is stated in the text: Bulk limits.",
-        "state_hash": "d45726e12ed8ba44a5818611b90c33b9cb6d7821470f110d95708fcb3aca1ec2"
       },
       {
         "id": "feat.general.incredible-investiture",
@@ -625,9 +615,10 @@
       },
       "feat.boon.truesight": {
         "calculated": [
-          "ability_increase"
+          "ability_increase",
+          "truesight"
         ],
-        "reason": "The score increase is permanent. Truesight is shown as text because the sheet has no senses value to change."
+        "reason": "Both the score increase and the sense are permanent."
       }
     }
   }
