@@ -22,6 +22,10 @@ fn problems(slot: &str, step: &str, batch: &[Attribute], source: &str) -> Vec<Ch
         let message = format!("{} free boost(s) left", COUNT - batch.len());
         out.push(incomplete(slot, step, rule, &message, source));
     }
+    if batch.len() > COUNT {
+        let message = format!("{} boosts chosen but only {COUNT} allowed", batch.len());
+        out.push(illegal(slot, step, rule, &message, source));
+    }
     if (1..batch.len()).any(|i| batch[..i].contains(&batch[i])) {
         let message = "Boosts gained at the same time must go to different attributes";
         out.push(illegal(slot, step, rule, message, "Player Core pg. 19"));

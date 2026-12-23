@@ -135,6 +135,18 @@ test('starting at 5: one level after another without going back to the sheet', a
   await expect(page.getByRole('button', { name: 'Level up to 6' })).toBeVisible();
 });
 
+test('a change of heart: abandoning the level just offered lands on the sheet', async ({ page }) => {
+  await finalizedFighter(page, 'Enough');
+  await page.getByRole('button', { name: 'Level up to 2' }).click();
+  await fillLevel(page);
+  await finishLevel(page, 2, 'next');
+  await page.getByRole('button', { name: 'Abandon level 3' }).click();
+  const discard = page.getByRole('button', { name: 'Discard and go back' });
+  await discard.click();
+  await expect(page.locator('.sheet-page')).toContainText('Fighter 2');
+  await expect(page.getByRole('heading', { name: 'Level 2 finished' })).toHaveCount(0);
+});
+
 test('the top offers nothing further; a class that stops early says more is coming', async ({
   page,
 }) => {

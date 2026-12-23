@@ -898,6 +898,12 @@ pub fn resolve(state: &Pf2eState, data: &RulesData) -> Build {
     walk.build
 }
 
+/// The rank a Lore reaches on its own, one step at each listed level.
+pub fn lore_rank(increases_at: &[u32], level: u32) -> Proficiency {
+    let steps = increases_at.iter().filter(|l| **l <= level).count();
+    (0..steps).fold(Proficiency::Trained, |rank, _| rank.next())
+}
+
 /// Each Lore once, at the rank its sources and the player's skill increases
 /// bring it to, level by level.
 fn raised_lores(state: &Pf2eState, sources: Vec<(String, String, Vec<u32>)>) -> Vec<Lore> {
@@ -922,9 +928,7 @@ fn raised_lores(state: &Pf2eState, sources: Vec<(String, String, Vec<u32>)>) -> 
     let raise = |(mut lore, on_its_own): (Lore, Vec<Vec<u32>>)| {
         for level in 1..=state.level() as u32 {
             for at in &on_its_own {
-                let steps = at.iter().filter(|l| **l <= level).count();
-                let own = (0..steps).fold(Proficiency::Trained, |r, _| r.next());
-                lore.rank = lore.rank.max(own);
+                lore.rank = lore.rank.max(lore_rank(at, level));
             }
             let raised = state.increases.get(&level);
             if raised.is_some_and(|id| lore.is(id)) {

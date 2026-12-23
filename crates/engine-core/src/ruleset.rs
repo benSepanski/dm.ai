@@ -180,6 +180,10 @@ pub trait Ruleset: Send + Sync {
     fn unfinished_step(&self) -> Option<StepId> {
         None
     }
+    /// Where a choice its own level missed is asked again.
+    fn asked_again_in(&self, _slot: &SlotId) -> Option<SlotId> {
+        None
+    }
     /// The advance slot for a level and its one option.
     fn advance_slot(&self, level: u32) -> SlotId;
     fn advance_option(&self, level: u32) -> OptionId;

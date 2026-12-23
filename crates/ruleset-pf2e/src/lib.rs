@@ -32,6 +32,7 @@ use std::sync::Arc;
 use engine_core::{Engine, StepRegistration};
 use types::StepId;
 
+pub use build::FOLLOWUPS;
 pub use data::{DataError, RulesData, RulesDataFiles};
 pub use mechanics::Pf2eState;
 pub use ruleset::{embedded, embedded_data, embedded_files, Pf2eRuleset};

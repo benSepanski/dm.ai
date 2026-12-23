@@ -9,7 +9,7 @@ use types::{AbilityTarget, GrantOption};
 
 use crate::build::{Lore, Sourced};
 use crate::data::{Effect, RulesData, SpellRecord};
-use crate::mechanics::{capitalize, DmOverlay, Pf2eState, Proficiency, ALL_ATTRIBUTES};
+use crate::mechanics::{capitalize, DmOverlay, Pf2eState, ALL_ATTRIBUTES};
 
 pub const TARGET_HP: &str = "hit-points";
 pub const TARGET_AC: &str = "armor-class";
@@ -120,14 +120,19 @@ fn lay(out: &mut Pf2eState, dm: &mut DmOverlay, data: &RulesData, id: &str) {
             Effect::GrantSkills { skills, .. } => dm
                 .trained
                 .extend(skills.iter().filter(|s| !out.is_trained(s)).cloned()),
-            Effect::GrantLore { name: lore, .. } => {
-                if !out.build.lores.iter().any(|l| l.name == *lore) {
-                    out.build.lores.push(Lore {
+            Effect::GrantLore {
+                name: lore,
+                increases_at,
+            } => {
+                let rank = crate::build::lore_rank(increases_at, out.level() as u32);
+                match out.build.lores.iter_mut().find(|l| l.name == *lore) {
+                    Some(l) => l.rank = l.rank.max(rank),
+                    None => out.build.lores.push(Lore {
                         name: lore.clone(),
                         source: name.to_string(),
-                        rank: Proficiency::Trained,
+                        rank,
                         increases: 0,
-                    });
+                    }),
                 }
             }
             Effect::GrantFeat { feat, .. } if !held(out, data, feat) => lay(out, dm, data, feat),

@@ -51,12 +51,25 @@ pub fn problems(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<(u32, Checklis
 /// What a finished build carries that today's rules would not let it
 /// finish with, in words for the review: missing choices, refused picks,
 /// answers nothing asks for. A choice missing since an earlier level is
-/// said once.
+/// said once, and not at all when a later level answered it.
 pub fn notices(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<String>, String> {
     let mut seen = BTreeSet::new();
+    let ranges = stage_ranges(rs, log);
     Ok(problems(rs, log)?
         .into_iter()
-        .filter(|(_, e)| seen.insert((e.rule.clone(), e.message.clone())))
+        .filter(|(level, e)| {
+            let again = rs.asked_again_in(&e.slot);
+            let missing = e.severity == ChecklistSeverity::Incomplete;
+            let later = &log[ranges[*level as usize - 1].1..];
+            let answers = |d: &Decision| d.slot == e.slot || Some(&d.slot) == again.as_ref();
+            if missing && later.iter().any(answers) {
+                return false;
+            }
+            if let Some(again) = again {
+                seen.insert((again, e.message.clone()));
+            }
+            seen.insert((e.slot.clone(), e.message.clone()))
+        })
         .map(|(level, e)| format!("Level {level} · {}: {}", e.rule, e.message))
         .collect())
 }

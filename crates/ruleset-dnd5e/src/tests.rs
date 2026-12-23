@@ -1849,6 +1849,34 @@ fn an_unmet_score_and_the_way_around_it() {
     );
 }
 
+/// Lowering the score a finished feat needs is reported at the feat.
+#[test]
+fn a_feat_whose_score_drops_is_reported() {
+    let engine = engine();
+    let grappler = [(4, "feat.general.grappler", "increase.dex1")];
+    let log = brannock_to(&engine, 4, &grappler);
+    assert!(engine.revalidate(&log).unwrap().is_empty());
+    let mut low = log.clone();
+    let own = low
+        .iter_mut()
+        .find(|d| d.slot.as_str() == SLOT_SCORES_ASSIGN);
+    own.unwrap().selection = many(&[
+        &score("cha", 15),
+        &score("con", 14),
+        &score("wis", 13),
+        &score("int", 12),
+        &score("str", 10),
+        &score("dex", 8),
+    ]);
+    let found = engine.revalidate(&low).unwrap();
+    let slot = slot_level_feat(4);
+    let said = found.iter().find(|e| e.slot.as_str() == slot);
+    assert!(
+        said.is_some_and(|e| e.message.contains("Strength or Dexterity 13")),
+        "{found:?}"
+    );
+}
+
 #[test]
 fn scores_stop_at_their_limit_and_a_boon_goes_past_it() {
     let engine = engine();

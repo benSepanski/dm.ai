@@ -343,6 +343,15 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                     "from Ancestry",
                 ));
             }
+            if picked > expected {
+                out.push(illegal(
+                    SLOT_ANCESTRY_FREE_BOOSTS,
+                    STEP,
+                    "Attribute boosts",
+                    &format!("{picked} boosts chosen but only {expected} allowed"),
+                    "from Ancestry",
+                ));
+            }
             let mut sorted = batch.clone();
             sorted.sort();
             let mut deduped = sorted.clone();

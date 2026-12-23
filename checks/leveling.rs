@@ -614,3 +614,141 @@ fn truesight_is_listed_with_the_other_senses() {
     let log = change(rs, &log, "dnd5e.level.19.feat", &["feat.boon.truesight"]);
     assert!(summary(rs, &log).contains("Truesight 60 ft."));
 }
+
+/// A saved log with one choice replaced behind the door's back, as an old
+/// or hand-made file could hold it.
+fn forged(log: &[Decision], slot: &str, selection: Selection) -> Vec<Decision> {
+    let mut log = log.to_vec();
+    let own = log.iter_mut().find(|d| d.slot.as_str() == slot);
+    own.unwrap().selection = selection;
+    log
+}
+
+fn attrs(ids: &[&str]) -> Selection {
+    Selection::Options(ids.iter().map(|i| OptionId::new(*i)).collect())
+}
+
+#[test]
+fn no_one_takes_more_boosts_than_a_level_gives() {
+    let all = [
+        "attr.str", "attr.dex", "attr.con", "attr.int", "attr.wis", "attr.cha",
+    ];
+    for slot in [
+        "pf2e.level.5.boosts",
+        "pf2e.boosts.free",
+        "pf2e.boosts.ancestry-free",
+    ] {
+        // Each judged while its own level is the current one.
+        let level = if slot.contains("level.5") { 5 } else { 1 };
+        let (rs, log) = cut("pf2e", "torvald-20", level);
+        let greedy = match slot.ends_with("ancestry-free") {
+            // Dwarves already boost Constitution and Wisdom.
+            true => forged(&log, slot, attrs(&["attr.str", "attr.dex"])),
+            false => forged(&log, slot, attrs(&all)),
+        };
+        let found = rs.engine().revalidate(&greedy).unwrap();
+        let said = found.iter().find(|e| e.slot.as_str() == slot);
+        assert!(
+            said.is_some_and(|e| e.message.contains("allowed")),
+            "{slot}: {found:?}"
+        );
+    }
+}
+
+#[test]
+fn two_copies_of_a_feat_never_apply_to_the_same_thing() {
+    let (rs, log) = cut("pf2e", "torvald-20", 2);
+    let rs = rs.as_ref();
+    let (two, four) = ("pf2e.level.2.skill-feat", "pf2e.level.4.skill-feat");
+    let assurance = "feat.skill.assurance";
+    let (ask_two, ask_four) = (format!("{two}.choice.1"), format!("{four}.choice.1"));
+    let log = change(rs, &log, two, &[assurance]);
+    let first = slot_at(rs, &log, &ask_two).unwrap().options;
+    let (a, b) = (first[0].id.to_string(), first[1].id.to_string());
+    let log = take(rs, &log, &ask_two, &[&a]).unwrap();
+    let log = build::level_to(rs, &log, 3, &mut Sampler::new(5), &|_| None);
+    let log = take(rs, &build::advance(rs, &log, 4), four, &[assurance]).unwrap();
+    let card = slot_at(rs, &log, &ask_four).unwrap();
+    let same = card.options.iter().find(|o| o.id.as_str() == a).unwrap();
+    assert!(!same.available && take(rs, &log, &ask_four, &[&a]).is_err());
+    let log = take(rs, &log, &ask_four, &[&b]).unwrap();
+    assert!(!open_problems(rs, &log).contains(&ask_four));
+    let twice = forged(&log, &ask_four, Selection::Option(OptionId::new(&a)));
+    assert!(open_problems(rs, &twice).contains(&ask_four));
+}
+
+/// Level 3, with a level-2 feat whose question was never asked.
+fn never_asked() -> (std::sync::Arc<dyn Ruleset>, Vec<Decision>) {
+    let (rs, log) = cut("pf2e", "torvald-20", 3);
+    let slot = "pf2e.level.2.skill-feat";
+    let log = forged(
+        &log,
+        slot,
+        Selection::Option(OptionId::new("feat.skill.additional-lore")),
+    );
+    (rs, log)
+}
+
+#[test]
+fn a_correction_keeps_old_problems_and_adds_none() {
+    use engine_core::revision::{validate_levels, Tolerated};
+    let (rs, log) = never_asked();
+    let rs = rs.as_ref();
+    let check = |baseline: &[Decision], log: &[Decision], from: u32| {
+        let tolerated = Tolerated::of(rs, baseline, from).unwrap();
+        validate_levels(rs, log, &tolerated, &[]).map(|_| ())
+    };
+    // Untouched, the gap is carried; reopening its level means making it.
+    assert_eq!(check(&log, &log, 3), Ok(()));
+    assert!(check(&log, &log, 2).unwrap_err().contains("Name the Lore"));
+    // A refused pick may stay, but not turn into a different refused pick.
+    let slot = "pf2e.level.3.general-feat";
+    let pick = |id: &str| forged(&log, slot, Selection::Option(OptionId::new(id)));
+    let (old, new) = (
+        pick("feat.skill.legendary-medic"),
+        pick("feat.skill.legendary-thief"),
+    );
+    assert_eq!(check(&old, &old, 3), Ok(()));
+    assert!(check(&old, &new, 3).is_err());
+}
+
+#[test]
+fn notices_name_each_missed_choice_once_and_drop_it_when_answered() {
+    use engine_core::revision::notices;
+    let (rs, log) = never_asked();
+    let rs = rs.as_ref();
+    let lore = |log: &[Decision]| -> Vec<String> {
+        let all = notices(rs, log).unwrap();
+        all.into_iter()
+            .filter(|n| n.contains("Name the Lore"))
+            .collect()
+    };
+    assert_eq!(lore(&log).len(), 1, "{:?}", lore(&log));
+    // The same feat missed at two levels is two gaps.
+    let again = Selection::Option(OptionId::new("feat.skill.additional-lore"));
+    let both = lore(&forged(&log, "pf2e.level.3.general-feat", again));
+    assert_eq!(both.len(), 2, "{both:?}");
+    assert!(both[0].starts_with("Level 2") && both[1].starts_with("Level 3"));
+    // Answered at level 4, it is no longer missing, then or later.
+    let four = build::advance(rs, &log, 4);
+    assert_eq!(lore(&four).len(), 1);
+    let ask = types::SlotId::new("pf2e.level.2.skill-feat.choice.1.late");
+    let four = build::append(rs, &four, &ask, Selection::Text("Sailing".into())).unwrap();
+    assert!(lore(&four).is_empty(), "{:?}", lore(&four));
+}
+
+#[test]
+fn a_lore_feat_the_dm_grants_improves_as_a_chosen_one_would() {
+    for (level, rank) in [
+        (2, "trained"),
+        (3, "expert"),
+        (7, "master"),
+        (20, "legendary"),
+    ] {
+        let (rs, log) = cut("pf2e", "torvald-20", level);
+        let gift = ah::granting("Elf-friend", &["feat.ancestry.elf.elven-lore"]);
+        let sheet = rs.engine().sheet(&log, &[gift]).unwrap();
+        let shown = ah::value(&sheet, "Languages & Lore", "Elven Lore");
+        assert!(shown.starts_with(rank), "level {level}: {shown}");
+    }
+}

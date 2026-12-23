@@ -87,8 +87,16 @@ pub fn feat_problem(
     if feat.first_level_only && pool.at > 1 {
         return Some("can only be taken at 1st level".into());
     }
-    let elsewhere = |h: &&crate::build::Held| h.id == feat.id && h.slot != slot;
-    if !feat.repeatable && state.build.held.iter().any(|h| elsewhere(&h)) {
+    // What this slot's own feat went on to choose is part of the same pick,
+    // or answering a feat's question would make the feat itself illegal.
+    let own = |h: &crate::build::Held| {
+        let follows = |a: &Asked| {
+            a.belongs_to(slot) && (h.slot == a.slot || h.slot == crate::build::late_slot(&a.slot))
+        };
+        h.slot == slot || state.build.asked.iter().any(follows)
+    };
+    let elsewhere = |h: &crate::build::Held| h.id == feat.id && !own(h);
+    if !feat.repeatable && state.build.held.iter().any(elsewhere) {
         return Some("already selected".into());
     }
     prereq_unavailable(data, feat.prerequisites, state)

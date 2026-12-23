@@ -124,6 +124,9 @@ impl Ruleset for Pf2eRuleset {
     fn unfinished_step(&self) -> Option<types::StepId> {
         Some(types::StepId::new(mechanics::STEP_UNFINISHED))
     }
+    fn asked_again_in(&self, slot: &SlotId) -> Option<SlotId> {
+        Some(SlotId::new(crate::build::late_slot(slot.as_str())))
+    }
     fn suggested_builds(&self) -> &[SuggestedBuild] {
         &self.suggested
     }

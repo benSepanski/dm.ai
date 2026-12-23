@@ -248,7 +248,12 @@ export function App() {
             goto(`#/c/${route.id}/sheet`),
           );
         }}
-        onAbandoned={() => void loadRoute({ view: 'character', id: character.id, page: 'sheet' })}
+        onAbandoned={() => {
+          // Back to the sheet, not to the offer made when the last level
+          // finished.
+          setJustLeveled(null);
+          void loadRoute({ view: 'character', id: character.id, page: 'sheet' });
+        }}
         onExit={() => goto('#/')}
       />
     );
