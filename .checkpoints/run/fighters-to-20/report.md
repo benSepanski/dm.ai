@@ -155,8 +155,10 @@ These fixes have not had a second independent review.
 
 ## Agent evidence
 
-- Rust: 337 passed, 0 failed, about 19 s once built. Formatting, clippy and `cargo deny` are
-  clean.
+- Rust: 337 passed, 0 failed, three runs in a row, 16 to 18 s each once built, with test programs
+  run in parallel. Formatting, clippy and `cargo deny` are clean.
+- One earlier run failed two crash tests because my parallel runner let cargo replace the server
+  program mid-test. The three clean runs use a fixed copy, through the setting CI already uses.
 - UI: 94 unit tests, type check and lint pass. All 70 browser walkthroughs pass.
 - Reference checks: no unexplained mismatches in either game.
 - Level 20, unoptimized build: replay 1.8 ms (limit 10), show 2.2 ms (limit 20), check a
