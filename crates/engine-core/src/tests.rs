@@ -237,7 +237,7 @@ fn toy_engine() -> Engine<ToyState> {
         steps,
         slots,
         Box::new(ToyState::default),
-        Box::new(|s: &ToyState| SheetView {
+        Box::new(|s: &ToyState, _| SheetView {
             name: s.name.clone().unwrap_or_default(),
             summary: vec![format!(
                 "{}/{}",
@@ -252,7 +252,9 @@ fn toy_engine() -> Engine<ToyState> {
                     detail: None,
                 }],
             }],
+            adjustments: Vec::new(),
         }),
+        crate::AbilityRules::none(),
     )
 }
 
@@ -279,7 +281,7 @@ fn append(engine: &Engine<ToyState>, log: &[Decision], i: DecisionInput) -> Vec<
 #[test]
 fn empty_log_projects_with_incompletes_and_locks() {
     let engine = toy_engine();
-    let projection = engine.project(&[]).unwrap();
+    let projection = engine.project(&[], &[]).unwrap();
     assert!(!projection.can_finalize);
     assert!(projection
         .checklist
@@ -348,7 +350,7 @@ fn illegal_states_confirm_but_block_finalize() {
             Selection::Options(vec![OptionId::new("x"), OptionId::new("x")]),
         ),
     );
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     let illegal: Vec<_> = projection
         .checklist
         .iter()
@@ -378,7 +380,7 @@ fn complete_draft_can_finalize() {
         &log,
         input("d4", "name", Selection::Text("Toy".into())),
     );
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "checklist: {:?}",
@@ -408,7 +410,7 @@ fn clearing_cascades_to_dependents_and_renumbers() {
     assert_eq!(cleared[0].slot.as_str(), "name");
     assert_eq!(cleared[0].order, 0, "survivors renumber densely");
     // The bonus slot is hidden again after its parent cleared.
-    let projection = engine.project(&cleared).unwrap();
+    let projection = engine.project(&cleared, &[]).unwrap();
     assert!(projection
         .steps
         .iter()
@@ -420,10 +422,12 @@ fn clearing_cascades_to_dependents_and_renumbers() {
 fn preview_is_stateless_and_replaces_in_place() {
     let engine = toy_engine();
     let log = append(&engine, &[], one("d1", "primary", "a"));
-    let projection = engine.preview(&log, &one("d2", "primary", "b")).unwrap();
+    let projection = engine
+        .preview(&log, &one("d2", "primary", "b"), &[])
+        .unwrap();
     assert_eq!(projection.sheet.summary[0], "b/");
     // Original log untouched.
-    assert_eq!(engine.project(&log).unwrap().sheet.summary[0], "a/");
+    assert_eq!(engine.project(&log, &[]).unwrap().sheet.summary[0], "a/");
 }
 
 #[test]
@@ -431,10 +435,10 @@ fn replay_is_deterministic() {
     let engine = toy_engine();
     let mut log = append(&engine, &[], one("d1", "primary", "a"));
     log = append(&engine, &log, one("d2", "secondary", "a1"));
-    let p1 = engine.project(&log).unwrap();
-    let p2 = engine.project(&log).unwrap();
+    let p1 = engine.project(&log, &[]).unwrap();
+    let p2 = engine.project(&log, &[]).unwrap();
     assert_eq!(p1, p2);
-    assert_eq!(engine.sheet(&log).unwrap(), p1.sheet);
+    assert_eq!(engine.sheet(&log, &[]).unwrap(), p1.sheet);
 }
 
 mod random_walk {
@@ -511,10 +515,10 @@ mod random_walk {
                 for d in &log {
                     prop_assert!(slots_seen.insert(d.slot.clone()), "two decisions in one slot");
                 }
-                let p1 = engine.project(&log);
+                let p1 = engine.project(&log, &[]);
                 prop_assert!(p1.is_ok(), "accepted log must project: {:?}", p1.err());
                 let p1 = p1.unwrap();
-                let p2 = engine.project(&log).unwrap();
+                let p2 = engine.project(&log, &[]).unwrap();
                 prop_assert_eq!(&p1, &p2, "projection must be deterministic");
                 prop_assert_eq!(p1.can_finalize, p1.checklist.is_empty());
                 crate::tests::status_and_amend::assert_coherent(&p1);
@@ -538,12 +542,12 @@ mod status_and_amend {
     #[test]
     fn statuses_track_the_slot_lifecycle() {
         let engine = toy_engine();
-        let p = engine.project(&[]).unwrap();
+        let p = engine.project(&[], &[]).unwrap();
         assert_eq!(slot_view(&p, "primary").status, SlotStatus::Empty);
         assert_eq!(slot_view(&p, "secondary").status, SlotStatus::Locked);
 
         let log = append(&engine, &[], one("d1", "primary", "a"));
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert_eq!(slot_view(&p, "primary").status, SlotStatus::Complete);
         assert_eq!(slot_view(&p, "secondary").status, SlotStatus::Empty);
 
@@ -553,7 +557,7 @@ mod status_and_amend {
             &log,
             input("d2", "picks", Selection::Options(vec![OptionId::new("x")])),
         );
-        let p = engine.project(&log2).unwrap();
+        let p = engine.project(&log2, &[]).unwrap();
         let picks = slot_view(&p, "picks");
         assert_eq!(picks.status, SlotStatus::Partial);
         let meter = &picks.meters[0];
@@ -573,7 +577,7 @@ mod status_and_amend {
                 Selection::Options(vec![OptionId::new("x"), OptionId::new("x")]),
             ),
         );
-        let p = engine.project(&log3).unwrap();
+        let p = engine.project(&log3, &[]).unwrap();
         assert_eq!(slot_view(&p, "picks").status, SlotStatus::Illegal);
     }
 
@@ -581,14 +585,14 @@ mod status_and_amend {
     fn step_status_folds_over_slot_statuses() {
         let engine = toy_engine();
         // Fresh log: step one has an actionable required slot -> Incomplete.
-        let p = engine.project(&[]).unwrap();
+        let p = engine.project(&[], &[]).unwrap();
         assert_eq!(p.steps[0].status, StepStatus::Incomplete);
 
         // A step whose only required work is locked shows Waiting, not done:
         // complete everything in step two except nothing — instead check the
         // constructed case: primary confirmed makes secondary actionable.
         let log = append(&engine, &[], one("w1", "primary", "a"));
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert_eq!(p.steps[0].status, StepStatus::Incomplete); // secondary now empty
     }
 
@@ -616,7 +620,7 @@ mod status_and_amend {
         assert_eq!(new_log.len(), 1, "old decision replaced, not stacked");
         assert_eq!(new_log[0].id.as_str(), "a2");
         assert_eq!(new_log[0].order, 0);
-        let p = engine.project(&new_log).unwrap();
+        let p = engine.project(&new_log, &[]).unwrap();
         assert_eq!(slot_view(&p, "picks").status, SlotStatus::Complete);
     }
 
@@ -738,7 +742,7 @@ fn planner_fills_open_required_slots_in_dependency_order() {
         .expand_suggestions(&[], &mut toy_suggestions, &mint, DecisionSource::Suggested)
         .unwrap();
     assert!(plan.unresolved.is_empty(), "{:?}", plan.unresolved);
-    let projection = engine.project(&plan.log).unwrap();
+    let projection = engine.project(&plan.log, &[]).unwrap();
     assert!(projection.can_finalize, "{:?}", projection.checklist);
     assert!(plan
         .log
@@ -914,11 +918,13 @@ mod rolls {
             steps,
             slots,
             Box::new(DiceState::default),
-            Box::new(|_| SheetView {
+            Box::new(|_, _| SheetView {
                 name: String::new(),
                 summary: vec![],
                 sections: vec![],
+                adjustments: Vec::new(),
             }),
+            crate::AbilityRules::none(),
         )
     }
 
@@ -1005,7 +1011,11 @@ mod rolls {
             panic!()
         };
         let projection = engine
-            .preview(&log, &rolled("r2", vec![set(&[1, 1], RollOrigin::Entered)]))
+            .preview(
+                &log,
+                &rolled("r2", vec![set(&[1, 1], RollOrigin::Entered)]),
+                &[],
+            )
             .unwrap();
         let roll = projection.steps[0]
             .slots

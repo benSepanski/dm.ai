@@ -104,3 +104,7 @@ workspace = true
 [[test]]
 name = "edits"
 path = "edits.rs"
+
+[[test]]
+name = "abilities"
+path = "abilities.rs"

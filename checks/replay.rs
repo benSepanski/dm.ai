@@ -1172,7 +1172,7 @@ fn assert_entry(sheet: &types::SheetView, section: &str, label: &str, value: &st
 fn golden_torvald_dwarf_fighter() {
     let engine = engine();
     let log = torvald_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Torvald should be complete and legal: {:#?}",
@@ -1234,7 +1234,7 @@ fn golden_torvald_dwarf_fighter() {
 fn golden_elyse_human_archer() {
     let engine = engine();
     let log = elyse_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Elyse should be complete and legal: {:#?}",
@@ -1273,7 +1273,7 @@ fn golden_elyse_human_archer() {
 fn golden_krivvy_goblin_grant_ownership() {
     let engine = engine();
     let log = krivvy_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Krivvy should be complete and legal: {:#?}",
@@ -1314,7 +1314,7 @@ fn golden_krivvy_goblin_grant_ownership() {
 fn golden_caelith_elf_scholar_sub_choice() {
     let engine = engine();
     let log = caelith_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Caelith should be complete and legal: {:#?}",
@@ -1398,7 +1398,7 @@ fn golden_caelith_elf_scholar_sub_choice() {
 fn golden_fizzwick_gnome_obsession_lore() {
     let engine = engine();
     let log = fizzwick_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Fizzwick should be complete and legal: {:#?}",
@@ -1467,7 +1467,7 @@ fn golden_fizzwick_gnome_obsession_lore() {
 fn golden_wenna_halfling_nomadic_languages() {
     let engine = engine();
     let log = wenna_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Wenna should be complete and legal: {:#?}",
@@ -1536,7 +1536,7 @@ fn golden_wenna_halfling_nomadic_languages() {
 fn golden_bramble_leshy_root_hp_override() {
     let engine = engine();
     let log = bramble_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Bramble should be complete and legal: {:#?}",
@@ -1601,7 +1601,7 @@ fn golden_bramble_leshy_root_hp_override() {
 fn golden_grashk_orc_iron_fists() {
     let engine = engine();
     let log = grashk_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Grashk should be complete and legal: {:#?}",
@@ -1670,7 +1670,7 @@ fn golden_grashk_orc_iron_fists() {
 fn golden_maera_dwarf_aiuvarin_union() {
     let engine = engine();
     let log = maera_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Maera should be complete and legal: {:#?}",
@@ -1744,7 +1744,7 @@ fn golden_garrek_quick_build() {
             .all(|d| d.source == types::DecisionSource::Suggested),
         "quick-build decisions must carry the Suggested source"
     );
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "the expanded suggested build must be review-ready: {:#?}",
@@ -1831,7 +1831,10 @@ fn fixture_logs_match_golden_builders() {
             "fixture {name} is stale — rerun: cargo test -p checks --test replay regen_fixtures -- --ignored"
         );
         // And replay of the fixture reproduces the same sheet twice.
-        assert_eq!(engine.sheet(&parsed).unwrap(), engine.sheet(&log).unwrap());
+        assert_eq!(
+            engine.sheet(&parsed, &[]).unwrap(),
+            engine.sheet(&log, &[]).unwrap()
+        );
     }
 }
 
@@ -1860,7 +1863,7 @@ fn regen_fixtures() {
         std::fs::write(&path, serde_json::to_string_pretty(&log).unwrap()).unwrap();
         // Alongside each log, the expected sheet — the parity smoke and the
         // persistence fixtures reuse these.
-        let sheet = engine.sheet(&log).unwrap();
+        let sheet = engine.sheet(&log, &[]).unwrap();
         let sheet_path = dir.join(format!("{name}.sheet.json"));
         std::fs::write(&sheet_path, serde_json::to_string_pretty(&sheet).unwrap()).unwrap();
     }
@@ -1892,7 +1895,7 @@ fn fixture_sheets_match_replay() {
         )
         .unwrap();
         assert_eq!(
-            engine.sheet(&log).unwrap(),
+            engine.sheet(&log, &[]).unwrap(),
             stored,
             "replay of fixture '{name}' diverges from its stored sheet"
         );
@@ -1938,7 +1941,7 @@ mod properties {
             let mut log: Vec<Decision> = vec![];
             let mut n = 0u32;
             for op in ops {
-                let projection = engine.project(&log).unwrap();
+                let projection = engine.project(&log, &[]).unwrap();
                 let open_slots: Vec<_> = projection
                     .steps
                     .iter()
@@ -2018,8 +2021,8 @@ mod properties {
                 for d in &log {
                     prop_assert!(seen.insert(d.slot.clone()));
                 }
-                let p1 = engine.project(&log).unwrap();
-                let p2 = engine.project(&log).unwrap();
+                let p1 = engine.project(&log, &[]).unwrap();
+                let p2 = engine.project(&log, &[]).unwrap();
                 prop_assert_eq!(&p1, &p2);
                 prop_assert_eq!(p1.can_finalize, p1.checklist.is_empty());
                 // Coherence: statuses, entries, and explanations agree.
@@ -2213,7 +2216,7 @@ fn sylvenne_log(engine: &ruleset_pf2e::Pf2eEngine) -> Vec<Decision> {
 fn golden_sylvenne_elf_wizard_battle_magic() {
     let engine = engine();
     let log = sylvenne_log(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.can_finalize,
         "Sylvenne should be complete and legal: {:#?}",
@@ -2350,7 +2353,7 @@ fn changing_school_rejudges_instead_of_clearing() {
 
     // The old curriculum picks no longer satisfy the new school: an
     // ordinary Illegal entry on the rank-1 picker, not a dead end.
-    let p = engine.project(&new_log).unwrap();
+    let p = engine.project(&new_log, &[]).unwrap();
     assert!(!p.can_finalize);
     assert!(p.checklist.iter().any(|e| {
         e.slot.as_str() == "pf2e.class.spellbook.rank1"
@@ -2386,7 +2389,7 @@ fn changing_school_rejudges_instead_of_clearing() {
     let AppendOutcome::Appended(final_log) = out else {
         panic!("book amend must append");
     };
-    let p = engine.project(&final_log).unwrap();
+    let p = engine.project(&final_log, &[]).unwrap();
     assert!(
         p.can_finalize,
         "Protean Sylvenne is legal after swapping picks: {:#?}",
@@ -2407,7 +2410,7 @@ fn every_school_has_a_satisfiable_spellbook_and_no_dead_ends() {
         let n = &mut 0;
         confirm(&engine, &mut log, n, "pf2e.class", one("class.wizard"));
         confirm(&engine, &mut log, n, "pf2e.class.school", one(&school.id));
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let rank1 = p
             .steps
             .iter()
@@ -2440,7 +2443,7 @@ fn every_school_has_a_satisfiable_spellbook_and_no_dead_ends() {
         let AppendOutcome::Appended(with_book) = out else {
             panic!("full book appends");
         };
-        let p = engine.project(&with_book).unwrap();
+        let p = engine.project(&with_book, &[]).unwrap();
         assert!(
             !p.checklist
                 .iter()
@@ -2472,7 +2475,7 @@ fn every_school_has_a_satisfiable_spellbook_and_no_dead_ends() {
         let AppendOutcome::Appended(shortfall_log) = out else {
             panic!("shortfall book appends");
         };
-        let p = engine.project(&shortfall_log).unwrap();
+        let p = engine.project(&shortfall_log, &[]).unwrap();
         assert!(p.checklist.iter().any(|e| {
             e.slot.as_str() == "pf2e.class.spellbook.rank1"
                 && e.severity == types::ChecklistSeverity::Illegal
@@ -2647,14 +2650,14 @@ mod leveling {
 fn golden_torvald_fighter_3() {
     let engine = engine();
     let log = leveling::torvald_3(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.checklist.is_empty(),
         "{:#?}",
         projection.checklist
     );
     assert!(projection.can_finalize);
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert_eq!(sheet.summary[0], "Dwarf (Rock Dwarf) Fighter 3");
     assert_entry(&sheet, "Defense", "Hit Points", "52");
     assert_entry(&sheet, "Defense", "Armor Class", "19");
@@ -2687,14 +2690,14 @@ fn golden_torvald_fighter_3() {
 fn golden_sylvenne_wizard_3() {
     let engine = engine();
     let log = leveling::sylvenne_3(&engine);
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(
         projection.checklist.is_empty(),
         "{:#?}",
         projection.checklist
     );
     assert!(projection.can_finalize);
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert!(
         sheet.summary[0].ends_with("Wizard 3"),
         "{}",
@@ -2758,7 +2761,7 @@ fn level_equals_one_plus_the_advance_decisions() {
             if ruleset_pf2e::advance_level_of(d.slot.as_str()).is_some() {
                 let before = &log[..index];
                 assert!(
-                    engine.project(before).unwrap().can_finalize,
+                    engine.project(before, &[]).unwrap().can_finalize,
                     "prefix before advance at {index} is complete"
                 );
             }
@@ -2812,7 +2815,7 @@ fn gains_and_deltas_are_the_sheet_diff_between_folds() {
     let log: Vec<Decision> = serde_json::from_value(doc["log"].clone()).unwrap();
     let marker = doc["finalized_through"].as_u64().unwrap() as usize;
     let stored: types::SheetView = serde_json::from_value(doc["sheet"].clone()).unwrap();
-    let advanced = engine.sheet(&log[..marker + 1]).unwrap();
+    let advanced = engine.sheet(&log[..marker + 1], &[]).unwrap();
     let expected_gains = diff_sheets(&stored, &advanced);
     let gains: Vec<types::SheetDiff> =
         serde_json::from_value(pending["level_up"]["gains"].clone()).unwrap();
@@ -2840,7 +2843,7 @@ fn gains_and_deltas_are_the_sheet_diff_between_folds() {
     );
     let doc = leveling_http::read_doc(dir.path(), &id);
     let log: Vec<Decision> = serde_json::from_value(doc["log"].clone()).unwrap();
-    let full = engine.sheet(&log).unwrap();
+    let full = engine.sheet(&log, &[]).unwrap();
     let deltas: Vec<types::SheetDiff> =
         serde_json::from_value(confirmed["draft"]["level_up"]["deltas"].clone()).unwrap();
     assert_eq!(sorted(deltas), sorted(diff_sheets(&stored, &full)));

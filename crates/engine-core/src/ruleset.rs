@@ -12,8 +12,8 @@
 use std::collections::BTreeMap;
 
 use types::{
-    ClearPreview, ClearedDecision, Decision, DecisionId, DecisionInput, DecisionSource, OptionId,
-    ProjectionView, SheetView, SlotId, StepId,
+    AbilityTarget, ClearPreview, ClearedDecision, Decision, DecisionId, DecisionInput,
+    DecisionSource, DmAbility, GrantOption, OptionId, ProjectionView, SheetView, SlotId, StepId,
 };
 
 use crate::{
@@ -26,12 +26,22 @@ pub trait EngineOps: Send + Sync {
     fn folds(&self, log: &[Decision]) -> Result<(), EngineError>;
     /// Stored-log legality without constructing presentation catalogs.
     fn revalidate(&self, log: &[Decision]) -> Result<Vec<types::ChecklistEntry>, EngineError>;
-    fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError>;
-    fn project(&self, log: &[Decision]) -> Result<ProjectionView, EngineError>;
+    /// Every operation that produces a sheet takes the character's DM
+    /// abilities, with no default: a caller that forgets them does not
+    /// compile. Only unfinished characters pass an empty list.
+    fn sheet(&self, log: &[Decision], abilities: &[DmAbility]) -> Result<SheetView, EngineError>;
+    fn project(
+        &self,
+        log: &[Decision],
+        abilities: &[DmAbility],
+    ) -> Result<ProjectionView, EngineError>;
+    fn ability_targets(&self, log: &[Decision]) -> Result<Vec<AbilityTarget>, EngineError>;
+    fn grant_options(&self) -> &[GrantOption];
     fn preview(
         &self,
         log: &[Decision],
         candidate: &DecisionInput,
+        abilities: &[DmAbility],
     ) -> Result<ProjectionView, EngineError>;
     fn append(&self, log: &[Decision], input: DecisionInput) -> Result<AppendOutcome, EngineError>;
     fn amend(&self, log: &[Decision], input: DecisionInput) -> Result<AppendOutcome, EngineError>;
@@ -61,18 +71,29 @@ impl<S: Send + Sync + 'static> EngineOps for Engine<S> {
     fn revalidate(&self, log: &[Decision]) -> Result<Vec<types::ChecklistEntry>, EngineError> {
         Engine::revalidate(self, log)
     }
-    fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError> {
-        Engine::sheet(self, log)
+    fn sheet(&self, log: &[Decision], abilities: &[DmAbility]) -> Result<SheetView, EngineError> {
+        Engine::sheet(self, log, abilities)
     }
-    fn project(&self, log: &[Decision]) -> Result<ProjectionView, EngineError> {
-        Engine::project(self, log)
+    fn project(
+        &self,
+        log: &[Decision],
+        abilities: &[DmAbility],
+    ) -> Result<ProjectionView, EngineError> {
+        Engine::project(self, log, abilities)
+    }
+    fn ability_targets(&self, log: &[Decision]) -> Result<Vec<AbilityTarget>, EngineError> {
+        Engine::ability_targets(self, log)
+    }
+    fn grant_options(&self) -> &[GrantOption] {
+        Engine::grant_options(self)
     }
     fn preview(
         &self,
         log: &[Decision],
         candidate: &DecisionInput,
+        abilities: &[DmAbility],
     ) -> Result<ProjectionView, EngineError> {
-        Engine::preview(self, log, candidate)
+        Engine::preview(self, log, candidate, abilities)
     }
     fn append(&self, log: &[Decision], input: DecisionInput) -> Result<AppendOutcome, EngineError> {
         Engine::append(self, log, input)

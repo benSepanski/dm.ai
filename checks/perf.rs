@@ -16,12 +16,12 @@ fn fold_of_complete_log_is_under_5ms() {
 
     // Warm up, then measure the full derivation (fold + sheet) many times.
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -100,12 +100,12 @@ fn wizard_projection_is_under_5ms() {
     );
 
     for _ in 0..10 {
-        let _ = engine.project(&log).unwrap();
+        let _ = engine.project(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.project(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.project(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -207,12 +207,12 @@ fn fold_of_level_3_logs_is_under_5ms() {
         one("skill.athletics"),
     );
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -242,11 +242,12 @@ fn revision_full_validation_with_thousand_sets_is_under_20ms() {
     let set = roll.last().unwrap().clone();
     roll.resize(1000, set);
     for _ in 0..5 {
-        engine_core::revision::validate_levels(rs.as_ref(), &log).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), &log, &[]).unwrap();
     }
     let start = std::time::Instant::now();
     for _ in 0..100 {
-        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log)).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log), &[])
+            .unwrap();
     }
     let mean = start.elapsed() / 100;
     eprintln!("full validation and projection: {mean:?}");

@@ -1,7 +1,7 @@
 //! Private storage for revision work and evidence. Wire views are built by the
 //! routes; canonical operations also carry durable request receipts.
 use serde::{Deserialize, Serialize};
-use types::{ChoiceChange, Decision, SheetDiff, SheetView, StepId};
+use types::{ChoiceChange, Decision, DmAbility, SheetDiff, SheetView, StepId};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(crate) struct Revision {
@@ -34,13 +34,121 @@ pub(crate) struct Operation {
     pub added: Vec<Decision>,
     pub changes: Vec<ChoiceChange>,
 }
+/// One ability with the reason it was given.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct AbilityRecord {
+    pub ability: DmAbility,
+    pub reason: String,
+}
+/// One recorded add, edit or removal. Also its own durable receipt.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub(crate) struct AbilityChange {
+    pub operation_id: String,
+    /// Canonical typed request, serialized once.
+    pub payload: String,
+    pub rules_version: String,
+    pub before: Option<AbilityRecord>,
+    pub after: Option<AbilityRecord>,
+    /// What the ability moved.
+    pub differences: Vec<SheetDiff>,
+    /// Stored values that had already drifted, corrected by the same save.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recalculated: Vec<SheetDiff>,
+}
+/// What a history entry records, stored under the key of its kind:
+/// `"revision": {…}` exactly as v7 wrote it, or `"ability": {…}`.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum EntryBody {
+    Revision(Box<Revision>),
+    Ability(Box<AbilityChange>),
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(try_from = "RawEntry")]
 pub(crate) struct RevisionEntry {
     pub sequence: u64,
     pub outcome: String,
     pub reason: String,
     pub at_millis: u64,
-    pub revision: Revision,
+    #[serde(flatten)]
+    pub body: EntryBody,
+}
+/// The read shape. Flattening an enum on read would buffer every entry of a
+/// long archive as untyped values first.
+#[derive(Deserialize)]
+struct RawEntry {
+    sequence: u64,
+    outcome: String,
+    reason: String,
+    at_millis: u64,
+    revision: Option<Box<Revision>>,
+    ability: Option<Box<AbilityChange>>,
+}
+impl TryFrom<RawEntry> for RevisionEntry {
+    type Error = &'static str;
+    fn try_from(raw: RawEntry) -> Result<Self, Self::Error> {
+        let body = match (raw.revision, raw.ability) {
+            (Some(r), None) => EntryBody::Revision(r),
+            (None, Some(a)) => EntryBody::Ability(a),
+            _ => return Err("a history entry records exactly one kind of change"),
+        };
+        Ok(Self {
+            sequence: raw.sequence,
+            outcome: raw.outcome,
+            reason: raw.reason,
+            at_millis: raw.at_millis,
+            body,
+        })
+    }
+}
+impl RevisionEntry {
+    pub(crate) fn revision(&self) -> Option<&Revision> {
+        match &self.body {
+            EntryBody::Revision(r) => Some(r),
+            EntryBody::Ability(_) => None,
+        }
+    }
+    pub(crate) fn ability(&self) -> Option<&AbilityChange> {
+        match &self.body {
+            EntryBody::Ability(a) => Some(a),
+            EntryBody::Revision(_) => None,
+        }
+    }
+    pub(crate) fn rules_version(&self) -> &str {
+        match &self.body {
+            EntryBody::Revision(r) => &r.rules_version,
+            EntryBody::Ability(a) => &a.rules_version,
+        }
+    }
+}
+
+/// Structure only: form limits and content IDs are judged when an ability
+/// is saved, never when a file is opened.
+pub(crate) fn validate_abilities(
+    abilities: &[AbilityRecord],
+    finalized: bool,
+) -> Result<(), String> {
+    if !finalized && !abilities.is_empty() {
+        return Err("an unfinished character cannot carry DM abilities".into());
+    }
+    let mut ids = std::collections::BTreeSet::new();
+    if abilities
+        .iter()
+        .any(|a| a.ability.id.is_empty() || !ids.insert(&a.ability.id))
+    {
+        return Err("DM abilities need distinct IDs".into());
+    }
+    Ok(())
+}
+
+/// The outcome an ability change is filed under, from what it did.
+pub(crate) fn ability_outcome(change: &AbilityChange) -> Option<&'static str> {
+    match (&change.before, &change.after) {
+        (None, Some(_)) => Some("ability_added"),
+        (Some(_), Some(_)) => Some("ability_edited"),
+        (Some(_), None) => Some("ability_removed"),
+        (None, None) => None,
+    }
 }
 
 pub(crate) fn validate(
@@ -56,17 +164,34 @@ pub(crate) fn validate(
     let mut sessions = std::collections::BTreeSet::new();
     let mut seq = 0;
     for e in history {
-        if e.sequence <= seq
-            || !matches!(
+        let outcome_fits = match &e.body {
+            EntryBody::Revision(_) => matches!(
                 e.outcome.as_str(),
                 "applied" | "canceled" | "unchanged" | "details"
-            )
-        {
+            ),
+            EntryBody::Ability(a) => ability_outcome(a) == Some(e.outcome.as_str()),
+        };
+        if e.sequence <= seq || !outcome_fits {
             return Err("invalid revision history sequence/outcome".into());
         }
         seq = e.sequence;
     }
-    for r in history.iter().map(|e| &e.revision).chain(revision) {
+    for a in history.iter().filter_map(RevisionEntry::ability) {
+        let request = serde_json::from_str::<types::AbilityRequest>(&a.payload)
+            .map_err(|_| "invalid ability receipt payload")?;
+        if a.operation_id.is_empty()
+            || a.rules_version.is_empty()
+            || request.operation_id != a.operation_id
+            || !receipts.insert(&a.operation_id)
+        {
+            return Err("invalid or duplicate ability receipt".into());
+        }
+    }
+    for r in history
+        .iter()
+        .filter_map(RevisionEntry::revision)
+        .chain(revision)
+    {
         if r.session.is_empty()
             || !sessions.insert(&r.session)
             || r.boundary > r.log.len()

@@ -4,8 +4,15 @@
 
 use std::collections::BTreeMap;
 
+use engine_core::AbilityEffects;
 use serde::Deserialize;
 use types::{OptionId, SheetEntry, SheetSection, SheetView};
+
+use crate::dm::{
+    TARGET_AC, TARGET_ATTACK, TARGET_CLASS_DC, TARGET_DAMAGE, TARGET_FORTITUDE, TARGET_HP,
+    TARGET_PERCEPTION, TARGET_REFLEX, TARGET_SPEED, TARGET_SPELL_ATTACK, TARGET_SPELL_DC,
+    TARGET_WILL,
+};
 
 use crate::data::{Effect, RulesData};
 
@@ -252,6 +259,18 @@ pub struct Pf2eState {
     pub skill_increases: Vec<String>,
     /// Spells added to the spellbook at level-up, (level, spell ID).
     pub spellbook_added: Vec<(u32, String)>,
+
+    /// DM ability effects. Always empty on a folded state: only
+    /// `derive_sheet` fills it, on its own private copy.
+    pub(crate) dm: DmOverlay,
+}
+
+/// What DM abilities add, in the terms derivation reads.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct DmOverlay {
+    pub attributes: BTreeMap<Attribute, i32>,
+    pub trained: Vec<String>,
+    pub effects: AbilityEffects,
 }
 
 impl Pf2eState {
@@ -268,7 +287,8 @@ impl Pf2eState {
             .skill_resolution()
             .trained
             .iter()
-            .any(|(id, _)| id == skill);
+            .any(|(id, _)| id == skill)
+            || self.dm.trained.iter().any(|id| id == skill);
         let mut rank = if trained {
             Proficiency::Trained
         } else {
@@ -292,6 +312,7 @@ impl Pf2eState {
             }
         }
         m - self.flaws.iter().filter(|f| **f == attr).count() as i32
+            + self.dm.attributes.get(&attr).copied().unwrap_or(0)
     }
 
     /// Trained skills under the ownership policy: **fixed grants own a
@@ -466,7 +487,17 @@ pub fn item_name(id: &str, data: &RulesData) -> String {
 }
 
 /// Derive the presentation-contract sheet from the folded state. Pure.
-pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
+/// DM abilities are laid over a private copy of the state, so nothing
+/// that decides choices can ever read them.
+pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffects) -> SheetView {
+    let overlaid;
+    let state = if effects.is_empty() {
+        state
+    } else {
+        overlaid = crate::dm::overlay(state, data, effects);
+        &overlaid
+    };
+    let dm = |target: &str| state.dm.effects.amount(target);
     // Level is a fact of the log: one plus the advance decisions applied.
     let level = state.level();
     let name = state.name.clone().unwrap_or_default();
@@ -494,10 +525,12 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
         }
         if let Some(a) = ancestry {
             let senses = a.senses_with_effects(state);
+            let speed = effective_speed(state, data);
             summary.push(format!(
-                "{} · Speed {} feet{}",
+                "{} · Speed {} feet{}{}",
                 capitalize(&a.size),
-                effective_speed(state, data),
+                speed.max(0),
+                if speed < 0 { " (never below 0)" } else { "" },
                 if senses.is_empty() {
                     String::new()
                 } else {
@@ -564,7 +597,8 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
                 _ => 0,
             })
             .sum();
-        let hp = ancestry_hp as i32 + (c.hp_per_level as i32 + con) * level + bonus_hp;
+        let hp =
+            ancestry_hp as i32 + (c.hp_per_level as i32 + con) * level + bonus_hp + dm(TARGET_HP);
         let mut hp_detail = if level == 1 {
             format!(
                 "{ancestry_hp} ancestry + {} class + {con} Con",
@@ -579,6 +613,12 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
         if bonus_hp != 0 {
             hp_detail.push_str(&format!(" + {bonus_hp} Toughness"));
         }
+        let hp = if hp < 1 && !state.dm.effects.is_empty() {
+            hp_detail.push_str(&format!(" = {hp}, never below 1"));
+            1
+        } else {
+            hp
+        };
 
         let worn = worn_armor(state, data);
         let (ac, ac_detail) = match worn {
@@ -625,8 +665,8 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
                 })
                 .fold(Proficiency::parse(class_rank), Proficiency::max)
         };
-        let save = |p: Proficiency, attr_mod: i32, attr: &str| -> (String, String) {
-            let total = p.bonus(level) + attr_mod;
+        let save = |p: Proficiency, attr_mod: i32, attr: &str, target: &str| -> (String, String) {
+            let total = p.bonus(level) + attr_mod + dm(target);
             (
                 format_signed(total),
                 format!("{} {} + {} {}", p.bonus(level), p.label(), attr_mod, attr),
@@ -636,21 +676,30 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
             effective_rank(&c.proficiencies.fortitude, "fortitude"),
             con,
             "Con",
+            TARGET_FORTITUDE,
         );
         let (refl, refl_d) = save(
             effective_rank(&c.proficiencies.reflex, "reflex"),
             dex,
             "Dex",
+            TARGET_REFLEX,
         );
-        let (will, will_d) = save(effective_rank(&c.proficiencies.will, "will"), wis, "Wis");
+        let (will, will_d) = save(
+            effective_rank(&c.proficiencies.will, "will"),
+            wis,
+            "Wis",
+            TARGET_WILL,
+        );
         let (perc, perc_d) = save(
             effective_rank(&c.proficiencies.perception, "perception"),
             wis,
             "Wis",
+            TARGET_PERCEPTION,
         );
         let class_dc = 10
             + Proficiency::parse(&c.proficiencies.class_dc).bonus(level)
-            + state.key_attribute.map(|a| state.modifier(a)).unwrap_or(0);
+            + state.key_attribute.map(|a| state.modifier(a)).unwrap_or(0)
+            + dm(TARGET_CLASS_DC);
 
         let mut entries = vec![
             SheetEntry {
@@ -660,7 +709,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
             },
             SheetEntry {
                 label: "Armor Class".into(),
-                value: ac.to_string(),
+                value: (ac + dm(TARGET_AC)).to_string(),
                 detail: Some(ac_detail),
             },
             SheetEntry {
@@ -938,7 +987,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
             },
             SheetEntry {
                 label: "Spell attack".into(),
-                value: format_signed(attack.bonus(level) + m),
+                value: format_signed(attack.bonus(level) + m + dm(TARGET_SPELL_ATTACK)),
                 detail: Some(format!(
                     "{} {} + {m} {attr_label}",
                     attack.bonus(level),
@@ -947,7 +996,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
             },
             SheetEntry {
                 label: "Spell DC".into(),
-                value: (10 + dc.bonus(level) + m).to_string(),
+                value: (10 + dc.bonus(level) + m + dm(TARGET_SPELL_DC)).to_string(),
                 detail: Some(format!(
                     "10 + {} {} + {m} {attr_label}",
                     dc.bonus(level),
@@ -1095,6 +1144,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData) -> SheetView {
         name,
         summary,
         sections,
+        adjustments: Vec::new(),
     }
 }
 
@@ -1176,7 +1226,7 @@ fn effective_speed(state: &Pf2eState, data: &RulesData) -> i32 {
         }
         _ => 0,
     };
-    base + bonus + armor_penalty
+    base + bonus + armor_penalty + state.dm.effects.amount(TARGET_SPEED)
 }
 
 fn attack_entries(
@@ -1187,6 +1237,8 @@ fn attack_entries(
     let level = state.level();
     let str_ = state.modifier(Attribute::Str);
     let dex = state.modifier(Attribute::Dex);
+    let dm_attack = state.dm.effects.amount(TARGET_ATTACK);
+    let dm_damage = state.dm.effects.amount(TARGET_DAMAGE);
     let mut entries = Vec::new();
 
     let prof_for = |category: &str| -> Proficiency {
@@ -1217,9 +1269,9 @@ fn attack_entries(
             label: "Fist".into(),
             value: format!(
                 "{} · 1d4{} B",
-                format_signed(unarmed_prof.bonus(level) + fist_attr),
-                if str_ != 0 {
-                    format_signed(str_)
+                format_signed(unarmed_prof.bonus(level) + fist_attr + dm_attack),
+                if str_ + dm_damage != 0 {
+                    format_signed(str_ + dm_damage)
                 } else {
                     String::new()
                 }
@@ -1256,11 +1308,12 @@ fn attack_entries(
                     (str_, "Str", str_)
                 }
             };
+            let dmg_mod = dmg_mod + dm_damage;
             entries.push(SheetEntry {
                 label: name.clone(),
                 value: format!(
                     "{} · {}{}",
-                    format_signed(unarmed_prof.bonus(level) + attr),
+                    format_signed(unarmed_prof.bonus(level) + attr + dm_attack),
                     damage,
                     if dmg_mod != 0 {
                         format!(" ({})", format_signed(dmg_mod))
@@ -1301,7 +1354,7 @@ fn attack_entries(
         } else {
             (str_, "Str")
         };
-        let bonus = prof.bonus(level) + attr;
+        let bonus = prof.bonus(level) + attr + dm_attack;
         let dmg_mod = if is_ranged {
             if propulsive && str_ > 0 {
                 str_ / 2
@@ -1312,7 +1365,7 @@ fn attack_entries(
             }
         } else {
             str_
-        };
+        } + dm_damage;
         entries.push(SheetEntry {
             label: w.name.clone(),
             value: format!(
@@ -1368,7 +1421,11 @@ fn skill_entries(
                 .trained
                 .iter()
                 .find(|(id, _)| *id == skill.id)
-                .map(|(_, source)| source.clone());
+                .map(|(_, source)| source.clone())
+                .or_else(|| {
+                    let granted = state.dm.trained.contains(&skill.id);
+                    granted.then(|| "a DM ability".to_string())
+                });
             let prof = state.skill_rank(&skill.id);
             let increases = state
                 .skill_increases
@@ -1378,7 +1435,7 @@ fn skill_entries(
             let attr_mod = state.modifier(skill.attribute);
             let physical = matches!(skill.attribute, Attribute::Str | Attribute::Dex);
             let penalty = if physical { check_penalty } else { 0 };
-            let total = prof.bonus(level) + attr_mod + penalty;
+            let total = prof.bonus(level) + attr_mod + penalty + state.dm.effects.amount(&skill.id);
             let mut detail = format!(
                 "{} {} + {} {}",
                 prof.bonus(level),

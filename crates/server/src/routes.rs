@@ -2,6 +2,7 @@
 //! re-derives natively; responses are view types from `types`, never
 //! storage documents.
 
+mod abilities;
 mod edits;
 
 use std::collections::BTreeMap;
@@ -14,7 +15,8 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use engine_core::{
-    AppendOutcome, EngineError, EngineOps, Ruleset, Sampler, SlotSuggestion, SuggestionContext,
+    sheet_diffs_explained, AppendOutcome, EngineError, EngineOps, Ruleset, Sampler, SlotSuggestion,
+    SuggestionContext,
 };
 use tokio::sync::Mutex;
 use types::{
@@ -34,7 +36,7 @@ use types::{RollRequest, SlotViewKind};
 use crate::clock;
 use crate::dice::{self, Entropy, RollKey};
 use crate::persistence::{DocState, KeepOldMarker, Loaded, Store, StoreError, VersionEvent};
-use crate::version::{repair_replay, sheet_diffs_explained, status_for, KnownVersions};
+use crate::version::{repair_replay, status_for, KnownVersions};
 
 pub(crate) struct App {
     /// Every shipped ruleset; the campaign's declaration selects one.
@@ -108,6 +110,10 @@ pub(crate) fn router(app: SharedApp) -> Router {
         .route(
             "/api/characters/{id}/edits",
             get(edits::get).post(edits::mutate),
+        )
+        .route(
+            "/api/characters/{id}/abilities",
+            get(abilities::get).post(abilities::mutate),
         )
         .route("/api/characters/{id}/history", get(edits::history))
         .route(
@@ -218,7 +224,7 @@ fn draft_view(cx: &Ctx, loaded: &Loaded) -> Result<DraftView, Failure> {
     let projection = cx
         .rs
         .engine()
-        .project(&loaded.log)
+        .project(&loaded.log, &loaded.dm_abilities())
         .map_err(|e| Failure::Internal(format!("stored log does not replay: {e}")))?;
     let level_up = if loaded.has_pending_tail() {
         Some(level_up_view(cx, loaded)?)
@@ -236,6 +242,7 @@ fn draft_view(cx: &Ctx, loaded: &Loaded) -> Result<DraftView, Failure> {
         // CharacterView::FlaggedDraft instead.
         version_status: VersionStatus::Current,
         level_up,
+        abilities: loaded.dm_abilities(),
     })
 }
 
@@ -246,6 +253,7 @@ fn draft_view(cx: &Ctx, loaded: &Loaded) -> Result<DraftView, Failure> {
 fn level_up_view(cx: &Ctx, loaded: &Loaded) -> Result<LevelUpView, Failure> {
     let prefix = loaded.finalized_prefix();
     let tail = loaded.pending_tail();
+    let abilities = loaded.dm_abilities();
     let level = cx
         .rs
         .level_of(&loaded.log)
@@ -266,12 +274,12 @@ fn level_up_view(cx: &Ctx, loaded: &Loaded) -> Result<LevelUpView, Failure> {
     let advance_sheet = cx
         .rs
         .engine()
-        .sheet(&advanced)
+        .sheet(&advanced, &abilities)
         .map_err(|e| Failure::Internal(e.to_string()))?;
     let full_sheet = cx
         .rs
         .engine()
-        .sheet(&loaded.log)
+        .sheet(&loaded.log, &abilities)
         .map_err(|e| Failure::Internal(e.to_string()))?;
     // Explanations are scoped against the finalized prefix folded under
     // today's rules — the stored sheet may carry an earlier build's
@@ -279,7 +287,7 @@ fn level_up_view(cx: &Ctx, loaded: &Loaded) -> Result<LevelUpView, Failure> {
     let before_sheet = cx
         .rs
         .engine()
-        .sheet(prefix)
+        .sheet(prefix, &abilities)
         .map_err(|e| Failure::Internal(e.to_string()))?;
     Ok(LevelUpView {
         level,
@@ -404,7 +412,7 @@ fn refresh_draft_sheet(cx: &Ctx, loaded: &mut Loaded) -> Result<(), Failure> {
         loaded.sheet = cx
             .rs
             .engine()
-            .sheet(&loaded.log)
+            .sheet(&loaded.log, &[])
             .map_err(|e| Failure::Internal(e.to_string()))?;
     }
     Ok(())
@@ -553,7 +561,7 @@ fn class_catalog(cx: &Ctx) -> Result<Vec<ClassOption>, Failure> {
     let projection = cx
         .rs
         .engine()
-        .project(&[])
+        .project(&[], &[])
         .map_err(|e| Failure::Internal(e.to_string()))?;
     Ok(projection
         .steps
@@ -592,7 +600,7 @@ async fn create_character(
     let sheet = cx
         .rs
         .engine()
-        .sheet(&log)
+        .sheet(&log, &[])
         .map_err(|e| Failure::Internal(e.to_string()))?;
     let loaded = Loaded {
         id: id.clone(),
@@ -609,6 +617,7 @@ async fn create_character(
         revision: None,
         revision_history: Vec::new(),
         cloned_from: None,
+        abilities: Vec::new(),
     };
     store.save(&loaded)?;
     Ok(Json(draft_view(cx, &loaded)?))
@@ -733,7 +742,7 @@ async fn roll(
         let projection = cx
             .rs
             .engine()
-            .project(&loaded.log)
+            .project(&loaded.log, &loaded.dm_abilities())
             .map_err(|e| Failure::Internal(format!("stored log does not replay: {e}")))?;
         let slot = projection
             .steps
@@ -991,7 +1000,7 @@ async fn finalize(
     let projection = cx
         .rs
         .engine()
-        .project(&loaded.log)
+        .project(&loaded.log, &loaded.dm_abilities())
         .map_err(|e| Failure::Internal(e.to_string()))?;
     if !projection.can_finalize {
         return Ok(Json(FinalizeOutcome::Blocked {
@@ -1254,7 +1263,7 @@ async fn quick_build(
     let sheet = cx
         .rs
         .engine()
-        .sheet(&plan.log)
+        .sheet(&plan.log, &[])
         .map_err(|e| Failure::Internal(e.to_string()))?;
     let loaded = Loaded {
         id,
@@ -1276,6 +1285,7 @@ async fn quick_build(
         revision: None,
         revision_history: Vec::new(),
         cloned_from: None,
+        abilities: Vec::new(),
     };
     store.save(&loaded)?;
     Ok(Json(QuickBuildResult {
@@ -1603,7 +1613,7 @@ async fn random_mint(
             let projection = cx
                 .rs
                 .engine()
-                .project(&plan.log)
+                .project(&plan.log, &[])
                 .map_err(|e| Failure::Internal(e.to_string()))?;
             let incomplete: Vec<SlotId> = projection
                 .checklist
@@ -1669,7 +1679,7 @@ async fn random_mint(
     let sheet = cx
         .rs
         .engine()
-        .sheet(&log)
+        .sheet(&log, &[])
         .map_err(|e| Failure::Internal(e.to_string()))?;
     // Unresolved is expected empty over shipped data; recomputed here so
     // future data reports honestly (same surface as quick build).
@@ -1707,6 +1717,7 @@ async fn random_mint(
         revision: None,
         revision_history: Vec::new(),
         cloned_from: None,
+        abilities: Vec::new(),
     };
     store.save(&loaded)?;
     Ok(Json(QuickBuildResult {
@@ -1778,13 +1789,17 @@ async fn clone_character(
     // never part of the stored sheet).
     let reflected: &[Decision] = source.finalized_prefix();
     if current_pin {
-        let replayed = cx.rs.engine().sheet(reflected).map_err(|e| {
-            Failure::Unprocessable(format!(
-                "'{}' does not replay cleanly ({e}) — run `verify`; nothing \
+        let replayed = cx
+            .rs
+            .engine()
+            .sheet(reflected, &source.dm_abilities())
+            .map_err(|e| {
+                Failure::Unprocessable(format!(
+                    "'{}' does not replay cleanly ({e}) — run `verify`; nothing \
                  was created",
-                display_name(&source)
-            ))
-        })?;
+                    display_name(&source)
+                ))
+            })?;
         if replayed != source.sheet {
             return Err(Failure::Unprocessable(format!(
                 "'{}' diverges from its decision log — run `verify` and \
@@ -1830,7 +1845,7 @@ async fn clone_character(
         };
         cx.rs
             .engine()
-            .sheet(&log[..reflected_len])
+            .sheet(&log[..reflected_len], &source.dm_abilities())
             .map_err(|e| Failure::Internal(format!("the cloned log does not replay: {e}")))?
     } else {
         let mut sheet = source.sheet.clone();
@@ -1852,6 +1867,7 @@ async fn clone_character(
         revision: None,
         revision_history: Vec::new(),
         cloned_from: Some(source.id.to_string()),
+        abilities: source.abilities.clone(),
     };
     store.save(&loaded)?;
     Ok(Json(CloneResult {
@@ -1920,7 +1936,7 @@ async fn version_repin(
             loaded.sheet = cx
                 .rs
                 .engine()
-                .sheet(loaded.finalized_prefix())
+                .sheet(loaded.finalized_prefix(), &loaded.dm_abilities())
                 .map_err(|e| Failure::Internal(e.to_string()))?;
             loaded.keep_old = None;
             loaded.version_history.push(resolution_event(
@@ -1975,7 +1991,7 @@ async fn version_accept(
             let replayed = cx
                 .rs
                 .engine()
-                .sheet(loaded.finalized_prefix())
+                .sheet(loaded.finalized_prefix(), &loaded.dm_abilities())
                 .map_err(|e| Failure::Internal(e.to_string()))?;
             let mut event = resolution_event(
                 "accept",
@@ -2110,7 +2126,7 @@ async fn version_resolve_errors(
             let sheet = cx
                 .rs
                 .engine()
-                .sheet(&repair.log)
+                .sheet(&repair.log, &[])
                 .map_err(|e| Failure::Internal(format!("repaired log must fold: {e}")))?;
             let mut event = resolution_event(
                 "resolve_replay_error",

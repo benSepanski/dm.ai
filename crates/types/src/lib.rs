@@ -9,6 +9,7 @@
 //! declarations into its generated `.d.ts`; native consumers never enable it.
 #![forbid(unsafe_code)]
 
+mod ability;
 mod api;
 mod checklist;
 mod decision;
@@ -20,6 +21,7 @@ mod sheet;
 mod version;
 mod wizard;
 
+pub use ability::*;
 pub use api::*;
 pub use checklist::*;
 pub use decision::*;

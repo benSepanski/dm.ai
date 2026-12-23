@@ -85,7 +85,7 @@ fn sample_build(
         // later count-growth left short — or that a set-level validator
         // flagged (the curriculum floor) — are re-opened and resampled.
         for _ in 0..8 {
-            let projection = engine.project(&plan.log).expect("projects");
+            let projection = engine.project(&plan.log, &[]).expect("projects");
             let incomplete: Vec<SlotId> = projection
                 .checklist
                 .iter()
@@ -170,7 +170,7 @@ fn sampled_builds_are_sound_for_every_shipped_class_across_seeds() {
     );
     for (class_id, seed, log) in sweep() {
         {
-            let projection = engine.project(log).expect("sampled log projects");
+            let projection = engine.project(log, &[]).expect("sampled log projects");
             assert!(
                 projection.checklist.is_empty(),
                 "{class_id} seed {seed}: non-empty checklist: {:#?}",
@@ -184,13 +184,13 @@ fn sampled_builds_are_sound_for_every_shipped_class_across_seeds() {
                 log.iter().all(|d| d.source == DecisionSource::Random),
                 "{class_id} seed {seed}: every decision carries generated provenance"
             );
-            engine.sheet(log).expect("sampled log derives a sheet");
+            engine.sheet(log, &[]).expect("sampled log derives a sheet");
         }
     }
 }
 
 fn shipped_class_ids(engine: &ruleset_pf2e::Pf2eEngine) -> Vec<String> {
-    let projection = engine.project(&[]).expect("empty log projects");
+    let projection = engine.project(&[], &[]).expect("empty log projects");
     projection
         .steps
         .iter()
@@ -428,7 +428,7 @@ fn level_randomly(
         )
         .expect("level expansion folds");
     for _ in 0..8 {
-        let projection = engine.project(&plan.log).expect("projects");
+        let projection = engine.project(&plan.log, &[]).expect("projects");
         let flagged: Vec<SlotId> = projection
             .checklist
             .iter()
@@ -482,7 +482,7 @@ fn minted_characters_level_randomly_to_the_cap_across_seeds() {
                 level,
                 &format!("{class_id}-{seed}"),
             );
-            let projection = engine.project(&log).expect("leveled log projects");
+            let projection = engine.project(&log, &[]).expect("leveled log projects");
             assert!(
                 projection.checklist.is_empty(),
                 "{class_id} seed {seed} level {level}: checklist not empty: {:#?}",
@@ -512,7 +512,7 @@ fn minted_characters_level_randomly_to_the_cap_across_seeds() {
         // Every level boundary is a complete character (the history seam).
         for (index, d) in log.iter().enumerate() {
             if ruleset_pf2e::advance_level_of(d.slot.as_str()).is_some() {
-                assert!(engine.project(&log[..index]).unwrap().can_finalize);
+                assert!(engine.project(&log[..index], &[]).unwrap().can_finalize);
             }
         }
     }

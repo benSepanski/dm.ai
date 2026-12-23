@@ -5,7 +5,7 @@ use engine_core::revision;
 #[test]
 fn incomplete_creation_cannot_pass_full_build_validation() {
     let rs = ruleset_pf2e::embedded();
-    assert!(revision::validate_levels(rs.as_ref(), &[]).is_err());
+    assert!(revision::validate_levels(rs.as_ref(), &[], &[]).is_err());
 }
 
 #[path = "revision_helpers.rs"]
@@ -36,7 +36,7 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
             .unwrap(),
         )
         .unwrap();
-        revision::validate_levels(rs.as_ref(), &log).unwrap_or_else(|e| panic!("{name}: {e}"));
+        revision::validate_levels(rs.as_ref(), &log, &[]).unwrap_or_else(|e| panic!("{name}: {e}"));
         for (i, (_, end)) in revision::stage_ranges(rs.as_ref(), &log).iter().enumerate() {
             let (cut, boundary) = revision::reopen(rs.as_ref(), &log, i as u32 + 1).unwrap();
             assert_eq!(cut, log[..*end]);
@@ -48,7 +48,7 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
             d.order = i as u32;
         }
         assert!(
-            revision::validate_levels(rs.as_ref(), &bad).is_err(),
+            revision::validate_levels(rs.as_ref(), &bad, &[]).is_err(),
             "name hidden at final level: {name}"
         );
     }
@@ -258,7 +258,7 @@ fn full_rebuild_retains_level_and_applies_only_after_complete() {
     );
     assert!(v["session"].is_null());
     assert_eq!(v["baseline"]["name"], "Rebuilt");
-    assert_eq!(lv::read_doc(dir.path(), &id)["schema_version"], 7);
+    assert_eq!(lv::read_doc(dir.path(), &id)["schema_version"], 8);
     assert_eq!(TestServer::run_verify(dir.path(), &[]).0, 0);
 }
 
@@ -673,6 +673,7 @@ fn native_revision_preview_matches_server_confirm_and_dependent_clear() {
             rs.as_ref(),
             &log,
             vec![serde_json::from_value(candidate.clone()).unwrap()],
+            &[],
         )
         .unwrap();
         let clearing = rs

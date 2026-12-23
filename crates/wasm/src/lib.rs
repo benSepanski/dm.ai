@@ -48,12 +48,14 @@ pub fn engine_request(
 fn handle(rs: &dyn Ruleset, request: EngineRequest) -> EngineResponse {
     let engine = rs.engine();
     match request {
-        EngineRequest::EditPreview { log, candidates } => {
-            match engine_core::revision::edit_preview(rs, &log, candidates) {
-                Ok(projection) => EngineResponse::Projection { projection },
-                Err(message) => EngineResponse::Error { message },
-            }
-        }
+        EngineRequest::EditPreview {
+            log,
+            candidates,
+            abilities,
+        } => match engine_core::revision::edit_preview(rs, &log, candidates, &abilities) {
+            Ok(projection) => EngineResponse::Projection { projection },
+            Err(message) => EngineResponse::Error { message },
+        },
         EngineRequest::Reopen { log, level } => {
             match engine_core::revision::reopen(rs, &log, level) {
                 Ok((log, boundary)) => EngineResponse::Reopened { log, boundary },
@@ -61,23 +63,40 @@ fn handle(rs: &dyn Ruleset, request: EngineRequest) -> EngineResponse {
             }
         }
         EngineRequest::ValidateLevels { log } => {
-            match engine_core::revision::validate_levels(rs, &log) {
+            match engine_core::revision::validate_levels(rs, &log, &[]) {
                 Ok(_) => EngineResponse::Valid,
                 Err(message) => EngineResponse::Error { message },
             }
         }
-        EngineRequest::Project { log } => match engine.project(&log) {
+        EngineRequest::Project { log, abilities } => match engine.project(&log, &abilities) {
             Ok(projection) => EngineResponse::Projection { projection },
             Err(e) => EngineResponse::Error {
                 message: e.to_string(),
             },
         },
-        EngineRequest::Preview { log, candidate } => match engine.preview(&log, &candidate) {
+        EngineRequest::Preview {
+            log,
+            candidate,
+            abilities,
+        } => match engine.preview(&log, &candidate, &abilities) {
             Ok(projection) => EngineResponse::Projection { projection },
             Err(e) => EngineResponse::Error {
                 message: e.to_string(),
             },
         },
+        EngineRequest::AbilityPreview { log, before, after } => {
+            let sheets = engine
+                .sheet(&log, &before)
+                .and_then(|before| Ok((before, engine.sheet(&log, &after)?)));
+            match sheets {
+                Ok((before, after)) => EngineResponse::Differences {
+                    differences: engine_core::sheet_diffs(&before, &after),
+                },
+                Err(e) => EngineResponse::Error {
+                    message: e.to_string(),
+                },
+            }
+        }
         EngineRequest::ClearPreview { log, slot } => match engine.clear_preview(&log, &slot) {
             Ok(preview) => EngineResponse::ClearPreview { preview },
             Err(e) => EngineResponse::Error {
@@ -93,6 +112,9 @@ fn handle(rs: &dyn Ruleset, request: EngineRequest) -> EngineResponse {
 /// instantiated.
 #[derive(Tsify, serde::Serialize, serde::Deserialize)]
 pub struct WireTypeExports {
+    pub ability_menu: types::AbilityMenuView,
+    pub ability_request: types::AbilityRequest,
+    pub ability_outcome: types::AbilityOutcome,
     pub edit_request: types::EditRequest,
     pub edit_outcome: types::EditOutcome,
     pub edit_view: types::EditView,

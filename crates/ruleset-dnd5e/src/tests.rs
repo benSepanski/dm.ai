@@ -209,7 +209,7 @@ fn embedded_data_parses_and_the_engine_constructs() {
 fn brannock_walks_to_a_complete_level_1_sheet() {
     let engine = engine();
     let log = brannock_log(&engine);
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.is_empty(), "{:#?}", p.checklist);
     assert!(p.can_finalize);
     let sheet = &p.sheet;
@@ -316,14 +316,14 @@ fn brannock_levels_to_3_through_the_advance_and_subclass_slots() {
 
     // The subclass slot does not exist at level 1, and level 3 cannot be
     // reached before level 2.
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, &slot_level_subclass(3)).is_none());
     assert!(try_confirm(&engine, &log, &slot_level_advance(3), one("advance.3")).is_err());
 
     // Level 2: fixed features only — the rendered step is live and empty,
     // the checklist stays empty, HP grows by 6 + Con.
     confirm(&engine, &mut log, &slot_level_advance(2), one("advance.2"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.is_empty(), "{:#?}", p.checklist);
     assert!(p.can_finalize);
     let live: Vec<String> = p.steps.iter().map(|s| s.id.as_str().to_string()).collect();
@@ -346,7 +346,7 @@ fn brannock_levels_to_3_through_the_advance_and_subclass_slots() {
     // Level 3: exactly one Single slot whose options are the subclass
     // records for the Fighter.
     confirm(&engine, &mut log, &slot_level_advance(3), one("advance.3"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(!p.can_finalize);
     let step = &p.steps[0];
     assert_eq!(step.id.as_str(), step_level(3));
@@ -367,7 +367,7 @@ fn brannock_levels_to_3_through_the_advance_and_subclass_slots() {
         &slot_level_subclass(3),
         one("subclass.fighter.champion"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.is_empty(), "{:#?}", p.checklist);
     assert_eq!(p.sheet.summary[0], "Human Fighter 3 (Champion)");
     assert_eq!(value(&p.sheet, "Combat", "Hit Points"), "28");
@@ -415,7 +415,7 @@ fn point_buy_overspend_is_illegal_and_the_meter_shows_the_overshoot() {
             &score("cha", 8),
         ]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(!p
         .checklist
         .iter()
@@ -442,7 +442,7 @@ fn point_buy_overspend_is_illegal_and_the_meter_shows_the_overshoot() {
         ]),
         source: DecisionSource::Player,
     };
-    let p = engine.preview(&log, &over).unwrap();
+    let p = engine.preview(&log, &over, &[]).unwrap();
     let entry = p
         .checklist
         .iter()
@@ -498,7 +498,7 @@ fn array_violations_are_flagged_not_clamped() {
         ]),
         source: DecisionSource::Player,
     };
-    let p = engine.preview(&log, &dup).unwrap();
+    let p = engine.preview(&log, &dup, &[]).unwrap();
     let entry = p
         .checklist
         .iter()
@@ -521,7 +521,7 @@ fn array_violations_are_flagged_not_clamped() {
         ]),
         source: DecisionSource::Player,
     };
-    let p = engine.preview(&log, &twice).unwrap();
+    let p = engine.preview(&log, &twice, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {
         e.severity == ChecklistSeverity::Illegal
             && e.rule == "Assign Ability Scores"
@@ -533,7 +533,7 @@ fn array_violations_are_flagged_not_clamped() {
 
     // The catalog is grouped by ability and shows a taken value as taken.
     confirm(&engine, &mut log, SLOT_SCORES_ASSIGN, brannock_array());
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let slot = slot_view(&p, SLOT_SCORES_ASSIGN).unwrap();
     assert_eq!(slot.presentation_hint.as_deref(), Some("assign-pool"));
     assert_eq!(slot.options.len(), 36);
@@ -618,7 +618,7 @@ fn the_gold_alternative_yields_unarmored_ac_and_an_empty_attacks_section() {
         one(BACKGROUND_EQUIPMENT_GOLD),
     );
     confirm(&engine, &mut log, SLOT_NAME, text("Pell"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.is_empty(), "{:#?}", p.checklist);
     let sheet = &p.sheet;
     // Criminal's +1 to each: Dex 16 (+3), Con 15, Int 9.
@@ -644,7 +644,7 @@ fn a_goliath_chooses_its_giant_ancestry() {
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_CLASS, one("class.fighter"));
     confirm(&engine, &mut log, SLOT_SPECIES, one("species.goliath"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let slot = slot_view(&p, SLOT_SPECIES_ANCESTRY).expect("Giant Ancestry is a slot");
     assert_eq!(slot.options.len(), 6);
     assert!(
@@ -663,7 +663,7 @@ fn a_goliath_chooses_its_giant_ancestry() {
         SLOT_SPECIES_ANCESTRY,
         one("ancestry.stone"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(!p
         .checklist
         .iter()
@@ -695,7 +695,7 @@ fn magic_initiate_renders_its_text_and_the_unsupported_note() {
         SLOT_BACKGROUND,
         one("background.acolyte"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let entry = sheet
         .entry("Features", "Magic Initiate (Cleric)")
         .expect("the origin feat renders");
@@ -731,7 +731,7 @@ fn changing_the_method_cascades_the_assignment() {
         .unwrap();
     assert!(cleared_log.is_empty());
     // Assignment is locked until a method exists.
-    let p = engine.project(&cleared_log).unwrap();
+    let p = engine.project(&cleared_log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_SCORES_ASSIGN)
         .unwrap()
         .locked_reason
@@ -750,7 +750,7 @@ fn the_human_cannot_double_up_on_the_backgrounds_feat_or_skills() {
         one("background.soldier"),
     );
     confirm(&engine, &mut log, SLOT_SPECIES, one("species.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let feat = slot_view(&p, SLOT_SPECIES_FEAT).unwrap();
     let savage = feat
         .options
@@ -775,7 +775,7 @@ fn the_human_cannot_double_up_on_the_backgrounds_feat_or_skills() {
         SLOT_SPECIES_SKILL,
         one("skill.athletics"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {
         e.severity == ChecklistSeverity::Illegal && e.slot.as_str() == SLOT_SPECIES_FEAT
     }));
@@ -798,7 +798,7 @@ fn skilled_opens_a_three_pick_chooser_and_clears_with_the_feat() {
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_BACKGROUND, one("background.sage"));
     confirm(&engine, &mut log, SLOT_SPECIES, one("species.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_FEAT_SKILLED).is_none());
     confirm(
         &engine,
@@ -806,7 +806,7 @@ fn skilled_opens_a_three_pick_chooser_and_clears_with_the_feat() {
         SLOT_SPECIES_FEAT,
         one("feat.origin.skilled"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let chooser = slot_view(&p, SLOT_FEAT_SKILLED).expect("Skilled opens its chooser");
     assert_eq!(chooser.kind, SlotViewKind::Multi { count: 3 });
     assert!(chooser
@@ -825,7 +825,7 @@ fn skilled_opens_a_three_pick_chooser_and_clears_with_the_feat() {
         SLOT_FEAT_SKILLED,
         many(&["skill.stealth", "skill.nature", "tool.thieves-tools"]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(!p
         .checklist
         .iter()
@@ -885,7 +885,7 @@ fn a_dwarf_in_package_b_gets_toughness_and_light_armor_dex() {
         SLOT_EQUIPMENT_PACKAGE,
         one("package.fighter.b"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     // Dex 17 (+3): studded leather 12 + 3.
     assert_eq!(value(&sheet, "Combat", "Armor Class"), "15");
     // HP 10 + 2 Con + 1 Dwarven Toughness.
@@ -896,7 +896,7 @@ fn a_dwarf_in_package_b_gets_toughness_and_light_armor_dex() {
     assert_eq!(value(&sheet, "Attacks", "Longbow"), "+5 · 1d8+3 Piercing");
     assert!(sheet.summary[1].contains("Darkvision 120 ft."));
     confirm(&engine, &mut log, &slot_level_advance(2), one("advance.2"));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert_eq!(value(&sheet, "Combat", "Hit Points"), "22");
 }
 
@@ -989,7 +989,7 @@ mod dice {
             SLOT_SCORES_METHOD,
             one("method.standard-array"),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(slot_view(&p, SLOT_SCORES_ROLL).is_none());
         // Under rolling it is open with the published shape, required, and
         // the assignment waits for a roll.
@@ -998,7 +998,7 @@ mod dice {
             .unwrap();
         let mut log = log2;
         choose_rolling(&engine, &mut log);
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let roll = slot_view(&p, SLOT_SCORES_ROLL).unwrap();
         assert_eq!(
             roll.kind,
@@ -1035,7 +1035,7 @@ mod dice {
             SLOT_SCORES_ROLL,
             rolled(vec![ysolde_set(RollOrigin::App)]),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let roll = slot_view(&p, SLOT_SCORES_ROLL).unwrap();
         assert_eq!(roll.options.len(), 1);
         let live = &roll.options[0];
@@ -1087,7 +1087,7 @@ mod dice {
                 &score("cha", 8),
             ]),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(
             !p.checklist.iter().any(|e| e.step.as_str() == "scores"),
             "{:?}",
@@ -1127,7 +1127,7 @@ mod dice {
         let AppendOutcome::Appended(log_over) = log_over else {
             panic!()
         };
-        let p = engine.project(&log_over).unwrap();
+        let p = engine.project(&log_over, &[]).unwrap();
         let entry = p
             .checklist
             .iter()
@@ -1194,7 +1194,7 @@ mod dice {
         };
         assert_eq!(rolled_history(&log), vec![first, second]);
         assert!(!log.iter().any(|d| d.slot.as_str() == SLOT_SCORES_ASSIGN));
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let roll = slot_view(&p, SLOT_SCORES_ROLL).unwrap();
         assert_eq!(roll.options.len(), 2);
         assert!(!roll.options[0].available);
@@ -1332,7 +1332,7 @@ mod dice {
                 &score("cha", 8),
             ]),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(!p
             .checklist
             .iter()
@@ -1377,7 +1377,7 @@ mod hit_dice {
             "12"
         );
         // Not yet at level 2: the level-2 choice and die are hidden and refused.
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(slot_view(&p, &slot_level_hit_points(2)).is_none());
         assert!(slot_view(&p, &slot_level_hit_die(2)).is_none());
         assert!(try_confirm(
@@ -1389,7 +1389,7 @@ mod hit_dice {
         .is_err());
 
         confirm(&engine, &mut log, &slot_level_advance(2), one("advance.2"));
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         // The choice card: unrequired, two options with the numbers spelled
         // out; the die is hidden and refused until rolling is chosen.
         let choice = slot_view(&p, &slot_level_hit_points(2)).unwrap();
@@ -1447,7 +1447,7 @@ mod hit_dice {
             panic!()
         };
         log = new_log;
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let card = slot_view(&p, &slot_level_hit_die(2)).unwrap();
         assert_eq!(
             card.kind,
@@ -1491,7 +1491,7 @@ mod hit_dice {
             panic!()
         };
         log = new_log;
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         let card = slot_view(&p, &slot_level_hit_die(2)).unwrap();
         assert_eq!(card.options.len(), 2);
         assert_eq!(card.options[0].label, "3");
@@ -1521,7 +1521,7 @@ mod hit_dice {
             &slot_level_subclass(3),
             one("subclass.fighter.champion"),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(slot_view(&p, &slot_level_hit_die(2)).is_none());
         assert!(slot_view(&p, &slot_level_hit_points(2)).is_none());
         assert!(slot_view(&p, &slot_level_hit_points(3)).is_some());
@@ -1613,7 +1613,7 @@ mod hit_dice {
             &slot_level_hit_die(2),
             die(1, RollOrigin::App),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         // 1 + (−1) = 0 → minimum 1 for the level: 9 + 1.
         assert_eq!(value(&p.sheet, "Combat", "Hit Points"), "10");
         assert_eq!(
@@ -1623,7 +1623,7 @@ mod hit_dice {
     }
 
     fn log_sheet(engine: &Dnd5eEngine, log: &[Decision]) -> SheetView {
-        engine.sheet(log).unwrap()
+        engine.sheet(log, &[]).unwrap()
     }
 }
 

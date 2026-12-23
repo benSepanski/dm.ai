@@ -164,7 +164,7 @@ fn complete_character(engine: &ruleset_pf2e::Pf2eEngine, class_id: &str) -> Vec<
 
     // First-fit walk until every required slot resolves.
     loop {
-        let p = engine.project(&log).expect("walk log projects");
+        let p = engine.project(&log, &[]).expect("walk log projects");
         if p.can_finalize {
             return log;
         }
@@ -214,7 +214,7 @@ fn complete_character(engine: &ruleset_pf2e::Pf2eEngine, class_id: &str) -> Vec<
         assert!(
             progressed,
             "isolation walk stuck for {class_id}: {:#?}",
-            engine.project(&log).unwrap().checklist
+            engine.project(&log, &[]).unwrap().checklist
         );
     }
 }
@@ -231,7 +231,9 @@ fn no_cross_class_vocabulary_in_projections() {
         .collect();
     for (class_id, class_name) in &classes {
         let log = complete_character(&engine, class_id);
-        let mut projection = engine.project(&log).expect("complete character projects");
+        let mut projection = engine
+            .project(&log, &[])
+            .expect("complete character projects");
         assert!(projection.can_finalize, "{class_name} walk is complete");
         // The class-picker catalog legitimately lists every class.
         for step in &mut projection.steps {
@@ -324,7 +326,7 @@ fn no_cross_class_vocabulary_in_5e_projections() {
         if let Ok(AppendOutcome::Appended(new_log)) = engine.append(&log, input) {
             log = new_log;
         }
-        let mut projection = engine.project(&log).expect("projects");
+        let mut projection = engine.project(&log, &[]).expect("projects");
         for step in &mut projection.steps {
             for slot in &mut step.slots {
                 if slot.id.as_str() == ruleset_dnd5e::CLASS_SLOT_ID {

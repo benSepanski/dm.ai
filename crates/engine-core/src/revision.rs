@@ -2,7 +2,7 @@
 //! decisions, never inferred from slot names or presentation strings.
 use crate::{AppendOutcome, Ruleset};
 use std::collections::BTreeSet;
-use types::{Decision, DecisionInput, SlotId};
+use types::{Decision, DecisionInput, DmAbility, SlotId};
 
 pub fn stage_ranges(rs: &dyn Ruleset, log: &[Decision]) -> Vec<(usize, usize)> {
     let mut starts = vec![0];
@@ -41,6 +41,7 @@ pub fn reopen(
 pub fn validate_levels(
     rs: &dyn Ruleset,
     log: &[Decision],
+    abilities: &[DmAbility],
 ) -> Result<types::ProjectionView, String> {
     for (i, d) in log.iter().enumerate() {
         if rs.is_advance_slot(&d.slot) {
@@ -48,7 +49,9 @@ pub fn validate_levels(
         }
     }
     complete(rs, log)?;
-    rs.engine().project(log).map_err(|e| e.to_string())
+    rs.engine()
+        .project(log, abilities)
+        .map_err(|e| e.to_string())
 }
 
 pub fn complete(rs: &dyn Ruleset, log: &[Decision]) -> Result<(), String> {
@@ -70,7 +73,8 @@ pub fn writable(
     if rs.is_advance_slot(slot) {
         return Err("levels advance through Continue, not a choice".into());
     }
-    let active = rs.engine().project(log).map_err(|e| e.to_string())?;
+    // Only the open steps are read here; the sheet is thrown away.
+    let active = rs.engine().project(log, &[]).map_err(|e| e.to_string())?;
     if !active
         .steps
         .iter()
@@ -118,7 +122,7 @@ pub fn narrative(
     for (i, d) in out.iter_mut().enumerate() {
         d.order = i as u32;
     }
-    validate_levels(rs, &out)?;
+    validate_levels(rs, &out, &[])?;
     Ok(out)
 }
 
@@ -126,6 +130,7 @@ pub fn edit_preview(
     rs: &dyn Ruleset,
     log: &[Decision],
     candidates: Vec<DecisionInput>,
+    abilities: &[DmAbility],
 ) -> Result<types::ProjectionView, String> {
     let mut changed = log.to_vec();
     for candidate in candidates {
@@ -138,5 +143,7 @@ pub fn edit_preview(
             AppendOutcome::AlreadyPresent => changed,
         };
     }
-    rs.engine().project(&changed).map_err(|e| e.to_string())
+    rs.engine()
+        .project(&changed, abilities)
+        .map_err(|e| e.to_string())
 }
