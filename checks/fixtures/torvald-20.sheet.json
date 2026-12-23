@@ -1,0 +1,509 @@
+{
+  "name": "Torvald",
+  "summary": [
+    "Dwarf (Rock Dwarf) Fighter 20",
+    "Medium · Speed 25 feet, climb 25 feet · darkvision"
+  ],
+  "sections": [
+    {
+      "title": "Attributes",
+      "entries": [
+        {
+          "label": "Strength",
+          "value": "+6",
+          "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost, boosted at level 5, 10, 15, 20"
+        },
+        {
+          "label": "Dexterity",
+          "value": "+4",
+          "detail": "+1 free boost, boosted at level 5, 10, 15, 20, halfway to +5: one more boost completes it"
+        },
+        {
+          "label": "Constitution",
+          "value": "+5",
+          "detail": "+1 ancestry, +1 background, +1 free boost, boosted at level 5, 10, 15, 20, halfway to +6: one more boost completes it"
+        },
+        {
+          "label": "Intelligence",
+          "value": "+0",
+          "detail": null
+        },
+        {
+          "label": "Wisdom",
+          "value": "+5",
+          "detail": "+1 ancestry, +1 free boost, boosted at level 5, 10, 15, 20"
+        },
+        {
+          "label": "Charisma",
+          "value": "-1",
+          "detail": "-1 ancestry flaw"
+        }
+      ]
+    },
+    {
+      "title": "Defense",
+      "entries": [
+        {
+          "label": "Hit Points",
+          "value": "350",
+          "detail": "10 ancestry + (10 class + 5 Con) × 20 levels + 20 Toughness + 20 Mountain's Stoutness"
+        },
+        {
+          "label": "Armor Class",
+          "value": "41",
+          "detail": "10 + 2 Dex (cap +2) + 3 Scale Mail + 26 master armor prof · master from Armor Mastery"
+        },
+        {
+          "label": "Fortitude",
+          "value": "+31",
+          "detail": "26 master + 5 Con · master from Battle Hardened"
+        },
+        {
+          "label": "Reflex",
+          "value": "+30",
+          "detail": "26 master + 4 Dex · master from Tempered Reflexes"
+        },
+        {
+          "label": "Will",
+          "value": "+31",
+          "detail": "26 master + 5 Wis · master from Canny Acumen"
+        },
+        {
+          "label": "Perception",
+          "value": "+31",
+          "detail": "26 master + 5 Wis · master from Battlefield Surveyor (initiative)"
+        },
+        {
+          "label": "Class DC",
+          "value": "42",
+          "detail": "10 + 26 master + 6 Str · master from Versatile Legend"
+        }
+      ]
+    },
+    {
+      "title": "Attacks",
+      "entries": [
+        {
+          "label": "Fist",
+          "value": "+34 · 1d4+14 B",
+          "detail": "28 legendary + 6 Str · agile, finesse, nonlethal, unarmed · legendary from Versatile Legend · +8 damage from Greater Weapon Specialization"
+        },
+        {
+          "label": "Dagger",
+          "value": "+34 · 1d4 P+14",
+          "detail": "28 legendary (simple) + 6 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S · legendary from Versatile Legend · +8 damage from Greater Weapon Specialization"
+        },
+        {
+          "label": "Longsword",
+          "value": "+34 · 1d8 S+14",
+          "detail": "28 legendary (martial) + 6 Str · versatile P · legendary from Versatile Legend · +8 damage from Greater Weapon Specialization"
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "entries": [
+        {
+          "label": "Acrobatics",
+          "value": "+24",
+          "detail": "20 untrained + 4 Dex · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Arcana",
+          "value": "+20",
+          "detail": "20 untrained + 0 Int · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Athletics",
+          "value": "+34",
+          "detail": "28 legendary + 6 Str · from Fighter · 3 skill increases"
+        },
+        {
+          "label": "Crafting",
+          "value": "+26",
+          "detail": "26 master + 0 Int · from Fighter · 2 skill increases"
+        },
+        {
+          "label": "Deception",
+          "value": "+19",
+          "detail": "20 untrained + -1 Cha · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Diplomacy",
+          "value": "+19",
+          "detail": "20 untrained + -1 Cha · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Intimidation",
+          "value": "+27",
+          "detail": "28 legendary + -1 Cha · from Background: Warrior · 3 skill increases"
+        },
+        {
+          "label": "Medicine",
+          "value": "+25",
+          "detail": "20 untrained + 5 Wis · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Nature",
+          "value": "+25",
+          "detail": "20 untrained + 5 Wis · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Occultism",
+          "value": "+20",
+          "detail": "20 untrained + 0 Int · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Performance",
+          "value": "+19",
+          "detail": "20 untrained + -1 Cha · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Religion",
+          "value": "+29",
+          "detail": "24 expert + 5 Wis · from Fighter · 1 skill increase"
+        },
+        {
+          "label": "Society",
+          "value": "+20",
+          "detail": "20 untrained + 0 Int · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Stealth",
+          "value": "+24",
+          "detail": "20 untrained + 4 Dex · untrained bonus from Untrained Improvisation"
+        },
+        {
+          "label": "Survival",
+          "value": "+27",
+          "detail": "22 trained + 5 Wis · from Fighter"
+        },
+        {
+          "label": "Thievery",
+          "value": "+24",
+          "detail": "20 untrained + 4 Dex · untrained bonus from Untrained Improvisation"
+        }
+      ]
+    },
+    {
+      "title": "Features",
+      "entries": [
+        {
+          "label": "Darkvision",
+          "value": "Dwarf ancestry",
+          "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+        },
+        {
+          "label": "Clan Dagger",
+          "value": "Dwarf ancestry",
+          "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+        },
+        {
+          "label": "Rock Dwarf",
+          "value": "heritage",
+          "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+        },
+        {
+          "label": "Reactive Strike",
+          "value": "Fighter feature",
+          "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+        },
+        {
+          "label": "Shield Block",
+          "value": "Fighter feature",
+          "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+        },
+        {
+          "label": "Bravery",
+          "value": "Fighter feature (level 3)",
+          "detail": "Having faced countless foes and the chaos of battle, you have learned how to stand strong in the face of fear. Your proficiency rank for Will saves increases to expert. When you roll a success at a Will save against a fear effect, you get a critical success instead."
+        },
+        {
+          "label": "Fighter Weapon Mastery (Sword)",
+          "value": "Fighter feature (level 5)",
+          "detail": "Hours spent training with your preferred weapons, learning and developing new combat techniques, have made you particularly effective with your weapons of choice. Choose one weapon group. Your proficiency rank increases to master with the simple weapons, martial weapons, and unarmed attacks in that group, and to expert with the advanced weapons in that group. You gain access to the critical specialization effects of all weapons and unarmed attacks for which you have master proficiency."
+        },
+        {
+          "label": "Battlefield Surveyor",
+          "value": "Fighter feature (level 7)",
+          "detail": "Whether taking stock of an enemy army or simply standing guard, you excel at observing your foes. Your proficiency rank for Perception increases to master. In addition, you gain a +2 circumstance bonus to Perception checks for initiative, making you faster to react during combat."
+        },
+        {
+          "label": "Weapon Specialization",
+          "value": "Fighter feature (level 7)",
+          "detail": "You've learned how to inflict greater injuries with the weapons you know best. You deal an additional 2 damage with weapons and unarmed attacks in which you are an expert. This damage increases to 3 if you're a master, and 4 if you're legendary."
+        },
+        {
+          "label": "Battle Hardened",
+          "value": "Fighter feature (level 9)",
+          "detail": "Your experience in battle helps protect you against magic and toxins alike. Your proficiency rank for Fortitude saves increases to master. When you roll a success on a Fortitude save, you get a critical success instead."
+        },
+        {
+          "label": "Combat Flexibility",
+          "value": "Fighter feature (level 9)",
+          "detail": "You can prepare your tactics to suit different situations. When you make your daily preparations, you gain one fighter feat of 8th level or lower that you meet the prerequisites for and don't already have. You can use that feat until your next daily preparations."
+        },
+        {
+          "label": "Armor Expertise",
+          "value": "Fighter feature (level 11)",
+          "detail": "You have spent so much time in armor that you know how to make the most of its protection. Your proficiency ranks for light, medium, and heavy armor, as well as for unarmored defense, increase to expert. You gain the armor specialization effects of medium and heavy armor."
+        },
+        {
+          "label": "Fighter Expertise",
+          "value": "Fighter feature (level 11)",
+          "detail": "Your practiced techniques have made you even more formidable. Your proficiency rank for your fighter class DC increases to expert."
+        },
+        {
+          "label": "Weapon Legend (Sword)",
+          "value": "Fighter feature (level 13)",
+          "detail": "You've learned fighting techniques that apply to all armaments, and you've developed unparalleled skill with your favorite weapons. Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increase to master. Your proficiency rank for advanced weapons increases to expert. You can select one weapon group and increase your proficiency ranks to legendary for all simple weapons, martial weapons, and unarmed attacks in that weapon group, and to master for all advanced weapons in that weapon group."
+        },
+        {
+          "label": "Greater Weapon Specialization",
+          "value": "Fighter feature (level 15)",
+          "detail": "Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you're an expert, 6 if you're a master, and 8 if you're legendary."
+        },
+        {
+          "label": "Improved Flexibility",
+          "value": "Fighter feature (level 15)",
+          "detail": "Your extensive experience gives you even greater ability to adapt to each day's challenges. When you use combat flexibility, you can gain two fighter feats instead of one. While the first feat must still be 8th level or lower, the second feat can be up to 14th level, and you can use the first feat to meet the prerequisites of the second feat. You must meet all of the feats' prerequisites."
+        },
+        {
+          "label": "Tempered Reflexes",
+          "value": "Fighter feature (level 15)",
+          "detail": "Practiced reflexes let you find safety even in the face of cataclysmic explosions. Your proficiency rank for Reflex saves increases to master. When you roll a success on a Reflex save, you get a critical success instead."
+        },
+        {
+          "label": "Armor Mastery",
+          "value": "Fighter feature (level 17)",
+          "detail": "Your skill with armor improves further. Your proficiency ranks for light, medium, and heavy armor, as well as for unarmored defense, increase to master."
+        },
+        {
+          "label": "Versatile Legend",
+          "value": "Fighter feature (level 19)",
+          "detail": "You are nigh-unmatched with any weapon. Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increase to legendary, and your proficiency rank for advanced weapons increases to master. Your proficiency rank for your fighter class DC increases to master."
+        },
+        {
+          "label": "Rock Runner",
+          "value": "ancestry feat",
+          "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+        },
+        {
+          "label": "Sudden Charge",
+          "value": "class feat",
+          "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+        },
+        {
+          "label": "Intimidating Glare",
+          "value": "skill feat — Warrior",
+          "detail": "You can Demoralize with a mere glare. When you do, Demoralize loses the auditory trait and gains the visual trait, and you don't take a penalty if the creature doesn't understand your language."
+        },
+        {
+          "label": "Lunge",
+          "value": "class feat (level 2)",
+          "detail": "Requirements: you are wielding a melee weapon. Extending your body to its limits, you attack an opponent that would otherwise be out of reach: make a melee Strike with a reach 5 feet greater than normal."
+        },
+        {
+          "label": "Titan Wrestler",
+          "value": "skill feat (level 2)",
+          "detail": "You can attempt to Disarm, Grapple, Reposition, Shove, or Trip creatures up to two sizes larger than you, or up to three sizes larger if you're legendary in Athletics."
+        },
+        {
+          "label": "Toughness",
+          "value": "general feat (level 3)",
+          "detail": "You can withstand more punishment than most. Increase your maximum Hit Points by your level. Reduce the DC of recovery checks by 1."
+        },
+        {
+          "label": "Slam Down",
+          "value": "class feat (level 4)",
+          "detail": "Make a melee Strike. If it hits and deals damage, you can attempt to Trip the target; a two-handed melee weapon doesn't need a free hand for this. Both attacks count toward your multiple attack penalty, which doesn't increase until after both."
+        },
+        {
+          "label": "Quick Jump",
+          "value": "skill feat (level 4)",
+          "detail": "You can use High Jump and Long Jump as a single action instead of 2 actions. If you do, you don't perform the initial Stride, nor do you fail if you don't Stride 10 feet."
+        },
+        {
+          "label": "Boulder Roll",
+          "value": "ancestry feat (level 5)",
+          "detail": "Two actions. Step into the square of a foe your size or smaller, pushing it into the empty space directly behind it, even into harm. The foe can attempt a Fortitude save against your Athletics DC to block you; unless it critically succeeds, it takes bludgeoning damage equal to your level plus your Strength modifier. If there is no empty space behind it, nothing happens."
+        },
+        {
+          "label": "Shield Warden",
+          "value": "class feat (level 6)",
+          "detail": "While your shield is raised, you can use Shield Block when an adjacent ally is attacked. The shield prevents damage to the ally instead of to you."
+        },
+        {
+          "label": "Powerful Leap",
+          "value": "skill feat (level 6)",
+          "detail": "When you Leap, you can jump 5 feet up with a vertical Leap, and you increase the distance you can jump horizontally by 5 feet."
+        },
+        {
+          "label": "Fleet",
+          "value": "general feat (level 7)",
+          "detail": "You move more quickly on foot. Your Speed increases by 5 feet."
+        },
+        {
+          "label": "Quick Shield Block",
+          "value": "class feat (level 8)",
+          "detail": "At the start of each of your turns, you gain an extra reaction you can use only to Shield Block."
+        },
+        {
+          "label": "Quick Climb",
+          "value": "skill feat (level 8)",
+          "detail": "When you Climb, you move 5 more feet on a success and 10 more on a critical success, up to your Speed. If you're legendary in Athletics, you gain a climb Speed equal to your Speed."
+        },
+        {
+          "label": "Mountain's Stoutness",
+          "value": "ancestry feat (level 9)",
+          "detail": "Increase your maximum Hit Points by your level. While dying, the DC of your recovery checks is 9 + your dying value. This adds to Toughness; with both, the DC is 6 + your dying value."
+        },
+        {
+          "label": "Crashing Slam",
+          "value": "class feat (level 10)",
+          "detail": "If the Strike of your Slam Down hits, you can automatically critically succeed at the Trip instead of rolling. With a two-handed melee weapon, you can use its damage die size for the critical Trip's damage."
+        },
+        {
+          "label": "Battle Cry",
+          "value": "skill feat (level 10)",
+          "detail": "When you roll initiative, you can Demoralize an observed foe as a free action. If you're legendary in Intimidation, you can use a reaction to Demoralize a foe when you critically succeed at an attack roll against it."
+        },
+        {
+          "label": "Canny Acumen (Will)",
+          "value": "general feat (level 11)",
+          "detail": "Your avoidance or observation is beyond the ken of most in your profession. Choose Fortitude saves, Reflex saves, Will saves, or Perception. You become an expert in your choice. At 17th level, you become a master in your choice."
+        },
+        {
+          "label": "Lunging Stance",
+          "value": "class feat (level 12)",
+          "detail": "In this stance, you can use Reactive Strike against a creature you could reach with Lunge. When you do, your reach for that Strike is 5 feet longer."
+        },
+        {
+          "label": "Wall Jump",
+          "value": "skill feat (level 12)",
+          "detail": "If you end a jump next to a wall, you don't fall as long as your next action is another jump, and you can High Jump or Long Jump as a single action without the Stride. You can do this once per turn, or without limit if you're legendary in Athletics."
+        },
+        {
+          "label": "Telluric Power",
+          "value": "ancestry feat (level 13)",
+          "detail": "Your melee Strikes against a target standing on the same earth or stone surface as you gain a circumstance bonus to damage equal to the number of weapon damage dice."
+        },
+        {
+          "label": "Determination",
+          "value": "class feat (level 14)",
+          "detail": "Once per day, choose one nonpermanent condition, spell or magical effect on you. A condition ends. For a spell or effect, attempt a Will save to counteract it, with a counteract rank of half your level rounded up. This doesn't heal damage, end afflictions, or remove conditions that come from your situation, such as prone."
+        },
+        {
+          "label": "Terrified Retreat",
+          "value": "skill feat (level 14)",
+          "detail": "When you critically succeed at Demoralizing a target of a lower level than yours, it is fleeing for 1 round."
+        },
+        {
+          "label": "Untrained Improvisation",
+          "value": "general feat (level 15)",
+          "detail": "You've learned how to handle situations when you're out of your depth. Your proficiency bonus to untrained skill checks is equal to your level –2. This improves to your level –1 at 5th level and your full level at 7th level. This doesn't allow you to use the skill's trained actions."
+        },
+        {
+          "label": "Overwhelming Blow",
+          "value": "class feat (level 16)",
+          "detail": "Make a melee Strike that counts as three attacks for your multiple attack penalty. A hit becomes a critical hit, and if you roll a critical hit the attack also gains the deadly d12 trait. Hit or miss, you are stunned 1 and off-guard until your next turn."
+        },
+        {
+          "label": "Cloud Jump",
+          "value": "skill feat (level 16)",
+          "detail": "Triple the distance of a successful Long Jump. For a High Jump, use the Long Jump's distance and limit, without tripling. You can jump farther than your Speed by spending more actions, each adding your Speed to the limit."
+        },
+        {
+          "label": "Stonewall",
+          "value": "ancestry feat (level 17)",
+          "detail": "Reaction. Trigger: an enemy's or hazard's effect hits you, or you fail a Fortitude save against one. You are petrified until the end of the current turn, and take no damage or other effect that couldn't affect stone."
+        },
+        {
+          "label": "Savage Critical",
+          "value": "class feat (level 18)",
+          "detail": "With a weapon or unarmed attack in which you are legendary, a roll of 19 on the die is a critical hit if the result would be a success."
+        },
+        {
+          "label": "Scare to Death",
+          "value": "skill feat (level 18)",
+          "detail": "One action. Attempt an Intimidation check against the Will DC of a living creature within 30 feet, with each of you able to sense the other, and a –4 circumstance penalty if it can't hear or understand you. It is then immune for 1 minute. On a critical success, it attempts a Fortitude save against your Intimidation DC: it dies on a critical failure, and is otherwise frightened 2 and fleeing for 1 round. On a success it is frightened 2, and on a failure frightened 1."
+        },
+        {
+          "label": "Incredible Initiative",
+          "value": "general feat (level 19)",
+          "detail": "You react more quickly than others. You gain a +2 circumstance bonus to initiative rolls."
+        },
+        {
+          "label": "Weapon Supremacy",
+          "value": "class feat (level 20)",
+          "detail": "You are permanently quickened. You can use the extra action only to Strike."
+        },
+        {
+          "label": "Intimidating Prowess",
+          "value": "skill feat (level 20)",
+          "detail": "In situations where you can physically menace the target when you Coerce or Demoralize, you gain a +1 circumstance bonus to your Intimidation check and you ignore the penalty for not sharing a language. If your Intimidation rank is master, the bonus increases to +2."
+        }
+      ]
+    },
+    {
+      "title": "Equipment",
+      "entries": [
+        {
+          "label": "Scale Mail",
+          "value": "2 Bulk",
+          "detail": "Fighter Kit; worn"
+        },
+        {
+          "label": "Dagger",
+          "value": "1 L",
+          "detail": "Fighter Kit"
+        },
+        {
+          "label": "Adventurer's Pack",
+          "value": "1 Bulk",
+          "detail": "Fighter Kit"
+        },
+        {
+          "label": "Grappling Hook",
+          "value": "1 L",
+          "detail": "Fighter Kit"
+        },
+        {
+          "label": "Longsword",
+          "value": "1 Bulk",
+          "detail": "Fighter Kit"
+        },
+        {
+          "label": "Steel Shield",
+          "value": "1 Bulk",
+          "detail": "Fighter Kit"
+        },
+        {
+          "label": "Coins",
+          "value": "6 gp, 2 sp",
+          "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+        },
+        {
+          "label": "Bulk",
+          "value": "5 Bulk, 2 L",
+          "detail": "encumbered above 11 Bulk, maximum 16 Bulk"
+        }
+      ]
+    },
+    {
+      "title": "Languages & Lore",
+      "entries": [
+        {
+          "label": "Languages",
+          "value": "Common, Dwarven",
+          "detail": null
+        },
+        {
+          "label": "Warfare Lore",
+          "value": "trained",
+          "detail": "Background: Warrior"
+        }
+      ]
+    }
+  ]
+}

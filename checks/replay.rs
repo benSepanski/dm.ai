@@ -1806,6 +1806,7 @@ fn fixture_logs_match_golden_builders() {
     let engine = engine();
     for (name, log) in [
         ("sylvenne-3", leveling::sylvenne_3(&engine)),
+        ("torvald-20", leveling::torvald_to(&engine, 20)),
         ("torvald", torvald_log(&engine)),
         ("elyse", elyse_log(&engine)),
         ("krivvy", krivvy_log(&engine)),
@@ -1843,6 +1844,7 @@ fn regen_fixtures() {
     std::fs::create_dir_all(&dir).unwrap();
     for (name, log) in [
         ("sylvenne-3", leveling::sylvenne_3(&engine)),
+        ("torvald-20", leveling::torvald_to(&engine, 20)),
         ("torvald", torvald_log(&engine)),
         ("elyse", elyse_log(&engine)),
         ("krivvy", krivvy_log(&engine)),
@@ -1879,6 +1881,7 @@ fn fixture_sheets_match_replay() {
         "maera",
         "garrek",
         "sylvenne-3",
+        "torvald-20",
     ] {
         let dir = checks::workspace_root().join("checks/fixtures");
         let log: Vec<Decision> = serde_json::from_str(
@@ -2563,6 +2566,108 @@ mod leveling {
         log
     }
 
+    /// Torvald to any level: a sword-and-board tank who masters swords and
+    /// climbs Athletics, Intimidation, Crafting, then Religion.
+    pub fn torvald_to(engine: &ruleset_pf2e::Pf2eEngine, level: u32) -> Vec<Decision> {
+        let mut log = torvald_3(engine);
+        for l in 4..=level {
+            advance(engine, &mut log, l);
+            let picks: &[(&str, &str)] = match l {
+                4 => &[
+                    ("class-feat", "feat.class.fighter.slam-down"),
+                    ("skill-feat", "feat.skill.quick-jump"),
+                ],
+                5 => &[
+                    ("ancestry-feat", "feat.ancestry.dwarf.boulder-roll"),
+                    ("skill-increase", "skill.intimidation"),
+                    ("features.choice.1", "group:Sword"),
+                ],
+                6 => &[
+                    ("class-feat", "feat.class.fighter.shield-warden"),
+                    ("skill-feat", "feat.skill.powerful-leap"),
+                ],
+                7 => &[
+                    ("general-feat", "feat.general.fleet"),
+                    ("skill-increase", "skill.athletics"),
+                ],
+                8 => &[
+                    ("class-feat", "feat.class.fighter.quick-shield-block"),
+                    ("skill-feat", "feat.skill.quick-climb"),
+                ],
+                9 => &[
+                    ("ancestry-feat", "feat.ancestry.dwarf.mountains-stoutness"),
+                    ("skill-increase", "skill.intimidation"),
+                ],
+                10 => &[
+                    ("class-feat", "feat.class.fighter.crashing-slam"),
+                    ("skill-feat", "feat.skill.battle-cry"),
+                ],
+                11 => &[
+                    ("general-feat", "feat.general.canny-acumen"),
+                    ("general-feat.choice.1", "prof.will"),
+                    ("skill-increase", "skill.crafting"),
+                ],
+                12 => &[
+                    ("class-feat", "feat.class.fighter.lunging-stance"),
+                    ("skill-feat", "feat.skill.wall-jump"),
+                ],
+                13 => &[
+                    ("ancestry-feat", "feat.ancestry.dwarf.telluric-power"),
+                    ("skill-increase", "skill.religion"),
+                    ("features.choice.1", "group:Sword"),
+                ],
+                14 => &[
+                    ("class-feat", "feat.class.fighter.determination"),
+                    ("skill-feat", "feat.skill.terrified-retreat"),
+                ],
+                15 => &[
+                    ("general-feat", "feat.general.untrained-improvisation"),
+                    ("skill-increase", "skill.athletics"),
+                ],
+                16 => &[
+                    ("class-feat", "feat.class.fighter.overwhelming-blow"),
+                    ("skill-feat", "feat.skill.cloud-jump"),
+                ],
+                17 => &[
+                    ("ancestry-feat", "feat.ancestry.dwarf.stonewall"),
+                    ("skill-increase", "skill.intimidation"),
+                ],
+                18 => &[
+                    ("class-feat", "feat.class.fighter.savage-critical"),
+                    ("skill-feat", "feat.skill.scare-to-death"),
+                ],
+                19 => &[
+                    ("general-feat", "feat.general.incredible-initiative"),
+                    ("skill-increase", "skill.crafting"),
+                ],
+                _ => &[
+                    ("class-feat", "feat.class.fighter.weapon-supremacy"),
+                    ("skill-feat", "feat.skill.intimidating-prowess"),
+                ],
+            };
+            let mut picks: Vec<(&str, Selection)> =
+                picks.iter().map(|(slot, id)| (*slot, one(id))).collect();
+            match l {
+                5 | 10 | 15 | 20 => picks.push((
+                    "boosts",
+                    many(&["attr.str", "attr.dex", "attr.con", "attr.wis"]),
+                )),
+                _ => {}
+            }
+            for (slot, pick) in picks {
+                let id = format!("t-l{l}-{slot}");
+                append_one(
+                    engine,
+                    &mut log,
+                    &id,
+                    format!("pf2e.level.{l}.{slot}"),
+                    pick,
+                );
+            }
+        }
+        log
+    }
+
     /// Sylvenne through level 3: Conceal Spell + Arcane Sense (trained in
     /// Arcana) and two more rank-1 spells at 2; Fleet, an Arcana increase,
     /// and two rank-2 spells at 3.
@@ -2679,6 +2784,141 @@ fn golden_torvald_fighter_3() {
     let state = engine.fold(&log).unwrap();
     assert_eq!(state.level(), 3);
     assert_eq!(state.level_advances, 2);
+}
+
+/// Torvald at 5, 10, 15 and 20, worked out by hand from Player Core: the
+/// Fighter table and features (p. 136-141), attribute boosts past +4 needing
+/// two (p. 20), proficiency (level + 2/4/6/8), weapon specialization, scale
+/// mail (+3, Dex to +2). Never copied from the app's own output.
+#[test]
+fn torvald_matches_the_published_rules_at_5_10_15_and_20() {
+    let engine = engine();
+    type Line = (&'static str, &'static str, &'static str);
+    let expect: [(u32, &[Line]); 4] = [
+        (
+            5,
+            &[
+                // +4 and half a boost.
+                ("Attributes", "Strength", "+4"),
+                ("Attributes", "Dexterity", "+2"),
+                ("Attributes", "Constitution", "+4"),
+                ("Attributes", "Wisdom", "+3"),
+                // 10 + 5 x (10 + 4) + 5 from Toughness.
+                ("Defense", "Hit Points", "85"),
+                // 10 + 3 + 2 + trained 7.
+                ("Defense", "Armor Class", "22"),
+                ("Defense", "Fortitude", "+13"),
+                ("Defense", "Reflex", "+11"),
+                ("Defense", "Will", "+12"),
+                ("Defense", "Perception", "+12"),
+                ("Defense", "Class DC", "21"),
+                // Swords are the chosen group: master. Knives stay expert.
+                ("Attacks", "Longsword", "+15 · 1d8 S+4"),
+                ("Attacks", "Dagger", "+13 · 1d4 P+4"),
+                ("Attacks", "Fist", "+13 · 1d4+4 B"),
+                ("Skills", "Athletics", "+13"),
+                ("Skills", "Intimidation", "+8"),
+                ("Skills", "Arcana", "+0"),
+            ],
+        ),
+        (
+            10,
+            &[
+                ("Attributes", "Strength", "+5"),
+                ("Attributes", "Dexterity", "+3"),
+                ("Attributes", "Constitution", "+4"),
+                ("Attributes", "Wisdom", "+4"),
+                // 10 + 10 x 14 + 10 Toughness + 10 Mountain's Stoutness.
+                ("Defense", "Hit Points", "170"),
+                ("Defense", "Armor Class", "27"),
+                // Battle Hardened: master.
+                ("Defense", "Fortitude", "+20"),
+                ("Defense", "Reflex", "+17"),
+                ("Defense", "Will", "+18"),
+                // Battlefield Surveyor: master.
+                ("Defense", "Perception", "+20"),
+                ("Defense", "Class DC", "27"),
+                // Specialization: 3 as a master, 2 as an expert.
+                ("Attacks", "Longsword", "+21 · 1d8 S+8"),
+                ("Attacks", "Dagger", "+19 · 1d4 P+7"),
+                ("Skills", "Athletics", "+21"),
+                ("Skills", "Intimidation", "+15"),
+            ],
+        ),
+        (
+            15,
+            &[
+                ("Attributes", "Strength", "+5"),
+                ("Attributes", "Dexterity", "+4"),
+                ("Attributes", "Constitution", "+5"),
+                ("Attributes", "Wisdom", "+4"),
+                // 10 + 15 x 15 + 15 + 15.
+                ("Defense", "Hit Points", "265"),
+                // Armor Expertise: 10 + 3 + 2 + 19.
+                ("Defense", "Armor Class", "34"),
+                ("Defense", "Fortitude", "+26"),
+                // Tempered Reflexes: master.
+                ("Defense", "Reflex", "+25"),
+                ("Defense", "Will", "+23"),
+                ("Defense", "Perception", "+25"),
+                ("Defense", "Class DC", "34"),
+                // Legendary with swords, master otherwise; greater
+                // specialization doubles to 8 and 6.
+                ("Attacks", "Longsword", "+28 · 1d8 S+13"),
+                ("Attacks", "Dagger", "+26 · 1d4 P+11"),
+                ("Skills", "Athletics", "+28"),
+                ("Skills", "Intimidation", "+20"),
+                ("Skills", "Religion", "+23"),
+                // Untrained Improvisation adds the level.
+                ("Skills", "Arcana", "+15"),
+            ],
+        ),
+        (
+            20,
+            &[
+                ("Attributes", "Strength", "+6"),
+                ("Attributes", "Dexterity", "+4"),
+                ("Attributes", "Constitution", "+5"),
+                ("Attributes", "Wisdom", "+5"),
+                // 10 + 20 x 15 + 20 + 20.
+                ("Defense", "Hit Points", "350"),
+                // Armor Mastery: 10 + 3 + 2 + 26.
+                ("Defense", "Armor Class", "41"),
+                ("Defense", "Fortitude", "+31"),
+                ("Defense", "Reflex", "+30"),
+                // Canny Acumen makes it master at 17.
+                ("Defense", "Will", "+31"),
+                ("Defense", "Perception", "+31"),
+                // Versatile Legend: master class DC.
+                ("Defense", "Class DC", "42"),
+                ("Attacks", "Longsword", "+34 · 1d8 S+14"),
+                ("Attacks", "Dagger", "+34 · 1d4 P+14"),
+                ("Attacks", "Fist", "+34 · 1d4+14 B"),
+                ("Skills", "Athletics", "+34"),
+                ("Skills", "Intimidation", "+27"),
+                ("Skills", "Crafting", "+26"),
+                ("Skills", "Arcana", "+20"),
+            ],
+        ),
+    ];
+    for (level, lines) in expect {
+        let log = leveling::torvald_to(&engine, level);
+        let view = engine.project(&log, &[]).unwrap();
+        assert!(view.checklist.is_empty(), "{level}: {:#?}", view.checklist);
+        let sheet = engine.sheet(&log, &[]).unwrap();
+        let wrong: Vec<String> = lines
+            .iter()
+            .filter_map(|(section, label, value)| {
+                let s = sheet.sections.iter().find(|s| s.title == *section)?;
+                let got = s.entries.iter().find(|e| e.label == *label)?;
+                (got.value != *value).then(|| format!("{label}: rules {value}, app {}", got.value))
+            })
+            .collect();
+        assert!(wrong.is_empty(), "level {level}: {wrong:#?}");
+        for (section, label, value) in lines {
+            assert_entry(&sheet, section, label, value);
+        }
+    }
 }
 
 /// Golden: Sylvenne, Elf Wizard 3 (Int +4, Dex +2, Con 0, Wis +2). Hand-

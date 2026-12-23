@@ -886,9 +886,17 @@ fn revision_lifecycle_under_sigkill(kind: &str) {
         .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
+    // Only a character who rolled can re-roll; everything else is tried on
+    // the longest build there is.
+    let (name, top) = match kind {
+        "roll" => ("ysolde-3", 3),
+        // Level 20 itself asks for nothing.
+        "confirm" => ("brannock-20", 19),
+        _ => ("brannock-20", 20),
+    };
     for delay in [0, 3, 10] {
         let dir = tempfile::tempdir().unwrap();
-        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let id = r::fixture(dir.path(), "dnd5e", name);
         let mut s = TestServer::spawn(dir.path());
         let mut v = r::view(&c, &s, &id);
         if kind != "start" && kind != "details" {
@@ -898,7 +906,7 @@ fn revision_lifecycle_under_sigkill(kind: &str) {
                 &id,
                 &mut v,
                 "setup",
-                json!({"kind":"start","level":if kind=="continue"{2}else{3}}),
+                json!({"kind":"start","level":if kind=="continue"{top-1}else{top}}),
             );
         }
         if kind == "roll" {
@@ -1035,7 +1043,7 @@ fn ability_change_under_sigkill(kind: &str) {
     let rs = a::ruleset("dnd5e");
     for delay in [0, 3, 10] {
         let dir = tempfile::tempdir().unwrap();
-        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let id = r::fixture(dir.path(), "dnd5e", "brannock-20");
         let mut s = TestServer::spawn(dir.path());
         let boon = a::always("Boon", "score.str", 2);
         if kind != "add" {

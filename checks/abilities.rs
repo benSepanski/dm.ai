@@ -1043,7 +1043,10 @@ fn malformed_ability_data_is_reported_and_limits_are_not_judged_on_load() {
 #[test]
 fn no_grant_ever_raises_a_skill_past_trained() {
     let rs = ruleset("pf2e");
-    let (_, _, base) = builds().pop().expect("the level 3 Fighter comes last");
+    let (_, _, base) = builds()
+        .into_iter()
+        .find(|(name, ..)| name == "torvald at level 3")
+        .unwrap();
     let slot = "pf2e.level.3.skill-increase";
     let engine = rs.engine();
     let mut open = base.clone();

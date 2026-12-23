@@ -1,0 +1,823 @@
+[
+  {
+    "id": "golden-1",
+    "slot": "pf2e.ancestry",
+    "selection": {
+      "kind": "option",
+      "value": "ancestry.dwarf"
+    },
+    "source": "player",
+    "order": 0
+  },
+  {
+    "id": "golden-2",
+    "slot": "pf2e.ancestry.heritage",
+    "selection": {
+      "kind": "option",
+      "value": "heritage.dwarf.rock"
+    },
+    "source": "player",
+    "order": 1
+  },
+  {
+    "id": "golden-3",
+    "slot": "pf2e.ancestry.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.dwarf.rock-runner"
+    },
+    "source": "player",
+    "order": 2
+  },
+  {
+    "id": "golden-4",
+    "slot": "pf2e.boosts.ancestry-free",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str"
+      ]
+    },
+    "source": "player",
+    "order": 3
+  },
+  {
+    "id": "golden-5",
+    "slot": "pf2e.background",
+    "selection": {
+      "kind": "option",
+      "value": "background.warrior"
+    },
+    "source": "player",
+    "order": 4
+  },
+  {
+    "id": "golden-6",
+    "slot": "pf2e.boosts.background-choice",
+    "selection": {
+      "kind": "option",
+      "value": "attr.str"
+    },
+    "source": "player",
+    "order": 5
+  },
+  {
+    "id": "golden-7",
+    "slot": "pf2e.boosts.background-free",
+    "selection": {
+      "kind": "option",
+      "value": "attr.con"
+    },
+    "source": "player",
+    "order": 6
+  },
+  {
+    "id": "golden-8",
+    "slot": "pf2e.class",
+    "selection": {
+      "kind": "option",
+      "value": "class.fighter"
+    },
+    "source": "player",
+    "order": 7
+  },
+  {
+    "id": "golden-9",
+    "slot": "pf2e.class.key-attribute",
+    "selection": {
+      "kind": "option",
+      "value": "attr.str"
+    },
+    "source": "player",
+    "order": 8
+  },
+  {
+    "id": "golden-10",
+    "slot": "pf2e.class.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.sudden-charge"
+    },
+    "source": "player",
+    "order": 9
+  },
+  {
+    "id": "golden-11",
+    "slot": "pf2e.skills.class-choice",
+    "selection": {
+      "kind": "option",
+      "value": "skill.athletics"
+    },
+    "source": "player",
+    "order": 10
+  },
+  {
+    "id": "golden-12",
+    "slot": "pf2e.skills.trained",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "skill.survival",
+        "skill.religion",
+        "skill.crafting"
+      ]
+    },
+    "source": "player",
+    "order": 11
+  },
+  {
+    "id": "golden-13",
+    "slot": "pf2e.boosts.free",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 12
+  },
+  {
+    "id": "golden-14",
+    "slot": "pf2e.equipment.kit",
+    "selection": {
+      "kind": "option",
+      "value": "kit.fighter.sword-and-board"
+    },
+    "source": "player",
+    "order": 13
+  },
+  {
+    "id": "golden-15",
+    "slot": "pf2e.details.name",
+    "selection": {
+      "kind": "text",
+      "value": "Torvald"
+    },
+    "source": "player",
+    "order": 14
+  },
+  {
+    "id": "level-2-advance",
+    "slot": "pf2e.level.2.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.2"
+    },
+    "source": "player",
+    "order": 15
+  },
+  {
+    "id": "t-l2-cf",
+    "slot": "pf2e.level.2.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.lunge"
+    },
+    "source": "player",
+    "order": 16
+  },
+  {
+    "id": "t-l2-sf",
+    "slot": "pf2e.level.2.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.titan-wrestler"
+    },
+    "source": "player",
+    "order": 17
+  },
+  {
+    "id": "level-3-advance",
+    "slot": "pf2e.level.3.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.3"
+    },
+    "source": "player",
+    "order": 18
+  },
+  {
+    "id": "t-l3-gf",
+    "slot": "pf2e.level.3.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.toughness"
+    },
+    "source": "player",
+    "order": 19
+  },
+  {
+    "id": "t-l3-si",
+    "slot": "pf2e.level.3.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.athletics"
+    },
+    "source": "player",
+    "order": 20
+  },
+  {
+    "id": "level-4-advance",
+    "slot": "pf2e.level.4.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.4"
+    },
+    "source": "player",
+    "order": 21
+  },
+  {
+    "id": "t-l4-class-feat",
+    "slot": "pf2e.level.4.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.slam-down"
+    },
+    "source": "player",
+    "order": 22
+  },
+  {
+    "id": "t-l4-skill-feat",
+    "slot": "pf2e.level.4.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.quick-jump"
+    },
+    "source": "player",
+    "order": 23
+  },
+  {
+    "id": "level-5-advance",
+    "slot": "pf2e.level.5.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.5"
+    },
+    "source": "player",
+    "order": 24
+  },
+  {
+    "id": "t-l5-ancestry-feat",
+    "slot": "pf2e.level.5.ancestry-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.dwarf.boulder-roll"
+    },
+    "source": "player",
+    "order": 25
+  },
+  {
+    "id": "t-l5-skill-increase",
+    "slot": "pf2e.level.5.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.intimidation"
+    },
+    "source": "player",
+    "order": 26
+  },
+  {
+    "id": "t-l5-features.choice.1",
+    "slot": "pf2e.level.5.features.choice.1",
+    "selection": {
+      "kind": "option",
+      "value": "group:Sword"
+    },
+    "source": "player",
+    "order": 27
+  },
+  {
+    "id": "t-l5-boosts",
+    "slot": "pf2e.level.5.boosts",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 28
+  },
+  {
+    "id": "level-6-advance",
+    "slot": "pf2e.level.6.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.6"
+    },
+    "source": "player",
+    "order": 29
+  },
+  {
+    "id": "t-l6-class-feat",
+    "slot": "pf2e.level.6.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.shield-warden"
+    },
+    "source": "player",
+    "order": 30
+  },
+  {
+    "id": "t-l6-skill-feat",
+    "slot": "pf2e.level.6.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.powerful-leap"
+    },
+    "source": "player",
+    "order": 31
+  },
+  {
+    "id": "level-7-advance",
+    "slot": "pf2e.level.7.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.7"
+    },
+    "source": "player",
+    "order": 32
+  },
+  {
+    "id": "t-l7-general-feat",
+    "slot": "pf2e.level.7.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.fleet"
+    },
+    "source": "player",
+    "order": 33
+  },
+  {
+    "id": "t-l7-skill-increase",
+    "slot": "pf2e.level.7.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.athletics"
+    },
+    "source": "player",
+    "order": 34
+  },
+  {
+    "id": "level-8-advance",
+    "slot": "pf2e.level.8.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.8"
+    },
+    "source": "player",
+    "order": 35
+  },
+  {
+    "id": "t-l8-class-feat",
+    "slot": "pf2e.level.8.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.quick-shield-block"
+    },
+    "source": "player",
+    "order": 36
+  },
+  {
+    "id": "t-l8-skill-feat",
+    "slot": "pf2e.level.8.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.quick-climb"
+    },
+    "source": "player",
+    "order": 37
+  },
+  {
+    "id": "level-9-advance",
+    "slot": "pf2e.level.9.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.9"
+    },
+    "source": "player",
+    "order": 38
+  },
+  {
+    "id": "t-l9-ancestry-feat",
+    "slot": "pf2e.level.9.ancestry-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.dwarf.mountains-stoutness"
+    },
+    "source": "player",
+    "order": 39
+  },
+  {
+    "id": "t-l9-skill-increase",
+    "slot": "pf2e.level.9.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.intimidation"
+    },
+    "source": "player",
+    "order": 40
+  },
+  {
+    "id": "level-10-advance",
+    "slot": "pf2e.level.10.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.10"
+    },
+    "source": "player",
+    "order": 41
+  },
+  {
+    "id": "t-l10-class-feat",
+    "slot": "pf2e.level.10.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.crashing-slam"
+    },
+    "source": "player",
+    "order": 42
+  },
+  {
+    "id": "t-l10-skill-feat",
+    "slot": "pf2e.level.10.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.battle-cry"
+    },
+    "source": "player",
+    "order": 43
+  },
+  {
+    "id": "t-l10-boosts",
+    "slot": "pf2e.level.10.boosts",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 44
+  },
+  {
+    "id": "level-11-advance",
+    "slot": "pf2e.level.11.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.11"
+    },
+    "source": "player",
+    "order": 45
+  },
+  {
+    "id": "t-l11-general-feat",
+    "slot": "pf2e.level.11.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.canny-acumen"
+    },
+    "source": "player",
+    "order": 46
+  },
+  {
+    "id": "t-l11-general-feat.choice.1",
+    "slot": "pf2e.level.11.general-feat.choice.1",
+    "selection": {
+      "kind": "option",
+      "value": "prof.will"
+    },
+    "source": "player",
+    "order": 47
+  },
+  {
+    "id": "t-l11-skill-increase",
+    "slot": "pf2e.level.11.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.crafting"
+    },
+    "source": "player",
+    "order": 48
+  },
+  {
+    "id": "level-12-advance",
+    "slot": "pf2e.level.12.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.12"
+    },
+    "source": "player",
+    "order": 49
+  },
+  {
+    "id": "t-l12-class-feat",
+    "slot": "pf2e.level.12.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.lunging-stance"
+    },
+    "source": "player",
+    "order": 50
+  },
+  {
+    "id": "t-l12-skill-feat",
+    "slot": "pf2e.level.12.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.wall-jump"
+    },
+    "source": "player",
+    "order": 51
+  },
+  {
+    "id": "level-13-advance",
+    "slot": "pf2e.level.13.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.13"
+    },
+    "source": "player",
+    "order": 52
+  },
+  {
+    "id": "t-l13-ancestry-feat",
+    "slot": "pf2e.level.13.ancestry-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.dwarf.telluric-power"
+    },
+    "source": "player",
+    "order": 53
+  },
+  {
+    "id": "t-l13-skill-increase",
+    "slot": "pf2e.level.13.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.religion"
+    },
+    "source": "player",
+    "order": 54
+  },
+  {
+    "id": "t-l13-features.choice.1",
+    "slot": "pf2e.level.13.features.choice.1",
+    "selection": {
+      "kind": "option",
+      "value": "group:Sword"
+    },
+    "source": "player",
+    "order": 55
+  },
+  {
+    "id": "level-14-advance",
+    "slot": "pf2e.level.14.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.14"
+    },
+    "source": "player",
+    "order": 56
+  },
+  {
+    "id": "t-l14-class-feat",
+    "slot": "pf2e.level.14.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.determination"
+    },
+    "source": "player",
+    "order": 57
+  },
+  {
+    "id": "t-l14-skill-feat",
+    "slot": "pf2e.level.14.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.terrified-retreat"
+    },
+    "source": "player",
+    "order": 58
+  },
+  {
+    "id": "level-15-advance",
+    "slot": "pf2e.level.15.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.15"
+    },
+    "source": "player",
+    "order": 59
+  },
+  {
+    "id": "t-l15-general-feat",
+    "slot": "pf2e.level.15.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.untrained-improvisation"
+    },
+    "source": "player",
+    "order": 60
+  },
+  {
+    "id": "t-l15-skill-increase",
+    "slot": "pf2e.level.15.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.athletics"
+    },
+    "source": "player",
+    "order": 61
+  },
+  {
+    "id": "t-l15-boosts",
+    "slot": "pf2e.level.15.boosts",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 62
+  },
+  {
+    "id": "level-16-advance",
+    "slot": "pf2e.level.16.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.16"
+    },
+    "source": "player",
+    "order": 63
+  },
+  {
+    "id": "t-l16-class-feat",
+    "slot": "pf2e.level.16.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.overwhelming-blow"
+    },
+    "source": "player",
+    "order": 64
+  },
+  {
+    "id": "t-l16-skill-feat",
+    "slot": "pf2e.level.16.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.cloud-jump"
+    },
+    "source": "player",
+    "order": 65
+  },
+  {
+    "id": "level-17-advance",
+    "slot": "pf2e.level.17.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.17"
+    },
+    "source": "player",
+    "order": 66
+  },
+  {
+    "id": "t-l17-ancestry-feat",
+    "slot": "pf2e.level.17.ancestry-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.ancestry.dwarf.stonewall"
+    },
+    "source": "player",
+    "order": 67
+  },
+  {
+    "id": "t-l17-skill-increase",
+    "slot": "pf2e.level.17.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.intimidation"
+    },
+    "source": "player",
+    "order": 68
+  },
+  {
+    "id": "level-18-advance",
+    "slot": "pf2e.level.18.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.18"
+    },
+    "source": "player",
+    "order": 69
+  },
+  {
+    "id": "t-l18-class-feat",
+    "slot": "pf2e.level.18.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.savage-critical"
+    },
+    "source": "player",
+    "order": 70
+  },
+  {
+    "id": "t-l18-skill-feat",
+    "slot": "pf2e.level.18.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.scare-to-death"
+    },
+    "source": "player",
+    "order": 71
+  },
+  {
+    "id": "level-19-advance",
+    "slot": "pf2e.level.19.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.19"
+    },
+    "source": "player",
+    "order": 72
+  },
+  {
+    "id": "t-l19-general-feat",
+    "slot": "pf2e.level.19.general-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.incredible-initiative"
+    },
+    "source": "player",
+    "order": 73
+  },
+  {
+    "id": "t-l19-skill-increase",
+    "slot": "pf2e.level.19.skill-increase",
+    "selection": {
+      "kind": "option",
+      "value": "skill.crafting"
+    },
+    "source": "player",
+    "order": 74
+  },
+  {
+    "id": "level-20-advance",
+    "slot": "pf2e.level.20.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.20"
+    },
+    "source": "player",
+    "order": 75
+  },
+  {
+    "id": "t-l20-class-feat",
+    "slot": "pf2e.level.20.class-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.class.fighter.weapon-supremacy"
+    },
+    "source": "player",
+    "order": 76
+  },
+  {
+    "id": "t-l20-skill-feat",
+    "slot": "pf2e.level.20.skill-feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.skill.intimidating-prowess"
+    },
+    "source": "player",
+    "order": 77
+  },
+  {
+    "id": "t-l20-boosts",
+    "slot": "pf2e.level.20.boosts",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "attr.str",
+        "attr.dex",
+        "attr.con",
+        "attr.wis"
+      ]
+    },
+    "source": "player",
+    "order": 78
+  }
+]

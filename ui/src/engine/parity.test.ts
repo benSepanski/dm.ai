@@ -48,6 +48,7 @@ const cases: [string, string][] = [
   ["pf2e", "torvald"],
   ["pf2e", "elyse"],
   ["pf2e", "krivvy"],
+  ["pf2e", "torvald-20"],
   ["dnd5e", "brannock"],
   ["dnd5e", "brannock-3"],
   ["dnd5e", "brannock-20"],

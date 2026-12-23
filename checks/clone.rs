@@ -424,9 +424,14 @@ mod revision_checks;
 /// neither character can change the other's.
 #[test]
 fn clones_copy_abilities_and_start_their_own_history() {
+    copies_with_its_ability("torvald");
+    copies_with_its_ability("torvald-20");
+}
+
+fn copies_with_its_ability(fixture: &str) {
     use ability_checks as a;
     let dir = tempfile::tempdir().unwrap();
-    let id = revision_checks::fixture(dir.path(), "pf2e", "torvald");
+    let id = revision_checks::fixture(dir.path(), "pf2e", fixture);
     let rs = a::ruleset("pf2e");
     let c = client();
     let server = TestServer::spawn(dir.path());

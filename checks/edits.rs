@@ -21,7 +21,9 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
         ("pf2e", "torvald"),
         ("pf2e", "elyse"),
         ("pf2e", "krivvy"),
+        ("pf2e", "torvald-20"),
         ("dnd5e", "brannock-3"),
+        ("dnd5e", "brannock-20"),
         ("dnd5e", "ysolde-3"),
     ] {
         let rs: std::sync::Arc<dyn engine_core::Ruleset> = if system == "pf2e" {
