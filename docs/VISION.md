@@ -57,8 +57,9 @@ world silently, and nothing the table saw is ever silently lost.
    progressive results and never blocks the DM's view. Prep can be leisurely;
    play cannot.
 6. **Rules are guardrails, not walls.** Validation explains itself, and the DM
-   can override any rule with a recorded exception. Players are blocked from
-   silent illegal edits, not from asking; the DM is never blocked at all.
+   can go beyond any rule with a recorded exception. Players are blocked from
+   silent illegal edits; what the DM allows is agreed at the table, and the
+   app records it.
 
 ## Domain vocabulary
 
@@ -69,12 +70,12 @@ world silently, and nothing the table saw is ever silently lost.
 | Canon | Entity state the DM has accepted as true. |
 | Proposal | Draft content (AI- or human-authored) awaiting DM review; carries provenance (prompt, source, time). |
 | Provisional | Content used at the table before canonization; must be resolved, never silently persists. |
-| Character | A player-owned entity whose mechanical state is a **decision log** — an ordered sequence of validated choices (ancestry, class, level-ups, retrains, DM exceptions), each bound to a choice slot with provenance. The sheet is a projection computed from the log. |
+| Character | A player-owned entity whose mechanical state is a **decision log** — an ordered sequence of validated choices (ancestry, class, level-ups, retrains), each bound to a choice slot with provenance — plus the DM abilities given to it. The sheet is a projection computed from both. |
 | Choice slot | A ruleset-defined decision point ("ancestry", "level-4 class feat", "free boost #3") with its option catalog, prerequisites, and validators. A class is a bundle of slots + options — which is what makes "one class at a time" shippable. |
 | Sheet | The derived, never hand-authored projection of a decision log: labeled values, tracked pools, feature lists. Rendered through a thin presentation contract so the UI shares rendering without sharing game semantics. |
 | Play state | The mutable at-the-table overlay (current HP, conditions, expended slots) — deliberately separate from the decision log. |
 | Ruleset | A game system module: choice slots, option catalogs, validation, derivation (5.5e, PF2e, SF2e). Rulesets may share an engine layer (PF2e and SF2e run the same engine with different content). |
-| Exception | A DM-approved rule override recorded in a decision log with its rationale. |
+| Exception | Anything the DM grants beyond the rules, recorded with its reason as a **DM ability**: a named ability with text, modifiers and granted content. Stored beside the decision log, not in it, with the same durability and history. |
 | Session | A bounded play period: who was at the table, what happened, what was generated/accepted. |
 | Voice guide | Per-campaign style constraints (naming conventions, tone, prose register) that steer all generation. |
 | Auto mode | Opt-in, per-scope policy where AI acts without pre-approval and the DM reverses; reversibility replaces review, provenance and undoability unchanged. |
@@ -187,10 +188,13 @@ is a new view over open choice slots, not a new wizard.
    second consumer if the slice has room. The recorded-input log shape is
    the substrate Epoch 8's rolled actions reuse.
 8. **edits-and-exceptions**: editing tiers (free narrative fields / logged
-   play-state / locked build mechanics with a fix-request flow), DM exceptions
-   recorded as first-class override decisions, retraining as log edits with
-   replay revalidation, per-table trust mode (locked vs free-with-audit),
-   and the change-history view.
+   play-state / locked build mechanics), retraining as log edits with replay
+   revalidation, and the change-history view (**8a**); DM exceptions as
+   **DM abilities**, managed from a separate DM menu and applied to the sheet,
+   never to the build's choices (**8b**). Decided at the 8b spec: approval
+   happens at the table, so the app has no request or approve step.
+   Per-table trust mode (locked vs free-with-audit) and play-state edits
+   need identities and live play, so they wait for Epoch 2.
 9. **chargen-starfinder**: SF2e (e.g. Soldier) — deliberately last: it shares
    PF2e's engine, so it validates little about system-independence but is the
    payoff test. If it costs more than rules-data entry plus a small plugin
