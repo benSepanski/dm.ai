@@ -9,9 +9,9 @@ use types::{
 };
 
 /// Which option a slot must take, when a test needs one in particular.
-pub type Forced<'a> = &'a dyn Fn(&SlotId) -> Option<OptionId>;
+pub type Forced<'a> = &'a dyn Fn(&SuggestionContext) -> Option<OptionId>;
 
-pub fn unforced(_: &SlotId) -> Option<OptionId> {
+pub fn unforced(_: &SuggestionContext) -> Option<OptionId> {
     None
 }
 
@@ -78,7 +78,7 @@ pub fn try_fill(
             let topics = rs.text_fill_candidates(ctx.slot);
             return sampler.pick(&topics).cloned().map(SlotSuggestion::Text);
         }
-        if let Some(id) = forced(ctx.slot).or_else(|| rs.mint_pin(ctx.slot)) {
+        if let Some(id) = forced(ctx).or_else(|| rs.mint_pin(ctx.slot)) {
             if ctx.options.iter().any(|o| o.available && o.id == id) {
                 return Some(SlotSuggestion::Candidates(vec![id]));
             }

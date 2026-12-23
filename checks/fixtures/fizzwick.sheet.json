@@ -214,6 +214,11 @@
           "detail": "You might have a flighty nature, but when a topic captures your attention, you dive into it headfirst. You gain the Additional Lore feat and the Assurance feat for the chosen Lore. As gnome obsessions can come and go quickly, you can retrain Gnome Obsession to a different Lore subcategory in 1 day of downtime."
         },
         {
+          "label": "Assurance (Clockwork Lore)",
+          "value": "granted by Gnome Obsession",
+          "detail": "Even in the worst circumstances, you can perform basic tasks. Choose a skill you're trained in. You can forgo rolling a check for that skill to instead receive a result of 10 + your proficiency bonus (do not apply any other bonuses, penalties, or modifiers)."
+        },
+        {
           "label": "Combat Assessment",
           "value": "class feat",
           "detail": "Make a melee Strike. On a hit, you immediately attempt a check to Recall Knowledge about the target (+2 circumstance bonus on a critical hit). The target is then temporarily immune to Combat Assessment for 1 day."

@@ -16,8 +16,8 @@ UI change means rebuilding `ui/src/engine/pkg` and `ui/dist`.
 - [ ] 4. Rules review and corrections name and tolerate old picks, missing and unused answers.
 - [x] 5. Pathfinder Fighter table to 20 with the feats already shipped.
 - [x] 6. D&D Fighter and Champion to 20, score increases, Epic Boons.
-- [ ] 7. Recheck shipped content for changes by level 20; reference checker to all levels.
-- [ ] 8. Pathfinder feats, level by level.
+- [x] 7. Recheck shipped content for changes by level 20; reference checker to all levels.
+- [x] 8. Pathfinder feats, level by level.
 - [ ] 9. Next-level offer; list order; browser walkthroughs.
 - [ ] 10. Hand-checked characters at 5, 10, 15, 20; budgets; parity; crash, clone, DM abilities.
 - [ ] 11. VISION and feature map; rebuild WASM and dist; full checks.

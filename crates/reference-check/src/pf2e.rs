@@ -48,7 +48,7 @@ pub fn run(records: &[OurRecord], config: &Config) -> Result<Pass, String> {
     let ctx = compare::Ctx {
         feat_names: records
             .iter()
-            .filter(|r| r.kind == Kind::GeneralFeat)
+            .filter(|r| [Kind::GeneralFeat, Kind::AncestryFeat, Kind::ClassFeat].contains(&r.kind))
             .map(|r| (r.id.clone(), r.name.clone()))
             .collect(),
     };
@@ -132,12 +132,14 @@ fn reverse_sweep(
         ("ancestries", Partition::Ancestry, |_| true),
         ("heritages", Partition::Heritage, |_| true),
         ("backgrounds", Partition::Background, |_| true),
-        ("ancestry_feats_l1", Partition::FeatAncestry, level_1),
-        ("fighter_feats_l1", Partition::FeatClass, |f| {
-            level_1(f) && has_trait(f, "fighter")
+        ("ancestry_feats", Partition::FeatAncestry, |_| true),
+        ("fighter_feats", Partition::FeatClass, |f| {
+            has_trait(f, "fighter") && !has_trait(f, "archetype")
         }),
-        ("general_feats_l1", Partition::FeatGeneral, level_1),
-        ("skill_feats_l1", Partition::FeatSkill, level_1),
+        ("general_feats", Partition::FeatGeneral, |_| true),
+        ("skill_feats", Partition::FeatSkill, |f| {
+            !has_trait(f, "archetype")
+        }),
         ("weapons", Partition::Weapon, level_0_item),
         ("armor", Partition::Armor, level_0_item),
         ("shields", Partition::Shield, level_0_item),
@@ -162,10 +164,6 @@ fn reverse_sweep(
         );
     }
     out
-}
-
-fn level_1(f: &FoundryRecord) -> bool {
-    f.system()["level"]["value"].as_i64() == Some(1)
 }
 
 fn level_0_item(f: &FoundryRecord) -> bool {

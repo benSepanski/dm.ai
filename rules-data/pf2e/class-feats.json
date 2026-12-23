@@ -304,5 +304,1450 @@
       "license": "ORC",
       "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
     }
+  },
+  {
+    "id": "feat.class.fighter.assisting-shot",
+    "class": "class.fighter",
+    "level": 2,
+    "name": "Assisting Shot",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "wielding a ranged weapon",
+    "text": "Make a ranged Strike. If it hits, the next creature other than you to attack the same target before your next turn gains a +1 circumstance bonus to that roll, or +2 if your Strike was a critical hit.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 141,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4777",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.blade-brake",
+    "class": "class.fighter",
+    "level": 2,
+    "name": "Blade Brake",
+    "actions": "Reaction",
+    "prerequisites": [],
+    "requirements": "wielding a melee weapon, within reach of a hard surface",
+    "text": "Trigger: you would be moved by forced movement. You dig your weapon into the surface. If you would be moved 20 feet or more, you move only 5 feet; otherwise you don't move at all.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 141,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4778",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.lightning-swap",
+    "class": "class.fighter",
+    "level": 2,
+    "name": "Lightning Swap",
+    "actions": "1 action (flourish)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Interact to stow any number of held items, then draw up to two weapons, or a weapon and a shield.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 141,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4783",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.rebounding-toss",
+    "class": "class.fighter",
+    "level": 2,
+    "name": "Rebounding Toss",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": "wielding a thrown weapon",
+    "text": "Make a ranged Strike with a thrown weapon. If it hits, make another Strike against an enemy within 10 feet of the first target. Both count toward your multiple attack penalty, which doesn't increase until after both.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 142,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4785",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.sleek-reposition",
+    "class": "class.fighter",
+    "level": 2,
+    "name": "Sleek Reposition",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "wielding a finesse weapon or polearm",
+    "text": "Make a melee Strike with the weapon. If you hit a target your size or smaller, you automatically Reposition it, with the critical success effect on a critical hit. You use the weapon's reach, and a polearm doesn't need a free hand. On a failure, the target is off-guard until the end of your turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4786",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.barreling-charge",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Barreling Charge",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "trained"
+      }
+    ],
+    "requirements": null,
+    "text": "Stride, trying to pass through enemies' spaces. Roll one Athletics check against each such enemy's Fortitude DC: you pass on a success and stop before its space on a failure. Then make a Strike, however the Stride ended. Works with Burrow, Climb, Fly or Swim if you have that Speed.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4787",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.double-shot",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Double Shot",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": "wielding a ranged weapon with reload 0",
+    "text": "Make two Strikes with the weapon, each against a different target and with a –2 penalty. Both count toward your multiple attack penalty, which doesn't increase until after both.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4788",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.dual-handed-assault",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Dual-Handed Assault",
+    "actions": "1 action (flourish)",
+    "prerequisites": [],
+    "requirements": "wielding a one-handed melee weapon, other hand free",
+    "text": "Make a Strike with the weapon held briefly in two hands. Without the two-hand trait, its damage die goes up one step. With it, you use that trait and add a circumstance bonus to damage equal to the number of weapon damage dice. You then return to a one-handed grip, and effects that need a free hand don't end.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4789",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.parting-shot",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Parting Shot",
+    "actions": "2 actions",
+    "prerequisites": [],
+    "requirements": "wielding a loaded ranged weapon, or one with reload 0",
+    "text": "Step, then make a ranged Strike with the weapon. The target is off-guard against it.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4790",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.powerful-shove",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Powerful Shove",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "has",
+            "id": "feat.class.fighter.aggressive-block",
+            "name": "Aggressive Block"
+          },
+          {
+            "kind": "has",
+            "id": "feat.class.fighter.brutish-shove",
+            "name": "Brutish Shove"
+          }
+        ]
+      }
+    ],
+    "requirements": null,
+    "text": "You can use Aggressive Block or Brutish Shove on creatures up to two sizes larger than you. A creature you Shove, or knock back with a shield, polearm or club critical specialization, takes damage equal to your Strength modifier (minimum 1) if an object stops its movement.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4791",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.quick-reversal",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Quick Reversal",
+    "actions": "1 action (flourish, press)",
+    "prerequisites": [],
+    "requirements": "flanked by at least two enemies",
+    "text": "Make a melee Strike against one flanking enemy and a second Strike with the same weapon or unarmed attack against another. The second uses the same multiple attack penalty as the first and doesn't count toward it.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4792",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.shielded-stride",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Shielded Stride",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "While your shield is raised, you can Stride up to half your Speed without triggering reactions that movement triggers, such as Reactive Strike. Works with Fly or Swim if you have that Speed.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4793",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.slam-down",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Slam Down",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "trained"
+      }
+    ],
+    "requirements": null,
+    "text": "Make a melee Strike. If it hits and deals damage, you can attempt to Trip the target; a two-handed melee weapon doesn't need a free hand for this. Both attacks count toward your multiple attack penalty, which doesn't increase until after both.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 143,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4794",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.swipe",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Swipe",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make one melee Strike and compare the roll with the AC of up to two enemies within your reach and adjacent to each other. Roll damage once for both. This counts as two attacks for your multiple attack penalty, and the sweep trait's bonus applies to all of it.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 144,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4795",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.twin-parry",
+    "class": "class.fighter",
+    "level": 4,
+    "name": "Twin Parry",
+    "actions": "1 action",
+    "prerequisites": [],
+    "requirements": "wielding two melee weapons, one in each hand",
+    "text": "You gain a +1 circumstance bonus to AC until your next turn, or +2 if either weapon has the parry trait. You lose it if you no longer meet the requirements.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 144,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4796",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.advantageous-assault",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Advantageous Assault",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Strike a grabbed, prone or restrained creature. You gain a circumstance bonus to damage equal to the number of weapon damage dice, plus 2 if you hold the weapon in two hands. On a failure, you still deal that much damage of the weapon's type.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 144,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4798",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.dazing-blow",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Dazing Blow",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "you have a creature grabbed",
+    "text": "Make a melee Strike against the grabbed creature; its weapon damage is bludgeoning. On a hit, the creature attempts a Fortitude save against your class DC (incapacitation): stunned 1 on a success, 2 on a failure, 3 on a critical failure, and unaffected on a critical success.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 144,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4799",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.disarming-stance",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Disarming Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "trained"
+      }
+    ],
+    "requirements": "wielding a single one-handed melee weapon, other hand free",
+    "text": "In this stance you gain a +1 circumstance bonus to Athletics checks to Disarm and a +2 circumstance bonus to your Reflex DC against being Disarmed, and you can Disarm creatures up to two sizes larger than you.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4800",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.furious-focus",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Furious Focus",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.vicious-swing",
+        "name": "Vicious Swing"
+      }
+    ],
+    "requirements": null,
+    "text": "A Vicious Swing with a melee weapon held in two hands counts as one attack toward your multiple attack penalty instead of two.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4801",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.guardians-deflection",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Guardian's Deflection",
+    "actions": "Reaction",
+    "prerequisites": [],
+    "requirements": "wielding a single one-handed melee weapon, other hand free",
+    "text": "Trigger: an ally within your melee reach is hit by an attacker you can see, and +2 AC would turn the critical hit into a hit or the hit into a miss. You give the ally a +2 circumstance bonus to AC against that attack, changing its result.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Guardian%27s+Deflection",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.reflexive-shield",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Reflexive Shield",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "When you Raise a Shield, you also add its circumstance bonus to Reflex saves. If you have Shield Block, damage from a Reflex save can trigger it, even if it isn't physical.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4803",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.revealing-stab",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Revealing Stab",
+    "actions": "2 actions",
+    "prerequisites": [],
+    "requirements": "wielding a melee weapon that deals piercing damage",
+    "text": "Strike with the weapon; you need no flat check against a concealed target, and only DC 5 against a hidden one. If you deal damage, you can leave the weapon lodged in a corporeal target. Until it is removed with two Interact actions, anyone who can see it gets the same easier flat checks against the target, which can't become undetected.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4804",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.ricochet-stance",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Ricochet Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "In this stance, a thrown weapon you use to deal bludgeoning or slashing damage returns to your hand at once if the target is within its range increment and you have a hand free. Beyond that, it flies back that many feet and falls.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Ricochet+Stance",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.shatter-defenses",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Shatter Defenses",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "a frightened creature is within your melee reach",
+    "text": "Make a melee Strike against a frightened creature. If you deal damage, it is off-guard until it stops being frightened. If it was already off-guard to you, it also can't reduce its frightened value below 1 until your next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4806",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.shield-warden",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Shield Warden",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.general.shield-block",
+        "name": "Shield Block"
+      }
+    ],
+    "requirements": null,
+    "text": "While your shield is raised, you can use Shield Block when an adjacent ally is attacked. The shield prevents damage to the ally instead of to you.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4807",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.triple-shot",
+    "class": "class.fighter",
+    "level": 6,
+    "name": "Triple Shot",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.double-shot",
+        "name": "Double Shot"
+      }
+    ],
+    "requirements": null,
+    "text": "You can use Double Shot against a single target. You can also spend one more action on it to make three ranged Strikes, each with a –4 penalty. Your multiple attack penalty doesn't increase until after all of them.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4808",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.blind-fight",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Blind-Fight",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "perception",
+        "rank": "master"
+      }
+    ],
+    "requirements": null,
+    "text": "You need no flat check to target concealed creatures and only DC 5 for hidden ones, and hidden creatures don't make you off-guard by being hidden. An undetected creature of your level or lower that is adjacent to you is only hidden.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 145,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4809",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.disorienting-opening",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Disorienting Opening",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feature.fighter.reactive-strike",
+        "name": "Reactive Strike"
+      }
+    ],
+    "requirements": null,
+    "text": "A creature you hit with a Reactive Strike is off-guard until your next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4810",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.dueling-riposte",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Dueling Riposte",
+    "actions": "Reaction",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.dueling-parry",
+        "name": "Dueling Parry"
+      }
+    ],
+    "requirements": "benefiting from Dueling Parry",
+    "text": "Trigger: a creature within your reach critically fails a Strike against you. Make a melee Strike against it, or try to Disarm it.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4811",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.felling-strike",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Felling Strike",
+    "actions": "2 actions",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make a Strike. If it damages a flying target, the target falls up to 120 feet and takes no damage from the fall. On a critical hit, it also can't leave the ground until the end of your next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4812",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.incredible-aim",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Incredible Aim",
+    "actions": "2 actions",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make a ranged weapon Strike with a +2 circumstance bonus to the attack roll, ignoring the concealed condition.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4813",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.mobile-shot-stance",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Mobile Shot Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "In this stance, your ranged Strikes don't trigger reactions such as Reactive Strike. If you have Reactive Strike, you can use it with a loaded ranged weapon against a creature within 5 feet.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4814",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.positioning-assault",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Positioning Assault",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": "wielding a two-handed melee weapon, target within reach",
+    "text": "Make a Strike with the weapon. If you hit, you Reposition the target 5 feet.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 146,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4815",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.quick-shield-block",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Quick Shield Block",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.general.shield-block",
+        "name": "Shield Block"
+      }
+    ],
+    "requirements": null,
+    "text": "At the start of each of your turns, you gain an extra reaction you can use only to Shield Block.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4816",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.resounding-bravery",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Resounding Bravery",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feature.fighter.bravery",
+        "name": "Bravery"
+      }
+    ],
+    "requirements": null,
+    "text": "When you critically succeed at a Will save against a foe's ability, you gain a +1 status bonus to saves and temporary Hit Points equal to half your level for 1 minute. Both are doubled if it was a fear effect.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4817",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.sudden-leap",
+    "class": "class.fighter",
+    "level": 8,
+    "name": "Sudden Leap",
+    "actions": "2 actions",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Leap, High Jump or Long Jump, and make one melee Strike at any point in the jump. You then fall, unharmed if you fall no farther than you jumped. For a High Jump or Long Jump, use the Long Jump rules with a maximum of double your Speed. If you have Felling Strike, you can use it for the Strike.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4818",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.agile-grace",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Agile Grace",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Your multiple attack penalty with agile weapons and agile unarmed attacks is –3 for the second attack and –6 for later ones, instead of –4 and –8.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4819",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.certain-strike",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Certain Strike",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make a melee Strike. On a failure, it still deals the damage of a hit without any damage dice.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4820",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.crashing-slam",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Crashing Slam",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.slam-down",
+        "name": "Slam Down"
+      }
+    ],
+    "requirements": null,
+    "text": "If the Strike of your Slam Down hits, you can automatically critically succeed at the Trip instead of rolling. With a two-handed melee weapon, you can use its damage die size for the critical Trip's damage.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4821",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.cut-from-the-air",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Cut From the Air",
+    "actions": "Reaction",
+    "prerequisites": [],
+    "requirements": "aware of the attack, not off-guard to it, and a hand free or a melee weapon in hand",
+    "text": "Trigger: you are the target of a physical ranged Strike. You gain a +4 circumstance bonus to AC against it. If it misses, you knocked it away.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4822",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.debilitating-shot",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Debilitating Shot",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make a ranged weapon Strike. If it hits and deals damage, the target is slowed 1 until the end of its next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4823",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.disarming-twist",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Disarming Twist",
+    "actions": "1 action (press)",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "trained"
+      }
+    ],
+    "requirements": "wielding a single one-handed melee weapon, other hand free",
+    "text": "Make a melee Strike that also has the success and critical success effects of Disarm. On a failure, the target is off-guard until the end of your turn. You gain a +1 circumstance bonus to the attack in Disarming Stance.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4824",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.disruptive-stance",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Disruptive Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "In this stance, concentrate actions within your reach also trigger your Reactive Strike, and any hit, not only a critical hit, disrupts a triggering concentrate or manipulate action.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4825",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.fearsome-brute",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Fearsome Brute",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Your Strikes against frightened creatures gain a circumstance bonus to damage equal to double the target's frightened value, or triple if you're a master in Intimidation.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 147,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4826",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.flinging-charge",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Flinging Charge",
+    "actions": "2 actions (flourish)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Stride twice. At any point during the movement, you can make a ranged Strike with a thrown weapon. If it hits, the target is off-guard against your next melee attack this turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 148,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4827",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.mirror-shield",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Mirror Shield",
+    "actions": "Reaction",
+    "prerequisites": [],
+    "requirements": "you have a shield raised",
+    "text": "Trigger: an opponent critically fails a spell attack roll against your AC. Make a ranged attack against them with your highest ranged weapon proficiency, or a spell attack if you can cast. If you succeed, they suffer their own spell's success effect, or its critical success effect if you critically succeed.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 148,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4828",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.tactical-reflexes",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Tactical Reflexes",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "At the start of each of your turns, you gain an extra reaction you can use only for a Reactive Strike.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 148,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4830",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.twin-riposte",
+    "class": "class.fighter",
+    "level": 10,
+    "name": "Twin Riposte",
+    "actions": "Reaction",
+    "prerequisites": [],
+    "requirements": "benefiting from Twin Parry",
+    "text": "Trigger: a creature within your reach critically fails to Strike you. Make a melee Strike against it, or try to Disarm it.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 148,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4831",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.brutal-finish",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Brutal Finish",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "wielding a melee weapon in two hands",
+    "text": "Make a Strike with the weapon that deals one extra weapon damage die, or two at 18th level. On a failure, you still deal that many dice of damage. Your turn then ends.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 148,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4832",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.dashing-strike",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Dashing Strike",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "adjacent to an enemy",
+    "text": "Stride up to your Speed, ending within melee reach of a different enemy, then make a melee Strike against an enemy now within reach. Works with Burrow, Climb, Fly or Swim if you have that Speed.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4833",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.dueling-dance",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Dueling Dance",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.dueling-parry",
+        "name": "Dueling Parry"
+      }
+    ],
+    "requirements": "wielding a single one-handed melee weapon, other hand free",
+    "text": "In this stance you always have the benefits of Dueling Parry.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Dueling+Dance",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.flinging-shove",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Flinging Shove",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "has",
+            "id": "feat.class.fighter.aggressive-block",
+            "name": "Aggressive Block"
+          },
+          {
+            "kind": "has",
+            "id": "feat.class.fighter.brutish-shove",
+            "name": "Brutish Shove"
+          }
+        ]
+      }
+    ],
+    "requirements": null,
+    "text": "Aggressive Block and Brutish Shove move the target 10 feet on a success and 20 on a critical success. You choose whether Aggressive Block's target is off-guard or Shoved, and Brutish Shove moves the target 5 feet even on a failure.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4835",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.improved-dueling-riposte",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Improved Dueling Riposte",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.dueling-riposte",
+        "name": "Dueling Riposte"
+      }
+    ],
+    "requirements": null,
+    "text": "You can use Dueling Riposte without Dueling Parry, as long as you wield a single one-handed weapon and nothing else. At the start of each of your turns, you gain an extra reaction you can use only for Dueling Riposte.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4836",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.incredible-ricochet",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Incredible Ricochet",
+    "actions": "1 action (press)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.incredible-aim",
+        "name": "Incredible Aim"
+      }
+    ],
+    "requirements": null,
+    "text": "Make a ranged weapon Strike against a creature you already attacked this turn, ignoring the concealed condition and all cover.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4837",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.lunging-stance",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Lunging Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.lunge",
+        "name": "Lunge"
+      },
+      {
+        "kind": "has",
+        "id": "feature.fighter.reactive-strike",
+        "name": "Reactive Strike"
+      }
+    ],
+    "requirements": "wielding a melee weapon",
+    "text": "In this stance, you can use Reactive Strike against a creature you could reach with Lunge. When you do, your reach for that Strike is 5 feet longer.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4838",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.paragons-guard",
+    "class": "class.fighter",
+    "level": 12,
+    "name": "Paragon's Guard",
+    "actions": "1 action (stance)",
+    "prerequisites": [],
+    "requirements": "wielding a shield",
+    "text": "In this stance you always have your shield raised, as if you had used Raise a Shield.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4839",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.desperate-finisher",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Desperate Finisher",
+    "actions": "Reaction (press)",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Trigger: you finish the last action of your turn and the turn hasn't ended. Use a single action you know with the press trait, with your usual multiple attack penalty. You can't use reactions until your next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4840",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.determination",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Determination",
+    "actions": "1 action",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Once per day, choose one nonpermanent condition, spell or magical effect on you. A condition ends. For a spell or effect, attempt a Will save to counteract it, with a counteract rank of half your level rounded up. This doesn't heal damage, end afflictions, or remove conditions that come from your situation, such as prone.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4841",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.guiding-finish",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Guiding Finish",
+    "actions": "1 action (press)",
+    "prerequisites": [],
+    "requirements": "wielding a single one-handed melee weapon, other hand free",
+    "text": "Make a Strike with the weapon. If it hits, you can Reposition the target up to 10 feet, even through your space. On a failure, you can still move it 5 feet.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 149,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4842",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.guiding-riposte",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Guiding Riposte",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.dueling-riposte",
+        "name": "Dueling Riposte"
+      }
+    ],
+    "requirements": null,
+    "text": "When you hit with a Dueling Riposte Strike, you can Reposition the target up to 10 feet.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4843",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.improved-twin-riposte",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Improved Twin Riposte",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.twin-riposte",
+        "name": "Twin Riposte"
+      }
+    ],
+    "requirements": null,
+    "text": "You can use Twin Riposte without Twin Parry. At the start of each of your turns, you gain an extra reaction you can use only for Twin Riposte.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Improved+Twin+Riposte",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.opening-stance",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Opening Stance",
+    "actions": "Free action",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Trigger: you roll initiative. Use an action that has the stance trait.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Opening+Stance",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.two-weapon-flurry",
+    "class": "class.fighter",
+    "level": 14,
+    "name": "Two-Weapon Flurry",
+    "actions": "1 action (flourish, press)",
+    "prerequisites": [],
+    "requirements": "wielding two weapons, one in each hand",
+    "text": "Strike twice, once with each weapon.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4846",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.graceful-poise",
+    "class": "class.fighter",
+    "level": 16,
+    "name": "Graceful Poise",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.double-slice",
+        "name": "Double Slice"
+      }
+    ],
+    "requirements": null,
+    "text": "In this stance, a Double Slice whose second Strike uses an agile weapon counts as one attack toward your multiple attack penalty.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4848",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.master-of-many-styles",
+    "class": "class.fighter",
+    "level": 16,
+    "name": "Master of Many Styles",
+    "actions": "Free action",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.opening-stance",
+        "name": "Opening Stance"
+      }
+    ],
+    "requirements": null,
+    "text": "Trigger: your turn begins. Use an action that has the stance trait.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4850",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.multishot-stance",
+    "class": "class.fighter",
+    "level": 16,
+    "name": "Multishot Stance",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.double-shot",
+        "name": "Double Shot"
+      }
+    ],
+    "requirements": "wielding a ranged weapon with reload 0",
+    "text": "In this stance, the penalty for Double Shot is only –1, or –2 when Triple Shot lets you make three Strikes. The stance ends if you move.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4851",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.overwhelming-blow",
+    "class": "class.fighter",
+    "level": 16,
+    "name": "Overwhelming Blow",
+    "actions": "3 actions",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "Make a melee Strike that counts as three attacks for your multiple attack penalty. A hit becomes a critical hit, and if you roll a critical hit the attack also gains the deadly d12 trait. Hit or miss, you are stunned 1 and off-guard until your next turn.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4852",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.twinned-defense",
+    "class": "class.fighter",
+    "level": 16,
+    "name": "Twinned Defense",
+    "actions": "1 action (stance)",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.twin-parry",
+        "name": "Twin Parry"
+      }
+    ],
+    "requirements": "wielding two melee weapons, one in each hand",
+    "text": "In this stance you always have the benefits of Twin Parry.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Twinned+Defense",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.impossible-volley",
+    "class": "class.fighter",
+    "level": 18,
+    "name": "Impossible Volley",
+    "actions": "3 actions (flourish)",
+    "prerequisites": [],
+    "requirements": "wielding a ranged weapon with the volley trait and reload 0",
+    "text": "Make one Strike with a –2 penalty against each enemy in a 10-foot burst centered at or beyond the weapon's volley range. Roll damage once for all of them. Each counts toward your multiple attack penalty, which doesn't increase until after all of them.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 150,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4854",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.savage-critical",
+    "class": "class.fighter",
+    "level": 18,
+    "name": "Savage Critical",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "With a weapon or unarmed attack in which you are legendary, a roll of 19 on the die is a critical hit if the result would be a success.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 151,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4855",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.smash-from-the-air",
+    "class": "class.fighter",
+    "level": 18,
+    "name": "Smash from the Air",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.class.fighter.cut-from-the-air",
+        "name": "Cut From the Air"
+      }
+    ],
+    "requirements": null,
+    "text": "You can use Cut From the Air against ranged spell attacks.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 151,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4856",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.boundless-reprisals",
+    "class": "class.fighter",
+    "level": 20,
+    "name": "Boundless Reprisals",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "At the start of each enemy's turn, you gain a reaction you can use only during that turn, for any reaction from a fighter feat or class feature.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 151,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4857",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.ultimate-flexibility",
+    "class": "class.fighter",
+    "level": 20,
+    "name": "Ultimate Flexibility",
+    "actions": "passive",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feature.fighter.improved-flexibility",
+        "name": "Improved Flexibility"
+      }
+    ],
+    "requirements": null,
+    "text": "Combat Flexibility gives you three fighter feats: one of up to 8th level, one of up to 14th and one of up to 18th. Each can meet the prerequisites of the ones after it. You can also spend 1 hour training to choose them again, except for limited-use abilities you have already used.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 151,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4858",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.class.fighter.weapon-supremacy",
+    "class": "class.fighter",
+    "level": 20,
+    "name": "Weapon Supremacy",
+    "actions": "passive",
+    "prerequisites": [],
+    "requirements": null,
+    "text": "You are permanently quickened. You can use the extra action only to Strike.",
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 151,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4859",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
   }
 ]

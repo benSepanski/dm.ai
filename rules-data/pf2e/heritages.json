@@ -594,6 +594,11 @@
       {
         "type": "speed_bonus",
         "value": -5
+      },
+      {
+        "type": "movement",
+        "mode": "swim",
+        "value": 20
       }
     ],
     "source": {
@@ -644,6 +649,10 @@
           "skill.intimidation"
         ],
         "source_label": "Battle-Ready Orc"
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.intimidating-glare"
       }
     ],
     "source": {
@@ -659,7 +668,17 @@
     "ancestry": "ancestry.orc",
     "name": "Deep Orc",
     "text": "Your calloused hands and red eyes speak to a life spent in the deep darkness of mountain caverns, where you learned to battle on rocky cliffs and survive with minimal resources. You gain the Terrain Expertise skill feat for underground terrain and the Combat Climber skill feat.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.terrain-expertise",
+        "applies_to": "Underground"
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.combat-climber"
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 71,
@@ -691,6 +710,10 @@
       {
         "type": "ancestry_hp_override",
         "value": 12
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.general.diehard"
       }
     ],
     "source": {

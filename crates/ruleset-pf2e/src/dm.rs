@@ -44,6 +44,7 @@ fn sort_effect(effect: &Effect) -> Result<(), String> {
         | Effect::ProficiencyOverride { .. }
         | Effect::ArmorTraining { .. }
         | Effect::WeaponDamageByRank { .. }
+        | Effect::WeaponFamiliarity { .. }
         | Effect::UntrainedSkillBonus { .. }
         | Effect::Movement { .. } => Ok(()),
         Effect::ChooseSkills { count, .. } => Err(format!(
@@ -126,7 +127,7 @@ fn lay(out: &mut Pf2eState, dm: &mut DmOverlay, data: &RulesData, id: &str) {
                     });
                 }
             }
-            Effect::GrantFeat { feat } if !held(out, data, feat) => lay(out, dm, data, feat),
+            Effect::GrantFeat { feat, .. } if !held(out, data, feat) => lay(out, dm, data, feat),
             Effect::GrantFeat { .. } => {}
             other => out.build.effects.push(Sourced {
                 effect: other.clone(),

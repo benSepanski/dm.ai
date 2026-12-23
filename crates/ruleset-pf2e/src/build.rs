@@ -78,6 +78,8 @@ pub enum Question {
 #[derive(Debug, Clone)]
 pub struct Asked {
     pub slot: String,
+    /// The slot whose decision holds what asks.
+    pub held_in: String,
     /// The level the choice belongs to.
     pub level: u32,
     pub question: Question,
@@ -100,6 +102,8 @@ pub struct Held {
     pub via: String,
     /// What it applies to, once chosen.
     pub applies_to: Vec<String>,
+    /// What it applies to came with it; the player was never asked.
+    pub settled: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -190,6 +194,8 @@ enum Training {
     Grant {
         skill: String,
         source: String,
+        /// Held instead when the skill is already trained.
+        instead: Option<Held>,
     },
     Pick {
         slot: String,
@@ -200,9 +206,20 @@ enum Training {
     },
 }
 
+impl Asked {
+    /// Whether the decision in `slot` is what asks, itself or through
+    /// something it brought.
+    pub fn belongs_to(&self, slot: &str) -> bool {
+        let within = self.slot.strip_prefix(slot);
+        self.held_in == slot || within.is_some_and(|x| x.is_empty() || x.starts_with('.'))
+    }
+}
+
 /// The holder being walked.
 struct At<'a> {
     holder: &'a str,
+    /// The slot whose decision holds it.
+    slot: &'a str,
     level: u32,
     source: &'a str,
     source_id: &'a str,
@@ -264,6 +281,7 @@ impl Walk<'_> {
         let answer = on_time.or(late).cloned();
         self.build.asked.push(Asked {
             slot: slot.clone(),
+            held_in: at.slot.to_string(),
             level: at.level,
             question,
             source: at.source.to_string(),
@@ -292,6 +310,7 @@ impl Walk<'_> {
             level,
             via,
             applies_to: Vec::new(),
+            settled: false,
         });
         // A second copy does nothing unless the feat says it can repeat.
         if again && !self.data.repeatable(id) {
@@ -299,6 +318,7 @@ impl Walk<'_> {
         }
         let at = At {
             holder,
+            slot,
             level,
             source: name,
             source_id: id,
@@ -325,13 +345,23 @@ impl Walk<'_> {
                 Effect::GrantSkills {
                     skills,
                     source_label,
+                    or_feat,
                 } => {
+                    let instead = or_feat.as_ref().map(|f| Held {
+                        id: f.feat.clone(),
+                        slot: at.holder.to_string(),
+                        level: at.level,
+                        via: format!("granted by {}", at.source),
+                        applies_to: vec![f.applies_to.clone()],
+                        settled: true,
+                    });
                     for skill in skills {
                         self.training.push((
                             at.level,
                             Training::Grant {
                                 skill: skill.clone(),
                                 source: source_label.clone(),
+                                instead: instead.clone(),
                             },
                         ));
                     }
@@ -340,7 +370,18 @@ impl Walk<'_> {
                     self.lores
                         .push((name.clone(), at.source.to_string(), increases_at.clone()));
                 }
-                Effect::GrantFeat { feat } => {
+                Effect::GrantFeat {
+                    feat,
+                    applies_to: Some(what),
+                } => self.build.held.push(Held {
+                    id: feat.clone(),
+                    slot: at.holder.to_string(),
+                    level: at.level,
+                    via: format!("granted by {}", at.source),
+                    applies_to: vec![what.clone()],
+                    settled: true,
+                }),
+                Effect::GrantFeat { feat, .. } => {
                     if !self.build.held.iter().any(|h| h.id == *feat) {
                         let via = format!("granted by {}", at.source);
                         self.hold(at.holder, at.holder, at.level, feat, via);
@@ -370,10 +411,24 @@ impl Walk<'_> {
                         ));
                     }
                 }
-                Effect::ChooseLore { increases_at, .. } => {
+                Effect::ChooseLore {
+                    increases_at,
+                    with_feat,
+                    ..
+                } => {
                     if let Some((_, answer, _)) = self.ask(at, Question::Lore) {
                         if let Some(name) = answer.text {
                             self.applies_to(at, vec![name.clone()]);
+                            if let Some(id) = with_feat {
+                                self.build.held.push(Held {
+                                    id: id.clone(),
+                                    slot: at.holder.to_string(),
+                                    level: at.level,
+                                    via: format!("granted by {}", at.source),
+                                    applies_to: vec![name.clone()],
+                                    settled: true,
+                                });
+                            }
                             self.lores
                                 .push((name, at.source.to_string(), increases_at.clone()));
                         }
@@ -386,7 +441,11 @@ impl Walk<'_> {
                     ..
                 } => {
                     let adopted = (*catalog == Catalog::AdoptedAncestryFeats)
-                        .then(|| self.build.adopted.get(adopted_before).cloned())
+                        .then(|| {
+                            // Adopted earlier by another feat: that ancestry.
+                            let all = &self.build.adopted;
+                            all.get(adopted_before).or(all.last()).cloned()
+                        })
                         .flatten();
                     // Nothing to choose from until the ancestry is known.
                     if *catalog == Catalog::AdoptedAncestryFeats && adopted.is_none() {
@@ -429,6 +488,7 @@ impl Walk<'_> {
                             self.applies_to(at, vec![h.name.clone()]);
                             let inner = At {
                                 holder: at.holder,
+                                slot: at.slot,
                                 level,
                                 source: &h.name,
                                 source_id: &h.id,
@@ -515,6 +575,7 @@ impl Walk<'_> {
                 | Effect::ProficiencyOverride { .. }
                 | Effect::ArmorTraining { .. }
                 | Effect::WeaponDamageByRank { .. }
+                | Effect::WeaponFamiliarity { .. }
                 | Effect::UntrainedSkillBonus { .. }
                 | Effect::Movement { .. } => self.build.effects.push(Sourced {
                     effect: effect.clone(),
@@ -529,6 +590,7 @@ impl Walk<'_> {
         if let Some(h) = state.heritage.as_ref().and_then(|id| data.heritage(id)) {
             let at = At {
                 holder: SLOT_HERITAGE,
+                slot: SLOT_HERITAGE,
                 level: 1,
                 source: &h.name,
                 source_id: &h.id,
@@ -553,12 +615,21 @@ impl Walk<'_> {
             let via = format!("skill feat — {}", b.name);
             if fixed {
                 // The background already says what the feat applies to.
+                let shown = match choice {
+                    Some(s) if by_choice.is_some() => b.skill_feat_label_for_choice(data, s),
+                    _ => b.skill_feat_label(data),
+                };
+                let applies_to = shown
+                    .as_deref()
+                    .and_then(|s| s.split_once(" ("))
+                    .map(|(_, rest)| rest.trim_end_matches(')').to_string());
                 self.build.held.push(Held {
                     id,
                     slot: slot.into(),
                     level: 1,
                     via,
-                    applies_to: Vec::new(),
+                    applies_to: applies_to.into_iter().collect(),
+                    settled: true,
                 });
             } else {
                 self.hold(slot, slot, 1, &id, via);
@@ -571,6 +642,7 @@ impl Walk<'_> {
             for f in features.iter().flat_map(|a| &a.features) {
                 let at = At {
                     holder: &slot,
+                    slot: &slot,
                     level,
                     source: &f.name,
                     source_id: &f.id,
@@ -620,8 +692,19 @@ impl Walk<'_> {
                 }
             }
             for (at, event) in &training {
-                if let (true, Training::Grant { skill, source }) = (*at == level, event) {
-                    grant(b, skill, source.clone());
+                if let (
+                    true,
+                    Training::Grant {
+                        skill,
+                        source,
+                        instead,
+                    },
+                ) = (*at == level, event)
+                {
+                    match instead {
+                        Some(feat) if b.skills.contains_key(skill) => b.held.push(feat.clone()),
+                        _ => grant(b, skill, source.clone()),
+                    }
                 }
             }
             if level == 1 {

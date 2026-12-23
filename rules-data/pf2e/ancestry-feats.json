@@ -56,7 +56,16 @@
     "name": "Dwarven Weapon Familiarity",
     "prerequisites": [],
     "text": "You have access to uncommon dwarf weapons. You treat weapons with the dwarf trait, plus battle axes, picks, and warhammers, as one proficiency category simpler (martial as simple, advanced as martial). At 5th level you gain critical specialization effects with these weapons.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "weapon_familiarity",
+        "weapons": [
+          "weapon.battle-axe",
+          "weapon.pick",
+          "weapon.warhammer"
+        ]
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 44,
@@ -103,14 +112,18 @@
     "level": 1,
     "name": "Stonemason's Eye",
     "prerequisites": [],
-    "text": "You become trained in Crafting (if you were already trained, you become trained in a skill of your choice instead). The GM rolls a secret check for you to notice unusual stonework even when you aren't Searching.",
+    "text": "You become trained in Crafting. If you were already trained, you gain the Specialty Crafting skill feat for stonemasonry instead. You also gain a +2 circumstance bonus to Perception checks to notice unusual stonework, including stone traps. The GM rolls a secret check for you to notice it even when you aren't Searching, without this bonus.",
     "effects": [
       {
         "type": "grant_skills",
         "skills": [
           "skill.crafting"
         ],
-        "source_label": "Stonemason's Eye"
+        "source_label": "Stonemason's Eye",
+        "or_feat": {
+          "feat": "feat.skill.specialty-crafting",
+          "applies_to": "Stonemasonry"
+        }
       }
     ],
     "source": {
@@ -203,7 +216,18 @@
     "name": "Elven Weapon Familiarity",
     "prerequisites": [],
     "text": "You have access to uncommon elf weapons. You treat weapons with the elf trait, plus longbows, composite longbows, rapiers, shortbows, and composite shortbows, as one proficiency category simpler. At 5th level you gain critical specialization effects with these weapons.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "weapon_familiarity",
+        "weapons": [
+          "weapon.longbow",
+          "weapon.composite-longbow",
+          "weapon.rapier",
+          "weapon.shortbow",
+          "weapon.composite-shortbow"
+        ]
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 48,
@@ -684,7 +708,8 @@
           3,
           7,
           15
-        ]
+        ],
+        "with_feat": "feat.skill.assurance"
       }
     ],
     "source": {
@@ -702,7 +727,14 @@
     "name": "Gnome Weapon Familiarity",
     "prerequisites": [],
     "text": "You favor unusual weapons tied to your people. You gain access to kukris and all uncommon weapons with the gnome trait. You treat weapons with the gnome trait, plus the glaive and kukri, as one proficiency category simpler (martial as simple, advanced as martial). At 5th level you gain critical specialization effects with these weapons.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "weapon_familiarity",
+        "weapons": [
+          "weapon.glaive"
+        ]
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 52,
@@ -832,7 +864,14 @@
     "name": "Halfling Weapon Familiarity",
     "prerequisites": [],
     "text": "You favor traditional halfling weapons. You gain access to all uncommon weapons with the halfling trait. You treat weapons with the halfling trait, plus the sling and shortsword, as one proficiency category simpler (martial as simple, advanced as martial). At 5th level you gain critical specialization effects with these weapons.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "weapon_familiarity",
+        "weapons": [
+          "weapon.shortsword"
+        ]
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 60,
@@ -952,7 +991,12 @@
     "name": "Harmlessly Cute",
     "prerequisites": [],
     "text": "Your size and demeanor make it easy to convince others that you mean no harm. You gain the Shameless Request skill feat. Additionally, you gain a +1 circumstance bonus to initiative checks when you roll Deception for initiative.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.shameless-request"
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 68,
@@ -1233,7 +1277,15 @@
     "name": "Orc Weapon Familiarity",
     "prerequisites": [],
     "text": "In combat, you favor the brutal weapons that are traditional for your orc ancestors. You gain access to all uncommon weapons with the orc trait. You treat weapons with the orc trait, plus the falchion and greataxe, as one proficiency category simpler (martial as simple, advanced as martial). At 5th level you gain critical specialization effects with these weapons.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "weapon_familiarity",
+        "weapons": [
+          "weapon.falchion",
+          "weapon.greataxe"
+        ]
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 72,
@@ -1361,5 +1413,1487 @@
       "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
     },
     "first_level_only": true
+  },
+  {
+    "id": "feat.ancestry.elf.ageless-patience",
+    "ancestry": "ancestry.elf",
+    "level": 5,
+    "name": "Ageless Patience",
+    "prerequisites": [],
+    "text": "You can take twice as long on a Perception or skill check that takes at least 1 action. If you do, you gain a +2 circumstance bonus, and a natural 1 doesn't worsen your result. The GM can rule this out when a delay would defeat the purpose.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 48,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4412",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.ancestral-suspicion",
+    "ancestry": "ancestry.elf",
+    "level": 5,
+    "name": "Ancestral Suspicion",
+    "prerequisites": [],
+    "text": "You gain a +2 circumstance bonus to saves against effects that would make you controlled, and to Perception checks to Sense Motive whether a creature is under such an effect. A success on such a save is a critical success.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 48,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4413",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.anchoring-roots",
+    "ancestry": "ancestry.leshy",
+    "level": 5,
+    "name": "Anchoring Roots",
+    "prerequisites": [],
+    "text": "You gain the Steady Balance skill feat, even if you aren't trained in Acrobatics, and you can use the Anchor action.",
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.steady-balance"
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 68,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4500",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.athletic-might",
+    "ancestry": "ancestry.orc",
+    "level": 5,
+    "name": "Athletic Might",
+    "prerequisites": [],
+    "text": "When you succeed at an Athletics check to Climb or Swim, you critically succeed instead.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 72,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4520",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.bloody-blows",
+    "ancestry": "ancestry.orc",
+    "level": 5,
+    "name": "Bloody Blows",
+    "prerequisites": [],
+    "text": "A critical hit with an unarmed attack that isn't nonlethal also deals 1d4 persistent bleed damage.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 72,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4521",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.boulder-roll",
+    "ancestry": "ancestry.dwarf",
+    "level": 5,
+    "name": "Boulder Roll",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.dwarf.rock-runner",
+        "name": "Rock Runner"
+      }
+    ],
+    "text": "Two actions. Step into the square of a foe your size or smaller, pushing it into the empty space directly behind it, even into harm. The foe can attempt a Fortitude save against your Athletics DC to block you; unless it critically succeeds, it takes bludgeoning damage equal to your level plus your Strength modifier. If there is no empty space behind it, nothing happens.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 44,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4394",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.clever-improviser",
+    "ancestry": "ancestry.human",
+    "level": 5,
+    "name": "Clever Improviser",
+    "prerequisites": [],
+    "text": "You gain the Untrained Improvisation general feat. You can also attempt skill actions that normally require training while untrained.",
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.general.untrained-improvisation"
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 64,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4482",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.cultural-adaptability",
+    "ancestry": "ancestry.halfling",
+    "level": 5,
+    "name": "Cultural Adaptability",
+    "prerequisites": [],
+    "text": "You gain the Adopted Ancestry general feat, and one 1st-level ancestry feat from the ancestry you choose for it.",
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.general.adopted-ancestry"
+      },
+      {
+        "type": "choose_from_catalog",
+        "catalog": "adopted_ancestry_feats",
+        "count": 1
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 60,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4465",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.defy-death",
+    "ancestry": "ancestry.orc",
+    "level": 5,
+    "name": "Defy Death",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-ferocity",
+        "name": "Orc Ferocity"
+      }
+    ],
+    "text": "The DC of your recovery checks is 9 + your dying value, or 8 + your dying value with Toughness. Magic that returns you to life doesn't leave you debilitated.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 72,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4522",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.defy-the-darkness",
+    "ancestry": "ancestry.dwarf",
+    "level": 5,
+    "name": "Defy the Darkness",
+    "prerequisites": [
+      {
+        "kind": "sense",
+        "sense": "darkvision"
+      }
+    ],
+    "text": "You gain greater darkvision, which sees through magical darkness that hampers ordinary darkvision. You can't cast spells, activate items or use abilities that have the darkness trait.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 44,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4395",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.dwarven-reinforcement",
+    "ancestry": "ancestry.dwarf",
+    "level": 5,
+    "name": "Dwarven Reinforcement",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "expert"
+      }
+    ],
+    "text": "Spend 1 hour on an item or a door-sized part of a structure to give it a +1 circumstance bonus to Hardness for 24 hours, +2 if you're a master in Crafting or +3 if legendary.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 44,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4396",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.energized-font",
+    "ancestry": "ancestry.gnome",
+    "level": 5,
+    "name": "Energized Font",
+    "prerequisites": [
+      {
+        "kind": "ask_table",
+        "text": "focus pool"
+      },
+      {
+        "kind": "ask_table",
+        "text": "at least one innate spell from a gnome heritage or ancestry feat that shares a tradition with at least one of your focus spells"
+      }
+    ],
+    "text": "One action. Once per day, regain 1 Focus Point, up to your usual maximum.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 52,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4430",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.aiuvarin.inspire-imitation",
+    "ancestry": "aiuvarin",
+    "level": 5,
+    "name": "Inspire Imitation",
+    "prerequisites": [],
+    "text": "When you critically succeed at a skill check, you can use the Aid reaction to help an ally with the same skill without having spent an action to prepare.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 83,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4569",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.kneecap",
+    "ancestry": "ancestry.goblin",
+    "level": 5,
+    "name": "Kneecap",
+    "prerequisites": [],
+    "text": "One action. Make a melee Strike that deals no damage. On a hit, the target takes a –10-foot status penalty to its land Speed for 1 round, or –15 feet on a critical hit. This works only on creatures that move on legs or similar, and can't reduce Speed below 5 feet.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 56,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4447",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.leshy-glide",
+    "ancestry": "ancestry.leshy",
+    "level": 5,
+    "name": "Leshy Glide",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "has",
+            "id": "heritage.leshy.leaf",
+            "name": "leaf leshy heritage"
+          },
+          {
+            "kind": "has",
+            "id": "feat.skill.cat-fall",
+            "name": "Cat Fall"
+          }
+        ]
+      }
+    ],
+    "text": "You glide downward, 5 feet down and up to 25 feet forward for each action. If you spend at least 1 action gliding each round, you stay in the air at the end of your turn.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 68,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4501",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.loud-singer",
+    "ancestry": "ancestry.goblin",
+    "level": 5,
+    "name": "Loud Singer",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.goblin.goblin-song",
+        "name": "Goblin Song"
+      }
+    ],
+    "text": "Your Goblin Song reaches 60 feet and can target one more enemy.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4448",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.martial-experience",
+    "ancestry": "ancestry.elf",
+    "level": 5,
+    "name": "Martial Experience",
+    "prerequisites": [],
+    "text": "With a weapon you aren't proficient in, use your level as your proficiency bonus. At 11th level, you become trained in all weapons.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 48,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4414",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.project-persona",
+    "ancestry": "ancestry.gnome",
+    "level": 5,
+    "name": "Project Persona",
+    "prerequisites": [],
+    "text": "One action. Your armor looks like clothes of your choosing for as long as you are conscious and wear it. Its statistics don't change. A creature can disbelieve the illusion by Seeking or touching it, against your Will DC.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 52,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4431",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.ritual-reversion",
+    "ancestry": "ancestry.leshy",
+    "level": 5,
+    "name": "Ritual Reversion",
+    "prerequisites": [],
+    "text": "You can take the form of an ordinary plant or fungus of the kind you most resemble. This works like one with plants, except that you stay Small.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 68,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4502",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.scar-thick-skin",
+    "ancestry": "ancestry.orc",
+    "level": 5,
+    "name": "Scar-Thick Skin",
+    "prerequisites": [],
+    "text": "The flat check to end your persistent bleed damage is DC 10 instead of 15, or DC 5 instead of 10 with especially appropriate help.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4523",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.sense-allies",
+    "ancestry": "ancestry.human",
+    "level": 5,
+    "name": "Sense Allies",
+    "prerequisites": [],
+    "text": "Willing allies you are aware of within 60 feet are hidden from you when they would be undetected, and the flat check to target hidden willing allies in that range is DC 5 instead of 11.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 64,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4483",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.speak-with-kindred",
+    "ancestry": "ancestry.leshy",
+    "level": 5,
+    "name": "Speak with Kindred",
+    "prerequisites": [],
+    "text": "You can ask questions of plants and fungi, hear their answers, and use Diplomacy with them. You gain a +2 circumstance bonus to Diplomacy checks with those of your own kind.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4503",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.step-lively",
+    "ancestry": "ancestry.halfling",
+    "level": 5,
+    "name": "Step Lively",
+    "prerequisites": [],
+    "text": "Reaction. Trigger: a Large or larger enemy ends a move action adjacent to you. Step to another space adjacent to it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4466",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.aiuvarin.supernatural-charm",
+    "ancestry": "aiuvarin",
+    "level": 5,
+    "name": "Supernatural Charm",
+    "prerequisites": [],
+    "text": "You can cast 1st-rank charm as an arcane innate spell once per day.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 83,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4570",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.vandal",
+    "ancestry": "ancestry.goblin",
+    "level": 5,
+    "name": "Vandal",
+    "prerequisites": [],
+    "text": "You become trained in Thievery, or in another skill if you were already trained. When you Strike a trap or an unattended object, you ignore the first 5 points of its Hardness.",
+    "effects": [
+      {
+        "type": "grant_skills",
+        "skills": [
+          "skill.thievery"
+        ],
+        "source_label": "Vandal"
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4449",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.bark-and-tendril",
+    "ancestry": "ancestry.leshy",
+    "level": 9,
+    "name": "Bark and Tendril",
+    "prerequisites": [],
+    "text": "You can cast entangling flora and oaken resilience as 2nd-rank primal innate spells once per day each.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4504",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.cautious-curiosity",
+    "ancestry": "ancestry.gnome",
+    "level": 9,
+    "name": "Cautious Curiosity",
+    "prerequisites": [
+      {
+        "kind": "ask_table",
+        "text": "at least one arcane or occult innate spell gained from a gnome heritage or gnome ancestry feat"
+      }
+    ],
+    "text": "You can cast disguise magic and silence as 2nd-rank innate spells once per day each, targeting only yourself. They are arcane or occult, matching your other gnome magic.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 53,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4432",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.cave-climber",
+    "ancestry": "ancestry.goblin",
+    "level": 9,
+    "name": "Cave Climber",
+    "prerequisites": [],
+    "text": "You gain a climb Speed of 10 feet.",
+    "effects": [
+      {
+        "type": "movement",
+        "mode": "climb",
+        "value": 10
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4450",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.cling",
+    "ancestry": "ancestry.goblin",
+    "level": 9,
+    "name": "Cling",
+    "prerequisites": [],
+    "text": "One action. Your last action must have been a successful Strike, and you need a free hand. You hang on to the target and can move when it moves. This ends at the start of your next turn, if you choose not to follow, or if the target Escapes against your Acrobatics DC. After a jaws Strike or similar you need no free hand, but can't use that attack while hanging on.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4451",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.cooperative-soul",
+    "ancestry": "ancestry.human",
+    "level": 9,
+    "name": "Cooperative Soul",
+    "prerequisites": [],
+    "text": "When you Aid a skill check with a skill you're at least an expert in, a failure or critical failure is a success.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 64,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4484",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.dance-underfoot",
+    "ancestry": "ancestry.halfling",
+    "level": 9,
+    "name": "Dance Underfoot",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.halfling.step-lively",
+        "name": "Step Lively"
+      }
+    ],
+    "text": "You can end a successful Tumble Through in a Large or larger enemy's space, and Step Lively can take you into its space. The GM decides whether the enemy leaves you room.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4467",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.echoes-in-stone",
+    "ancestry": "ancestry.dwarf",
+    "level": 9,
+    "name": "Echoes in Stone",
+    "prerequisites": [],
+    "text": "One action. You must be standing on stone or earth. Until your next turn, you gain imprecise tremorsense with a range of 20 feet.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4397",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.elf-step",
+    "ancestry": "ancestry.elf",
+    "level": 9,
+    "name": "Elf Step",
+    "prerequisites": [],
+    "text": "One action. Step 5 feet twice.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 48,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4415",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.expert-longevity",
+    "ancestry": "ancestry.elf",
+    "level": 9,
+    "name": "Expert Longevity",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.elf.ancestral-longevity",
+        "name": "Ancestral Longevity"
+      }
+    ],
+    "text": "When you choose a skill with Ancestral Longevity, also choose a skill you're trained in and become an expert in it for as long. When both end, you can retrain one skill increase to keep the training in the first skill or the expertise in the second.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 49,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4416",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.fey-world-adept",
+    "ancestry": "ancestry.gnome",
+    "level": 9,
+    "name": "Fey World Adept",
+    "prerequisites": [
+      {
+        "kind": "ask_table",
+        "text": "at least one primal innate spell"
+      }
+    ],
+    "text": "You can cast invisibility and revealing light as 2nd-rank primal innate spells once per day each.",
+    "scrubbed": true,
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 53,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4433",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.group-aid",
+    "ancestry": "ancestry.human",
+    "level": 9,
+    "name": "Group Aid",
+    "prerequisites": [],
+    "text": "After you Aid an ally at a skill check without the attack trait, you can Aid any other ally attempting the same check for the same purpose that round as a free action, once per ally, if your preparation still applies.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 64,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4485",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.guiding-luck",
+    "ancestry": "ancestry.halfling",
+    "level": 9,
+    "name": "Guiding Luck",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.halfling.halfling-luck",
+        "name": "Halfling Luck"
+      }
+    ],
+    "text": "You can use Halfling Luck twice per day: once for its normal trigger, and once when you fail a Perception check or attack roll.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4468",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.hardy-traveler",
+    "ancestry": "ancestry.human",
+    "level": 9,
+    "name": "Hardy Traveler",
+    "prerequisites": [],
+    "text": "Your encumbered and maximum Bulk limits each increase by 1, and you gain a +10-foot circumstance bonus to Speed during overland travel.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4486",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.incredible-improvisation",
+    "ancestry": "ancestry.human",
+    "level": 9,
+    "name": "Incredible Improvisation",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.human.clever-improviser",
+        "name": "Clever Improviser"
+      }
+    ],
+    "text": "Free action. Once per day. Trigger: you attempt a check with a skill you're untrained in. You gain a +4 circumstance bonus to it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4487",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.irrepressible",
+    "ancestry": "ancestry.halfling",
+    "level": 9,
+    "name": "Irrepressible",
+    "prerequisites": [],
+    "text": "A success on a save against an emotion effect is a critical success. If you are a gutsy halfling, a critical failure on such a save is a failure.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4469",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.life-leap",
+    "ancestry": "ancestry.gnome",
+    "level": 9,
+    "name": "Life Leap",
+    "prerequisites": [],
+    "text": "One action. Move through an adjacent living creature's space to the opposite side or corner, judged as for flanking. This doesn't trigger reactions based on movement. You must see where you will land, and it can't be farther than your Speed.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 53,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4434",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.lucky-keepsake",
+    "ancestry": "ancestry.leshy",
+    "level": 9,
+    "name": "Lucky Keepsake",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.leshy.leshy-superstition",
+        "name": "Leshy Superstition"
+      }
+    ],
+    "text": "You gain a +1 circumstance bonus to saves against spells and magical effects at all times, not only when you use Leshy Superstition. If you lose your keepsake, you lose this until you designate a new one, usually over a week.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4505",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.mountains-stoutness",
+    "ancestry": "ancestry.dwarf",
+    "level": 9,
+    "name": "Mountain's Stoutness",
+    "prerequisites": [],
+    "text": "Increase your maximum Hit Points by your level. While dying, the DC of your recovery checks is 9 + your dying value. This adds to Toughness; with both, the DC is 6 + your dying value.",
+    "effects": [
+      {
+        "type": "hp_per_level",
+        "value": 1
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4398",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.pervasive-superstition",
+    "ancestry": "ancestry.orc",
+    "level": 9,
+    "name": "Pervasive Superstition",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-superstition",
+        "name": "Orc Superstition"
+      }
+    ],
+    "text": "You gain a +1 circumstance bonus to saves against spells and magical effects at all times.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4524",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.skittering-scuttle",
+    "ancestry": "ancestry.goblin",
+    "level": 9,
+    "name": "Skittering Scuttle",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.goblin.goblin-scuttle",
+        "name": "Goblin Scuttle"
+      }
+    ],
+    "text": "When you use Goblin Scuttle, you can Stride up to half your Speed instead of Stepping.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4452",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.solar-rejuvenation",
+    "ancestry": "ancestry.leshy",
+    "level": 9,
+    "name": "Solar Rejuvenation",
+    "prerequisites": [],
+    "text": "When you rest outdoors for 10 minutes by day, you regain Hit Points equal to your Constitution modifier times half your level, in addition to Treat Wounds. Leshies that don't live by sunlight need a suitable environment instead, such as somewhere dark and damp with decaying plants for a fungus leshy.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4506",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.stone-bones",
+    "ancestry": "ancestry.dwarf",
+    "level": 9,
+    "name": "Stone Bones",
+    "prerequisites": [],
+    "text": "Reaction. Trigger: a critical hit deals physical damage to you. Attempt a DC 17 flat check; on a success, it becomes a normal hit.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4399",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.stonewalker",
+    "ancestry": "ancestry.dwarf",
+    "level": 9,
+    "name": "Stonewalker",
+    "prerequisites": [],
+    "text": "You can cast one with stone as a 3rd-rank divine innate spell once per day. With Stonemason's Eye, you can try to find unusual stonework and stonework traps that need legendary Perception; if you are legendary, you keep that feat's bonus on the GM's secret checks.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4400",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.thorned-seedpod",
+    "ancestry": "ancestry.leshy",
+    "level": 9,
+    "name": "Thorned Seedpod",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.leshy.seedpod",
+        "name": "Seedpod"
+      }
+    ],
+    "text": "When you critically succeed at a seedpod Strike, it also deals 1d4 persistent piercing damage.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4507",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.tree-climber",
+    "ancestry": "ancestry.elf",
+    "level": 9,
+    "name": "Tree Climber",
+    "prerequisites": [],
+    "text": "You gain a climb Speed of 10 feet.",
+    "effects": [
+      {
+        "type": "movement",
+        "mode": "climb",
+        "value": 10
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 49,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4418",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.undying-ferocity",
+    "ancestry": "ancestry.orc",
+    "level": 9,
+    "name": "Undying Ferocity",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-ferocity",
+        "name": "Orc Ferocity"
+      }
+    ],
+    "text": "When you use Orc Ferocity, you gain temporary Hit Points equal to your level.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4525",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.unhampered-passage",
+    "ancestry": "ancestry.halfling",
+    "level": 9,
+    "name": "Unhampered Passage",
+    "prerequisites": [],
+    "text": "You can cast unfettered movement on yourself as a primal innate spell once per day.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4470",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.vivacious-conduit",
+    "ancestry": "ancestry.gnome",
+    "level": 9,
+    "name": "Vivacious Conduit",
+    "prerequisites": [],
+    "text": "When you rest for 10 minutes, you regain Hit Points equal to your Constitution modifier times half your level, in addition to Treat Wounds. This is a vitality healing effect.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 53,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4435",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.advanced-general-training",
+    "ancestry": "ancestry.human",
+    "level": 13,
+    "name": "Advanced General Training",
+    "prerequisites": [],
+    "text": "You gain a general feat of 7th level or lower whose prerequisites you meet. You can select this feat more than once, choosing a different feat each time.",
+    "effects": [
+      {
+        "type": "choose_from_catalog",
+        "catalog": "general_feats",
+        "count": 1,
+        "max_level": 7
+      }
+    ],
+    "repeatable": true,
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4489",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.avenge-ally",
+    "ancestry": "ancestry.elf",
+    "level": 13,
+    "name": "Avenge Ally",
+    "prerequisites": [],
+    "text": "One action. Once every 10 minutes, while within 30 feet of a dying ally, make a Strike, rolling the attack twice and using the higher result.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 49,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4419",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.bounce-back",
+    "ancestry": "ancestry.human",
+    "level": 13,
+    "name": "Bounce Back",
+    "prerequisites": [],
+    "text": "Free action. Once per day. Trigger: you lose the dying condition. Your wounded value doesn't increase.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4490",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.call-of-the-green-man",
+    "ancestry": "ancestry.leshy",
+    "level": 13,
+    "name": "Call of the Green Man",
+    "prerequisites": [],
+    "text": "You can cast plant form as a 5th-rank primal innate spell once per day. From 17th level, you can heighten it to 6th rank.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4508",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.ceaseless-shadows",
+    "ancestry": "ancestry.halfling",
+    "level": 13,
+    "name": "Ceaseless Shadows",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.halfling.distracting-shadows",
+        "name": "Distracting Shadows"
+      }
+    ],
+    "text": "You don't need cover or concealment to Hide or Sneak. Lesser cover from a creature counts as standard cover, and you can Take Cover there; standard cover counts as greater cover.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4471",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.cloak-of-poison",
+    "ancestry": "ancestry.leshy",
+    "level": 13,
+    "name": "Cloak of Poison",
+    "prerequisites": [],
+    "text": "Two actions. Once per day, for 1 minute, any creature that touches you, or damages you with an unarmed attack or a melee weapon without reach, takes 3d6 poison damage.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4509",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.ferocious-beasts",
+    "ancestry": "ancestry.orc",
+    "level": 13,
+    "name": "Ferocious Beasts",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "has",
+            "id": "feat.general.pet",
+            "name": "Pet"
+          },
+          {
+            "kind": "has",
+            "id": "feat.skill.bonded-animal",
+            "name": "Bonded Animal"
+          },
+          {
+            "kind": "ask_table",
+            "text": "an animal companion"
+          }
+        ]
+      },
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-ferocity",
+        "name": "Orc Ferocity"
+      }
+    ],
+    "text": "Your animal companions, pets, familiars and bonded animals gain the Orc Ferocity feat and one reaction each round that they can use only for it. If you have Undying Ferocity, they gain its benefit too.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4527",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.incredible-ferocity",
+    "ancestry": "ancestry.orc",
+    "level": 13,
+    "name": "Incredible Ferocity",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-ferocity",
+        "name": "Orc Ferocity"
+      }
+    ],
+    "text": "You can use Orc Ferocity once per hour instead of once per day.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4526",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.gnome.instinctive-obfuscation",
+    "ancestry": "ancestry.gnome",
+    "level": 13,
+    "name": "Instinctive Obfuscation",
+    "prerequisites": [
+      {
+        "kind": "ask_table",
+        "text": "at least one arcane or occult innate spell gained from a gnome heritage or gnome ancestry feat"
+      }
+    ],
+    "text": "Reaction. Once per hour. Trigger: a foe attacks you but hasn't rolled yet. An illusory double appears. The attacker rolls a DC 10 flat check: on a failure, the attack hits and destroys the double instead.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 53,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4436",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.march-the-mines",
+    "ancestry": "ancestry.dwarf",
+    "level": 13,
+    "name": "March the Mines",
+    "prerequisites": [],
+    "text": "Two actions. You gain a burrow Speed of 15 feet for this activity, then Stride twice or Burrow twice. One willing ally adjacent to you at the start can move with you, ending one square behind.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4401",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.spell-devourer",
+    "ancestry": "ancestry.orc",
+    "level": 13,
+    "name": "Spell Devourer",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.pervasive-superstition",
+        "name": "Pervasive Superstition"
+      }
+    ],
+    "text": "When you succeed at a save against a spell or magical effect, you gain temporary Hit Points equal to double the spell's rank, or to the effect's level if it isn't a spell. They last until the end of your next turn.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4528",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.stubborn-persistence",
+    "ancestry": "ancestry.human",
+    "level": 13,
+    "name": "Stubborn Persistence",
+    "prerequisites": [],
+    "text": "When you would become fatigued, attempt a DC 17 flat check; on a success, you don't. If the cause remains, such as lack of rest, the GM has you repeat the check from time to time.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4491",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.telluric-power",
+    "ancestry": "ancestry.dwarf",
+    "level": 13,
+    "name": "Telluric Power",
+    "prerequisites": [],
+    "text": "Your melee Strikes against a target standing on the same earth or stone surface as you gain a circumstance bonus to damage equal to the number of weapon damage dice.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4402",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.toppling-dance",
+    "ancestry": "ancestry.halfling",
+    "level": 13,
+    "name": "Toppling Dance",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.halfling.dance-underfoot",
+        "name": "Dance Underfoot"
+      }
+    ],
+    "text": "While you share a creature's space through Dance Underfoot, your melee weapons and unarmed attacks have the trip trait against it. You can share the space of a prone Large or larger creature, ally or not.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4472",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.universal-longevity",
+    "ancestry": "ancestry.elf",
+    "level": 13,
+    "name": "Universal Longevity",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.elf.ancestral-longevity",
+        "name": "Ancestral Longevity"
+      }
+    ],
+    "text": "Once per day, change the skill you chose with Ancestral Longevity, and with Expert Longevity if you have it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 49,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4420",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.very-very-sneaky",
+    "ancestry": "ancestry.goblin",
+    "level": 13,
+    "name": "Very, Very Sneaky",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.goblin.very-sneaky",
+        "name": "Very Sneaky"
+      }
+    ],
+    "text": "You can move up to your Speed when you Sneak, and you don't need cover or concealment to Hide or Sneak.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4453",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.flourish-and-ruin",
+    "ancestry": "ancestry.leshy",
+    "level": 17,
+    "name": "Flourish and Ruin",
+    "prerequisites": [],
+    "text": "You can cast field of life and tangling creepers as 6th-rank primal innate spells once per day each.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4510",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.human.heroic-presence",
+    "ancestry": "ancestry.human",
+    "level": 17,
+    "name": "Heroic Presence",
+    "prerequisites": [],
+    "text": "One action. Once per day, give up to 10 willing creatures within 30 feet the effects of a 6th-rank zealous conviction. It ends for a target if you give it a command it would find repugnant. This has the auditory or visual trait, depending on how you do it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 65,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4492",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.elf.magic-rider",
+    "ancestry": "ancestry.elf",
+    "level": 17,
+    "name": "Magic Rider",
+    "prerequisites": [],
+    "text": "A teleportation spell that carries more than one person can carry one more, chosen by the caster, when you are a target. When teleport targets you, the group arrives no more than 1 mile off target.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 49,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4421",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.orc.rampaging-ferocity",
+    "ancestry": "ancestry.orc",
+    "level": 17,
+    "name": "Rampaging Ferocity",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.ancestry.orc.orc-ferocity",
+        "name": "Orc Ferocity"
+      }
+    ],
+    "text": "Free action. Trigger: you use Orc Ferocity. Make a melee Strike. If it brings a foe to 0 Hit Points, this use of Orc Ferocity doesn't count against its frequency.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 73,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4529",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.goblin.reckless-abandon",
+    "ancestry": "ancestry.goblin",
+    "level": 17,
+    "name": "Reckless Abandon",
+    "prerequisites": [],
+    "text": "Free action. Once per day. For the rest of your turn, a failure or critical failure on a save against a harmful effect becomes a success, and enemies and hazards deal minimum damage to you. This covers only effects that happen entirely within this turn.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 57,
+      "url": "https://2e.aonprd.com/Search.aspx?query=Reckless+Abandon",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.leshy.regrowth",
+    "ancestry": "ancestry.leshy",
+    "level": 17,
+    "name": "Regrowth",
+    "prerequisites": [],
+    "text": "You can cast regenerate as a 7th-rank primal innate spell once per day.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 69,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4511",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.halfling.shadow-self",
+    "ancestry": "ancestry.halfling",
+    "level": 17,
+    "name": "Shadow Self",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.stealth",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Once per hour. Trigger: you become hidden from, or undetected by, all your current foes by using Stealth to Hide or Sneak. You are invisible for 1 minute or until you act with hostility. You also seem to be hiding in a spot you choose within 10 feet, until a searcher has clear evidence otherwise.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 61,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4473",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.ancestry.dwarf.stonewall",
+    "ancestry": "ancestry.dwarf",
+    "level": 17,
+    "name": "Stonewall",
+    "prerequisites": [],
+    "text": "Reaction. Trigger: an enemy's or hazard's effect hits you, or you fail a Fortitude save against one. You are petrified until the end of the current turn, and take no damage or other effect that couldn't affect stone.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 45,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=4404",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
   }
 ]

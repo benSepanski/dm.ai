@@ -1202,7 +1202,7 @@ fn attack_entries(
     let p = &class.proficiencies;
     // The best rank that applies: the class's own, a feature that raises
     // the category, or a chosen weapon group.
-    let prof_for = |category: &str, group: &str| -> Ranked {
+    let by_category = |category: &str, group: &str| -> Ranked {
         let (base, target) = match category {
             "simple" => (&p.simple_weapons, ProficiencyTarget::SimpleWeapons),
             "martial" => (&p.martial_weapons, ProficiencyTarget::MartialWeapons),
@@ -1218,6 +1218,22 @@ fn attack_entries(
                     g.rank
                 };
                 ranked.raise(Some(rank), &format!("{} ({})", g.source, g.group));
+            }
+        }
+        ranked
+    };
+    let prof_for = |category: &str, group: &str, weapon: &str| -> Ranked {
+        let mut ranked = by_category(category, group);
+        let simpler = match category {
+            "martial" => "simple",
+            "advanced" => "martial",
+            _ => return ranked,
+        };
+        for s in &state.build.effects {
+            if let Effect::WeaponFamiliarity { weapons } = &s.effect {
+                if weapons.iter().any(|w| w == weapon) {
+                    ranked.raise(Some(by_category(simpler, group).rank), &s.source);
+                }
             }
         }
         ranked
@@ -1251,7 +1267,7 @@ fn attack_entries(
 
     // Fist first — everyone has it, unless a replaces_fist unarmed-attack
     // effect (Iron Fists pattern) swaps it out below.
-    let unarmed = prof_for("unarmed", crate::data::UNARMED_GROUP);
+    let unarmed = by_category("unarmed", crate::data::UNARMED_GROUP);
     let unarmed_prof = unarmed.rank;
     let (unarmed_extra, mut unarmed_note) = extra_damage(unarmed_prof);
     unarmed_note.insert_str(0, &unarmed.note());
@@ -1344,7 +1360,7 @@ fn attack_entries(
             continue;
         };
         let Some(damage) = &w.damage else { continue }; // ammunition
-        let ranked = prof_for(&w.category, &w.group);
+        let ranked = prof_for(&w.category, &w.group, &w.id);
         let prof = ranked.rank;
         let (extra, extra_note) = extra_damage(prof);
         // A thrown weapon is a melee weapon you can also throw; only true
@@ -1496,7 +1512,7 @@ fn feat_entry(
         });
         label = shown.unwrap_or(label);
     }
-    if !held.applies_to.is_empty() {
+    if !held.applies_to.is_empty() && !label.ends_with(')') {
         label = format!("{label} ({})", held.applies_to.join(", "));
     }
     if state.build.unanswered(&held.id, held.level) {
@@ -1664,7 +1680,7 @@ pub fn prereq_description(data: &RulesData, p: &Prerequisite) -> String {
 
 const PERCEPTION: &str = "perception";
 const ANY_SKILL: &str = "any-skill";
-const ANY_LORE: &str = "any-lore";
+pub const ANY_LORE: &str = "any-lore";
 /// What a prerequisite calls having a spellcasting class feature.
 const SPELLCASTING: &str = "spellcasting";
 

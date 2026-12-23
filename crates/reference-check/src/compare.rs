@@ -17,11 +17,11 @@
 //! `consumable` trait on ammunition) stays a mismatch and needs a reviewed
 //! waiver.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::Value;
 
-use crate::foundry::FoundryRecord;
+use crate::foundry::{normalize_name, FoundryRecord};
 use crate::ours::{Kind, OurRecord};
 
 pub struct Outcome {
@@ -48,15 +48,17 @@ pub fn fields_for_missing(kind: Kind) -> Outcome {
 pub fn compare(our: &OurRecord, foundry: &FoundryRecord, ctx: &Ctx) -> Outcome {
     match our.kind {
         Kind::Ancestry => ancestry(&our.value, foundry.system()),
-        Kind::Heritage => Outcome {
-            // Heritage mechanics are prose in both schemas; existence +
-            // name (established by the match itself) is the checkable set.
-            fields_checked: vec!["existence", "name"],
-            mismatches: vec![],
-        },
+        Kind::Heritage => {
+            let left = uncalculated(&our.value, foundry.system(), ctx);
+            let missing = !left.is_empty();
+            Outcome {
+                fields_checked: vec!["existence", "name", "effects"],
+                mismatches: missing.then_some("effects").into_iter().collect(),
+            }
+        }
         Kind::Background => background(&our.value, foundry.system(), ctx),
         Kind::Class => class(&our.value, foundry.system()),
-        Kind::AncestryFeat => feat(&our.value, foundry.system(), "ancestry", None),
+        Kind::AncestryFeat => feat(&our.value, foundry.system(), "ancestry", None, ctx),
         Kind::ClassFeat => {
             // The class trait the upstream feat must carry is our record's
             // own class ("class.wizard" → "wizard"), not a fixed class.
@@ -69,6 +71,7 @@ pub fn compare(our: &OurRecord, foundry: &FoundryRecord, ctx: &Ctx) -> Outcome {
                 foundry.system(),
                 "class",
                 class_trait.as_deref(),
+                ctx,
             )
         }
         // Skill feats ship inside general-feats.json under the T2 ID
@@ -80,7 +83,7 @@ pub fn compare(our: &OurRecord, foundry: &FoundryRecord, ctx: &Ctx) -> Outcome {
             } else {
                 "general"
             };
-            feat(&our.value, foundry.system(), category, None)
+            feat(&our.value, foundry.system(), category, None, ctx)
         }
         Kind::Weapon => weapon(&our.value, foundry),
         Kind::Armor => armor(&our.value, foundry.system()),
@@ -404,9 +407,270 @@ fn class(our: &Value, s: &Value) -> Outcome {
     }
 }
 
-fn feat(our: &Value, s: &Value, category: &str, required_trait: Option<&str>) -> Outcome {
+/// The words that carry meaning in a prerequisite line, whatever its
+/// phrasing. "Expert in Arcana or Nature" and "expert in Arcana or expert
+/// in Nature" are the same requirement.
+fn requirement_words(text: &str) -> BTreeSet<String> {
+    const FILLER: [&str; 10] = [
+        "in", "a", "an", "or", "the", "that", "feat", "skill", "with", "action",
+    ];
+    text.to_lowercase()
+        .replace(['’', '\''], "")
+        .split(|c: char| !c.is_alphanumeric() && c != '+')
+        .filter(|w| !w.is_empty() && !FILLER.contains(w))
+        .map(str::to_string)
+        .collect()
+}
+
+/// Our prerequisite in words, and whether it offers alternatives.
+fn requirement(p: &Value) -> (String, bool) {
+    let part = |of: &str| match of {
+        "any-lore" => "Lore".to_string(),
+        "any-skill" => "at least one skill".to_string(),
+        of => of
+            .trim_start_matches("skill.")
+            .trim_start_matches("lore:")
+            .to_string(),
+    };
+    match str_of(&p["kind"]) {
+        "attribute" => {
+            let name = match str_of(&p["attribute"]) {
+                "str" => "Strength",
+                "dex" => "Dexterity",
+                "con" => "Constitution",
+                "int" => "Intelligence",
+                "wis" => "Wisdom",
+                "cha" => "Charisma",
+                other => other,
+            };
+            (format!("{name} +{}", p["value"]), false)
+        }
+        "rank" => (
+            format!("{} in {}", str_of(&p["rank"]), part(str_of(&p["of"]))),
+            false,
+        ),
+        "has" => (str_of(&p["name"]).to_string(), false),
+        "sense" => (str_of(&p["sense"]).to_string(), false),
+        "ask_table" => {
+            let text = str_of(&p["text"]);
+            (text.to_string(), text.contains(" or "))
+        }
+        "any_of" => {
+            let parts: Vec<String> = p["of"]
+                .as_array()
+                .map(|a| a.iter().map(|x| requirement(x).0).collect())
+                .unwrap_or_default();
+            (parts.join(" or "), true)
+        }
+        other => (format!("unknown kind {other}"), false),
+    }
+}
+
+fn same_requirements(ours: &Value, theirs: &Value) -> bool {
+    let empty = vec![];
+    let ours: Vec<(String, bool)> = ours
+        .as_array()
+        .unwrap_or(&empty)
+        .iter()
+        .map(requirement)
+        .collect();
+    let theirs: Vec<&str> = theirs
+        .as_array()
+        .unwrap_or(&empty)
+        .iter()
+        .map(|p| str_of(&p["value"]))
+        .collect();
+    let words = |all: &mut dyn Iterator<Item = &str>| -> BTreeSet<String> {
+        all.flat_map(requirement_words).collect()
+    };
+    let choice = |t: &str| t.contains(" or ");
+    words(&mut ours.iter().map(|(t, _)| t.as_str())) == words(&mut theirs.iter().copied())
+        && ours.iter().filter(|(_, any)| *any).count()
+            == theirs.iter().filter(|t| choice(t)).count()
+}
+
+/// What the source changes for good on a value the sheet shows, less what
+/// our record calculates. Situational rules are text in both, and a rule
+/// this does not know counts as uncalculated until someone looks at it.
+fn uncalculated(our: &Value, s: &Value, ctx: &Ctx) -> BTreeSet<String> {
+    let mut theirs = BTreeSet::new();
+    for r in s["rules"].as_array().into_iter().flatten() {
+        let situational = r["predicate"].as_array().is_some_and(|p| !p.is_empty());
+        let key = str_of(&r["key"]);
+        let selectors: Vec<String> = match &r["selector"] {
+            Value::Array(_) => str_vec(&r["selector"]),
+            one => vec![str_of(one).to_string()],
+        };
+        match key {
+            "BaseSpeed" => theirs.extend(selectors.iter().map(|m| format!("movement {m}"))),
+            "Strike" => {
+                theirs.insert("strike".to_string());
+            }
+            "Sense" => {
+                theirs.insert("sense".to_string());
+            }
+            "ChoiceSet" => {
+                theirs.insert("choice".to_string());
+            }
+            "MartialProficiency" => {
+                theirs.insert("weapon familiarity".to_string());
+            }
+            "GrantItem" => {
+                let uuid = str_of(&r["uuid"]);
+                if let Some((_, name)) = uuid.split_once(".feats-srd.Item.") {
+                    theirs.insert(format!("feat {}", normalize_name(name)));
+                }
+            }
+            "FlatModifier" if !situational => {
+                theirs.extend(selectors.iter().map(|x| match x.as_str() {
+                    "hp" => "hp".to_string(),
+                    "land-speed" | "speed" | "all-speeds" => "speed".to_string(),
+                    other => format!("modifier {other}"),
+                }));
+            }
+            "ActiveEffectLike" => {
+                let path = str_of(&r["path"]).trim_start_matches("system.");
+                // The source's own bookkeeping, not a rule.
+                if path.starts_with("flags.") || path.starts_with("details.ancestry.") {
+                    continue;
+                }
+                if path.starts_with("skills.{") {
+                    theirs.insert("skill of choice".into());
+                    continue;
+                }
+                // A value the player picks: a save or Perception.
+                if path.starts_with('{') {
+                    theirs.insert("proficiency".into());
+                    continue;
+                }
+                let what = match path.split('.').collect::<Vec<_>>().as_slice() {
+                    ["skills", skill, "rank"] => format!("skill {skill}"),
+                    ["attributes", "ancestryhp"] => "hp".to_string(),
+                    ["proficiencies", ..] | ["perception", "rank"] | ["saves", ..] => {
+                        "proficiency".to_string()
+                    }
+                    ["build", "languages", ..] => "languages".to_string(),
+                    _ if situational => continue,
+                    _ => format!("value {path}"),
+                };
+                theirs.insert(what);
+            }
+            // Dice, results, notes and toggles used while playing, and
+            // values this app's sheet does not show.
+            "ActorTraits"
+            | "Resistance"
+            | "CriticalSpecialization"
+            | "RollOption"
+            | "Note"
+            | "ItemAlteration"
+            | "AdjustDegreeOfSuccess"
+            | "AdjustModifier"
+            | "DamageDice"
+            | "FlatModifier" => {}
+            other => {
+                theirs.insert(format!("rule {other}"));
+            }
+        }
+    }
+    let mut ours = BTreeSet::new();
+    let extra_lore = format!("feat {}", normalize_name("Additional Lore"));
+    let feat = |id: &Value| {
+        let name = ctx.feat_names.get(str_of(id)).cloned().unwrap_or_default();
+        format!("feat {}", normalize_name(&name))
+    };
+    for e in our["effects"].as_array().into_iter().flatten() {
+        match str_of(&e["type"]) {
+            "movement" => {
+                ours.insert(format!("movement {}", str_of(&e["mode"])));
+            }
+            "unarmed_attack" => {
+                ours.insert("strike".into());
+            }
+            "sense" | "sense_upgrade" => {
+                ours.insert("sense".into());
+            }
+            "grant_feat" => {
+                ours.insert(feat(&e["feat"]));
+            }
+            "grant_skills" => {
+                ours.extend(
+                    str_vec(&e["skills"])
+                        .iter()
+                        .map(|x| format!("skill {}", x.trim_start_matches("skill."))),
+                );
+                if !e["or_feat"].is_null() {
+                    ours.insert(feat(&e["or_feat"]["feat"]));
+                }
+            }
+            "choose_skills" => {
+                ours.extend(["choice".into(), "skill of choice".into()]);
+                let from = str_vec(&e["from"]);
+                let named = |x: &String| format!("skill {}", x.trim_start_matches("skill."));
+                ours.extend(from.iter().map(named));
+            }
+            "weapon_familiarity" => {
+                ours.insert("weapon familiarity".into());
+            }
+            "untrained_skill_bonus" => {
+                ours.insert("modifier skill-check".into());
+            }
+            "choose_lore" => {
+                ours.extend(["choice".into(), extra_lore.clone()]);
+                if !e["with_feat"].is_null() {
+                    ours.insert(feat(&e["with_feat"]));
+                }
+            }
+            "grant_lore" => {
+                ours.insert(extra_lore.clone());
+            }
+            "hp_per_level" | "ancestry_hp_override" => {
+                ours.insert("hp".into());
+            }
+            "speed_bonus" => {
+                ours.insert("speed".into());
+            }
+            "bonus_languages" => ours.extend(["choice".into(), "languages".into()]),
+            "armor_training" => ours.extend(["choice".into(), "proficiency".into()]),
+            "proficiency_override" => {
+                ours.insert("proficiency".into());
+            }
+            "choose_proficiency_override" => {
+                ours.extend(["choice".into(), "proficiency".into()]);
+            }
+            "choose_from_catalog"
+            | "inherit_heritage"
+            | "adopt_ancestry"
+            | "specialize"
+            | "choose_weapon_group" => {
+                ours.insert("choice".into());
+            }
+            _ => {}
+        }
+    }
+    let left: BTreeSet<String> = theirs.difference(&ours).cloned().collect();
+    if !left.is_empty() {
+        eprintln!("not calculated in '{}': {left:?}", str_of(&our["id"]));
+    }
+    left
+}
+
+fn feat(
+    our: &Value,
+    s: &Value,
+    category: &str,
+    required_trait: Option<&str>,
+    ctx: &Ctx,
+) -> Outcome {
     let mut mm = Vec::new();
-    let mut fields = vec!["existence", "name", "level", "category", "prerequisites"];
+    let mut fields = vec![
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+    ];
     check(
         &mut mm,
         "level",
@@ -418,14 +682,20 @@ fn feat(our: &Value, s: &Value, category: &str, required_trait: Option<&str>) ->
         let traits = str_vec(&s["traits"]["value"]);
         check(&mut mm, "traits", traits.iter().any(|x| x == t));
     }
-    // Prerequisite lines are prose in both schemas; the mechanical check is
-    // emptiness agreement (a feat we ship as prerequisite-free must be
-    // prerequisite-free upstream, and vice versa).
-    let ours_empty = our["prerequisites"].as_array().is_none_or(Vec::is_empty);
-    let foundry_empty = s["prerequisites"]["value"]
-        .as_array()
-        .is_none_or(Vec::is_empty);
-    check(&mut mm, "prerequisites", ours_empty == foundry_empty);
+    check(
+        &mut mm,
+        "prerequisites",
+        same_requirements(&our["prerequisites"], &s["prerequisites"]["value"]),
+    );
+    // Absent means once; null means without limit.
+    let theirs = s.get("maxTakable").is_some_and(|m| m.as_i64() != Some(1));
+    check(
+        &mut mm,
+        "repeatable",
+        our["repeatable"].as_bool().unwrap_or(false) == theirs,
+    );
+    let left = uncalculated(our, s, ctx);
+    check(&mut mm, "effects", left.is_empty());
     if !our["actions"].is_null() && our.get("actions").is_some() {
         fields.push("actions");
         let (our_type, our_count) = parse_actions(str_of(&our["actions"]));

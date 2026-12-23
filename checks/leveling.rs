@@ -2,7 +2,7 @@
 
 use engine_core::Sampler;
 use serde_json::json;
-use types::{OptionId, SlotId};
+use types::OptionId;
 
 #[path = "ability_helpers.rs"]
 mod ah;
@@ -57,8 +57,8 @@ fn capture_characters_of_this_release() {
                 if system != "pf2e" {
                     continue;
                 }
-                let forced = |s: &SlotId| {
-                    let want = match s.as_str() {
+                let forced = |ctx: &engine_core::SuggestionContext| {
+                    let want = match ctx.slot.as_str() {
                         "pf2e.ancestry" if slot.contains("heritage") => "ancestry.human",
                         "pf2e.ancestry.heritage" if slot.contains("heritage") => {
                             "heritage.human.versatile"

@@ -788,6 +788,9 @@ pub enum Effect {
     GrantSkills {
         skills: Vec<String>,
         source_label: String,
+        /// Gained instead of a replacement skill when already trained.
+        #[serde(default)]
+        or_feat: Option<AppliedFeat>,
     },
     /// Gain a Lore skill, which improves by one rank at each listed level.
     GrantLore {
@@ -796,7 +799,12 @@ pub enum Effect {
         increases_at: Vec<u32>,
     },
     /// Gain a specific feat, whatever its prerequisites.
-    GrantFeat { feat: String },
+    GrantFeat {
+        feat: String,
+        /// What it applies to, when the grant decides that.
+        #[serde(default)]
+        applies_to: Option<String>,
+    },
     /// Become trained in N skills of your choice (opens a chooser slot).
     /// A non-empty `from` restricts the choice to those skill IDs (the
     /// Hold Mark pattern); empty means any skill.
@@ -815,6 +823,9 @@ pub enum Effect {
         source_label: String,
         #[serde(default)]
         increases_at: Vec<u32>,
+        /// A feat gained with it, applying to that Lore.
+        #[serde(default)]
+        with_feat: Option<String>,
     },
     /// Choose a feat of up to `max_level`. An empty catalog makes the
     /// carrying option unavailable, with an explanation.
@@ -859,6 +870,8 @@ pub enum Effect {
         master: i32,
         legendary: i32,
     },
+    /// These weapons count as one proficiency category simpler.
+    WeaponFamiliarity { weapons: Vec<String> },
     /// Untrained skill checks add the level plus this offset.
     UntrainedSkillBonus { level_plus: ByLevel<i32> },
     /// Another way to move. No `value` means the land Speed.
@@ -918,6 +931,21 @@ pub enum Specialty {
     OneOf(Vec<String>),
     /// A skill or Lore of at least this rank.
     SkillAt(Proficiency),
+    /// One of these skills ("any-lore" for every Lore) at this rank, that
+    /// a feat the build holds already applies to.
+    SkillWith {
+        rank: Proficiency,
+        of: Vec<String>,
+        feat: String,
+    },
+}
+
+/// A feat gained with its own choice already made.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppliedFeat {
+    pub feat: String,
+    pub applies_to: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -1307,12 +1335,22 @@ impl RulesData {
                         )));
                     }
                 }
-                if let Effect::GrantFeat { feat } = e {
-                    if self.any_feat(feat).is_none() {
-                        return Err(DataError::Integrity(format!(
-                            "record '{id}' grants unknown feat '{feat}'"
-                        )));
-                    }
+                let feat = match e {
+                    Effect::GrantFeat { feat, .. } => Some(feat),
+                    Effect::GrantSkills {
+                        or_feat: Some(f), ..
+                    } => Some(&f.feat),
+                    Effect::ChooseLore { with_feat, .. } => with_feat.as_ref(),
+                    Effect::Specialize {
+                        from: Specialty::SkillWith { feat, .. },
+                        ..
+                    } => Some(feat),
+                    _ => None,
+                };
+                if let Some(feat) = feat.filter(|f| self.any_feat(f).is_none()) {
+                    return Err(DataError::Integrity(format!(
+                        "record '{id}' names unknown feat '{feat}'"
+                    )));
                 }
             }
         }

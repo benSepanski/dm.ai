@@ -1708,5 +1708,1306 @@
       "license": "ORC",
       "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
     }
+  },
+  {
+    "id": "feat.skill.automatic-knowledge",
+    "level": 2,
+    "name": "Automatic Knowledge",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "rank",
+            "of": "skill.arcana",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.crafting",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.medicine",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.nature",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.occultism",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.religion",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.society",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "any-lore",
+            "rank": "expert"
+          }
+        ]
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.assurance",
+        "name": "Assurance"
+      }
+    ],
+    "text": "Choose a skill with the Recall Knowledge action in which you're an expert and have Assurance. Once per round, you can Recall Knowledge with it as a free action, using Assurance on the check. You can select this feat more than once, choosing a different skill each time, but still use it only once per round.",
+    "effects": [
+      {
+        "type": "specialize",
+        "prompt": "Choose the skill Automatic Knowledge applies to",
+        "from": {
+          "skill_with": {
+            "rank": "expert",
+            "of": [
+              "skill.arcana",
+              "skill.crafting",
+              "skill.medicine",
+              "skill.nature",
+              "skill.occultism",
+              "skill.religion",
+              "skill.society",
+              "any-lore"
+            ],
+            "feat": "feat.skill.assurance"
+          }
+        }
+      }
+    ],
+    "repeatable": true,
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 252,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5122",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.bonded-animal",
+    "level": 2,
+    "name": "Bonded Animal",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.nature",
+        "rank": "expert"
+      }
+    ],
+    "text": "Spend 7 days of downtime with an ordinary animal that is friendly or helpful to you, then attempt a Nature check against its Will DC. On a success, it is permanently bonded to you, until you bond another or badly break its trust. A bonded animal of level –1 becomes your minion; the limit is level 3 if you're a master in Nature and 11 if legendary. You can't have both this and an animal companion.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 253,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5127",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.communal-crafting",
+    "level": 2,
+    "name": "Communal Crafting",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "expert"
+      }
+    ],
+    "text": "Others can help you Craft. Each helper rolls a trained skill the GM finds relevant, and the result adds to reducing the cost of materials, using the helper's proficiency and level – 1 on the Earn Income table. Helpers must stay for the whole activity. You can also help others Craft this way.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 253,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5135",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.confabulator",
+    "level": 2,
+    "name": "Confabulator",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.deception",
+        "rank": "expert"
+      }
+    ],
+    "text": "The bonus targets gain against your repeated attempts to Create a Diversion or Lie is +2 instead of +4, or +1 if you're a master in Deception. If you're legendary, they gain none.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 254,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5136",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.continual-recovery",
+    "level": 2,
+    "name": "Continual Recovery",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you Treat Wounds, your patient is immune to your Treat Wounds for only 10 minutes instead of 1 hour.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 254,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5137",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.glad-hand",
+    "level": 2,
+    "name": "Glad-Hand",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.diplomacy",
+        "rank": "expert"
+      }
+    ],
+    "text": "In a casual or social meeting, you can attempt to Make an Impression at once instead of after 1 minute. If you fail, you can talk for 1 minute and try again.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 256,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5153",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.inventor",
+    "level": 2,
+    "name": "Inventor",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "expert"
+      }
+    ],
+    "text": "You can spend downtime to invent a common formula you don't know. This works like Craft: pay half the formula's Price, attempt a Crafting check, then pay the rest or keep working to reduce it. Alchemical and magical formulas need Alchemical Crafting and Magical Crafting.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5164",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.lasting-coercion",
+    "level": 2,
+    "name": "Lasting Coercion",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.intimidation",
+        "rank": "expert"
+      }
+    ],
+    "text": "Someone you Coerce can comply for up to a week, or up to a month if you're legendary in Intimidation, as the GM decides.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5166",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.magical-crafting",
+    "level": 2,
+    "name": "Magical Crafting",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "expert"
+      }
+    ],
+    "text": "You can Craft magic items. You gain formulas for four common magic items of 2nd level or lower.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5178",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.magical-shorthand",
+    "level": 2,
+    "name": "Magical Shorthand",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "rank",
+            "of": "skill.arcana",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.nature",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.occultism",
+            "rank": "expert"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.religion",
+            "rank": "expert"
+          }
+        ]
+      }
+    ],
+    "text": "Learning a Spell takes you 10 minutes whatever its rank, a success is a critical success, and after a failure you can try again in a week or when you gain a level. You can also use downtime to learn spells at a discount, as if you were Earning Income with the tradition's skill.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5179",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quick-disguise",
+    "level": 2,
+    "name": "Quick Disguise",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.deception",
+        "rank": "expert"
+      }
+    ],
+    "text": "You set up a disguise in one-tenth the usual time, generally 1 minute. A master in Deception can create a disguise and Impersonate as a 3-action activity, and a legendary one as a single action.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5194",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quiet-allies",
+    "level": 2,
+    "name": "Quiet Allies",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.stealth",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you Avoid Notice and allies Follow the Expert, the group rolls one Stealth check with the lowest modifier. This doesn't apply to initiative.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5202",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.rapid-mantel",
+    "level": 2,
+    "name": "Rapid Mantel",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you Grab an Edge, you can pull yourself up and stand, and you can use Athletics instead of a Reflex save. If you Climb or Leap to within 5 feet below an edge, you can pull yourself up and stand as part of that action.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 261,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5203",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.robust-recovery",
+    "level": 2,
+    "name": "Robust Recovery",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you Treat Disease or Treat Poison, or someone uses either on you, a success gives a +4 circumstance bonus, and if the patient's save is a success it is a critical success.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 261,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5207",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.unmistakable-lore",
+    "level": 2,
+    "name": "Unmistakable Lore",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "any-lore",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you Recall Knowledge with a Lore you're trained in, a critical failure is a failure. If you're a master in that Lore, a critical success tells you even more than usual.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 264,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5232",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.unusual-treatment",
+    "level": 2,
+    "name": "Unusual Treatment",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "expert"
+      }
+    ],
+    "text": "When you succeed at a DC 20 check to Treat Wounds, you can also reduce one patient's clumsy, enfeebled or stupefied value by 1, or by 2 if you're legendary in Medicine. A master can also choose drained at DC 30. Each creature benefits once per day, and this doesn't cure an affliction.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 264,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5234",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.ward-medic",
+    "level": 2,
+    "name": "Ward Medic",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "expert"
+      }
+    ],
+    "text": "You can treat up to two targets when you Treat Disease or Treat Wounds, four if you're a master in Medicine, or eight if legendary.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 265,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5237",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.wary-disarmament",
+    "level": 2,
+    "name": "Wary Disarmament",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.thievery",
+        "rank": "expert"
+      }
+    ],
+    "text": "If you set off a trap or device while disarming it, you gain a +2 circumstance bonus to AC or saves against what you triggered.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 265,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5238",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.general.ancestral-paragon",
+    "level": 3,
+    "name": "Ancestral Paragon",
+    "prerequisites": [],
+    "text": "You gain a 1st-level ancestry feat.",
+    "effects": [
+      {
+        "type": "choose_from_catalog",
+        "catalog": "ancestry_feats",
+        "count": 1
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 252,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5118",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.advanced-first-aid",
+    "level": 7,
+    "name": "Advanced First Aid",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "master"
+      }
+    ],
+    "text": "When you Administer First Aid, you can instead reduce an ally's frightened or sickened value by 2, or remove it on a critical success. The DC is usually that of the effect that caused it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 252,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5116",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.battle-cry",
+    "level": 7,
+    "name": "Battle Cry",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.intimidation",
+        "rank": "master"
+      }
+    ],
+    "text": "When you roll initiative, you can Demoralize an observed foe as a free action. If you're legendary in Intimidation, you can use a reaction to Demoralize a foe when you critically succeed at an attack roll against it.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 252,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5124",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.bizarre-magic",
+    "level": 7,
+    "name": "Bizarre Magic",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.occultism",
+        "rank": "master"
+      }
+    ],
+    "text": "The DCs to Recognize Spells you cast and to Identify Magic you use increase by 5.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 253,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5126",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.break-curse",
+    "level": 7,
+    "name": "Break Curse",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "rank",
+            "of": "skill.occultism",
+            "rank": "master"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.religion",
+            "rank": "master"
+          }
+        ]
+      }
+    ],
+    "text": "Spend 8 hours on prayers or rites, or 10 minutes if you're legendary in Occultism or Religion, to attempt to counteract a curse on the target. Use Occultism or Religion for the check and half your level rounded up as the counteract rank.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 253,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5128",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.general.expeditious-search",
+    "level": 7,
+    "name": "Expeditious Search",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "perception",
+        "rank": "master"
+      }
+    ],
+    "text": "Searching an area takes you half as long, so you can explore at up to half your Speed and still Search everything first. If you're legendary in Perception, you Search four times as quickly.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 254,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5143",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.foil-senses",
+    "level": 7,
+    "name": "Foil Senses",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.stealth",
+        "rank": "master"
+      }
+    ],
+    "text": "Whenever you Avoid Notice, Hide or Sneak, you count as taking precautions against special senses.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 256,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5151",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.impeccable-crafting",
+    "level": 7,
+    "name": "Impeccable Crafting",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "master"
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.specialty-crafting",
+        "name": "Specialty Crafting"
+      }
+    ],
+    "text": "When you succeed at a Crafting check to make an item of the type you chose with Specialty Crafting, you critically succeed instead.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 256,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5158",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.kip-up",
+    "level": 7,
+    "name": "Kip Up",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.acrobatics",
+        "rank": "master"
+      }
+    ],
+    "text": "Free action. Stand up. This movement doesn't trigger reactions.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5165",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.monster-crafting",
+    "level": 7,
+    "name": "Monster Crafting",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.survival",
+        "rank": "master"
+      }
+    ],
+    "text": "You can Craft with parts of a monster's body, using Survival instead of Crafting. Valuable parts count toward the raw materials, as the GM decides, and if you spend extra days, reduce the Price using the monster's level instead of yours.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5180",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.planar-survival",
+    "level": 7,
+    "name": "Planar Survival",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.survival",
+        "rank": "master"
+      }
+    ],
+    "text": "You can use Survival to Subsist on any plane, even one without the resources you need. A success also protects everyone you support from damage caused by the plane's general conditions.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 259,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5188",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.general.prescient-consumable",
+    "level": 7,
+    "name": "Prescient Consumable",
+    "prerequisites": [
+      {
+        "kind": "has",
+        "id": "feat.general.prescient-planner",
+        "name": "Prescient Planner"
+      }
+    ],
+    "text": "Prescient Planner can also produce a common consumable of a level no higher than half yours, if carrying it wouldn't have made you encumbered.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5190",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quick-climb",
+    "level": 7,
+    "name": "Quick Climb",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "master"
+      }
+    ],
+    "text": "When you Climb, you move 5 more feet on a success and 10 more on a critical success, up to your Speed. If you're legendary in Athletics, you gain a climb Speed equal to your Speed.",
+    "effects": [
+      {
+        "type": "movement",
+        "mode": "climb",
+        "requires": {
+          "kind": "rank",
+          "of": "skill.athletics",
+          "rank": "legendary"
+        }
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5192",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quick-recognition",
+    "level": 7,
+    "name": "Quick Recognition",
+    "prerequisites": [
+      {
+        "kind": "any_of",
+        "of": [
+          {
+            "kind": "rank",
+            "of": "skill.arcana",
+            "rank": "master"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.nature",
+            "rank": "master"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.occultism",
+            "rank": "master"
+          },
+          {
+            "kind": "rank",
+            "of": "skill.religion",
+            "rank": "master"
+          }
+        ]
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.recognize-spell",
+        "name": "Recognize Spell"
+      }
+    ],
+    "text": "Once per round, you can Recognize a Spell as a free action, using a skill in which you're a master.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5197",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quick-swim",
+    "level": 7,
+    "name": "Quick Swim",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "master"
+      }
+    ],
+    "text": "When you Swim, you move 5 feet farther on a success and 10 feet farther on a critical success, up to your Speed. If you're legendary in Athletics, you gain a swim Speed equal to your Speed.",
+    "effects": [
+      {
+        "type": "movement",
+        "mode": "swim",
+        "requires": {
+          "kind": "rank",
+          "of": "skill.athletics",
+          "rank": "legendary"
+        }
+      }
+    ],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5200",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.quick-unlock",
+    "level": 7,
+    "name": "Quick Unlock",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.thievery",
+        "rank": "master"
+      }
+    ],
+    "text": "You can Pick a Lock with 1 action instead of 2.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 260,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5201",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.shameless-request",
+    "level": 7,
+    "name": "Shameless Request",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.diplomacy",
+        "rank": "master"
+      }
+    ],
+    "text": "When you make an outrageous Request, reduce any DC increase for it by 2, and a critical failure is a failure. People still tire of repeated requests.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 262,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5211",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.slippery-secrets",
+    "level": 7,
+    "name": "Slippery Secrets",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.deception",
+        "rank": "master"
+      }
+    ],
+    "text": "When a spell or magical effect tries to read your mind, detect your lies or reveal your identity, you can attempt a Deception check against its DC. On a success, it reveals nothing.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 262,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5215",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.swift-sneak",
+    "level": 7,
+    "name": "Swift Sneak",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.stealth",
+        "rank": "master"
+      }
+    ],
+    "text": "You can move your full Speed when you Sneak, including while Burrowing, Climbing, Flying or Swimming if you have that Speed.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 263,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5222",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.terrified-retreat",
+    "level": 7,
+    "name": "Terrified Retreat",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.intimidation",
+        "rank": "master"
+      }
+    ],
+    "text": "When you critically succeed at Demoralizing a target of a lower level than yours, it is fleeing for 1 round.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 263,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5225",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.wall-jump",
+    "level": 7,
+    "name": "Wall Jump",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "master"
+      }
+    ],
+    "text": "If you end a jump next to a wall, you don't fall as long as your next action is another jump, and you can High Jump or Long Jump as a single action without the Stride. You can do this once per turn, or without limit if you're legendary in Athletics.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 265,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5236",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.general.incredible-investiture",
+    "level": 11,
+    "name": "Incredible Investiture",
+    "prerequisites": [
+      {
+        "kind": "attribute",
+        "attribute": "cha",
+        "value": 3
+      }
+    ],
+    "text": "You can invest 12 magic items instead of 10.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 256,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5161",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.cloud-jump",
+    "level": 15,
+    "name": "Cloud Jump",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.athletics",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Triple the distance of a successful Long Jump. For a High Jump, use the Long Jump's distance and limit, without tripling. You can jump farther than your Speed by spending more actions, each adding your Speed to the limit.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 253,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5133",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.craft-anything",
+    "level": 15,
+    "name": "Craft Anything",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.crafting",
+        "rank": "legendary"
+      }
+    ],
+    "text": "With the right Crafting feat, and the item's level and proficiency requirements met, you can ignore almost any other requirement to Craft it, such as ancestry or provided spells. You still pay any cost a requirement adds. The GM decides, and artifacts and similar items are excluded.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 254,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5139",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.divine-guidance",
+    "level": 15,
+    "name": "Divine Guidance",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.religion",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Spend 10 minutes Deciphering Writing in your scriptures while thinking about a problem, then attempt a Religion check at a DC the GM sets. On a success, you find a passage that helps you move forward.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 254,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5141",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-codebreaker",
+    "level": 15,
+    "name": "Legendary Codebreaker",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.society",
+        "rank": "legendary"
+      }
+    ],
+    "text": "You can Decipher Writing with Society at normal reading speed. If you take the full usual time, a success is a critical success, and a critical success gives you a nearly word-for-word understanding.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5167",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-linguist",
+    "level": 15,
+    "name": "Legendary Linguist",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.society",
+        "rank": "legendary"
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.multilingual",
+        "name": "Multilingual"
+      }
+    ],
+    "text": "You can talk to any creature that has a language by creating a simple shared one on the spot, conveying basic ideas. You must first understand how the creature communicates, such as by speech or signs.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5168",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-medic",
+    "level": 15,
+    "name": "Legendary Medic",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.medicine",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Once per day for each target, spend 1 hour and attempt a Medicine check to remove a disease or the blinded, deafened, doomed or drained condition. Use the DC of the disease or of what caused the condition, increased by 10 if its source is an artifact, above 20th level or similarly powerful.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5169",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-negotiation",
+    "level": 15,
+    "name": "Legendary Negotiation",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.diplomacy",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Three actions. Make an Impression, then Request that your opponent stop and negotiate, with a –5 penalty to your Diplomacy check. The DC is usually the creature's Will DC. Some creatures can't stop, and those that do may return to violence if you don't convince them.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5170",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-performer",
+    "level": 15,
+    "name": "Legendary Performer",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.performance",
+        "rank": "legendary"
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.virtuosic-performer",
+        "name": "Virtuosic Performer"
+      }
+    ],
+    "text": "Creatures with the Society skill have heard of you, and their attitude is usually one step better than normal, depending on your reputation. When you Earn Income with Performance, you draw audiences of up to your level or two levels higher than the place would allow, whichever is higher.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 257,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5171",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-professional",
+    "level": 15,
+    "name": "Legendary Professional",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "any-lore",
+        "rank": "legendary"
+      }
+    ],
+    "text": "Creatures with the Society skill have heard of your work, and their attitude is usually one step better than normal, depending on your reputation. When you Earn Income with Lore, you find jobs of up to your level or two levels higher than the place would allow, whichever is higher.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5172",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-sneak",
+    "level": 15,
+    "name": "Legendary Sneak",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.stealth",
+        "rank": "legendary"
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.swift-sneak",
+        "name": "Swift Sneak"
+      }
+    ],
+    "text": "You can Hide and Sneak without cover or concealment. When you use another exploration tactic, you also gain the benefits of Avoiding Notice unless you choose not to.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5173",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-survivalist",
+    "level": 15,
+    "name": "Legendary Survivalist",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.survival",
+        "rank": "legendary"
+      }
+    ],
+    "text": "You can live indefinitely without food or water, and severe, extreme and incredible heat and cold don't damage you.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5174",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.legendary-thief",
+    "level": 15,
+    "name": "Legendary Thief",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.thievery",
+        "rank": "legendary"
+      },
+      {
+        "kind": "has",
+        "id": "feat.skill.pickpocket",
+        "name": "Pickpocket"
+      }
+    ],
+    "text": "You can Steal something actively wielded, very noticeable or slow to remove, such as worn armor. This takes at least 1 minute, during which you must stay hidden, and others soon notice if a prominent item is gone.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 258,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5175",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.scare-to-death",
+    "level": 15,
+    "name": "Scare to Death",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.intimidation",
+        "rank": "legendary"
+      }
+    ],
+    "text": "One action. Attempt an Intimidation check against the Will DC of a living creature within 30 feet, with each of you able to sense the other, and a –4 circumstance penalty if it can't hear or understand you. It is then immune for 1 minute. On a critical success, it attempts a Fortitude save against your Intimidation DC: it dies on a critical failure, and is otherwise frightened 2 and fleeing for 1 round. On a success it is frightened 2, and on a failure frightened 1.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 261,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5208",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
+  },
+  {
+    "id": "feat.skill.unified-theory",
+    "level": 15,
+    "name": "Unified Theory",
+    "prerequisites": [
+      {
+        "kind": "rank",
+        "of": "skill.arcana",
+        "rank": "legendary"
+      }
+    ],
+    "text": "When a skill action or skill feat needs a Nature, Occultism or Religion check because of a magic tradition, you can use Arcana instead, without the usual penalty or higher DC for other traditions.",
+    "effects": [],
+    "source": {
+      "book": "Pathfinder Player Core",
+      "page": 264,
+      "url": "https://2e.aonprd.com/Feats.aspx?ID=5231",
+      "license": "ORC",
+      "attribution": "Pathfinder Player Core © 2023 Paizo Inc."
+    }
   }
 ]

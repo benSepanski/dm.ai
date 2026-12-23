@@ -25,7 +25,7 @@ fn pool() -> Pool {
 
 /// Why a heritage cannot be taken: a choice it asks for has nothing in it.
 fn heritage_problem(data: &RulesData, state: &Pf2eState, h: &HeritageRecord) -> Option<String> {
-    unanswerable(data, state, SLOT_HERITAGE, &h.effects, 1)
+    unanswerable(data, state, SLOT_HERITAGE, &h.id, &h.effects, 1)
 }
 
 pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> {

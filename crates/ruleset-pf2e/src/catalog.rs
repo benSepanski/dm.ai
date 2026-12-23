@@ -92,7 +92,7 @@ pub fn feat_problem(
         return Some("already selected".into());
     }
     prereq_unavailable(data, feat.prerequisites, state)
-        .or_else(|| unanswerable(data, state, slot, feat.effects, pool.at))
+        .or_else(|| unanswerable(data, state, slot, feat.id, feat.effects, pool.at))
 }
 
 pub fn feat_options(
@@ -143,6 +143,7 @@ pub fn unanswerable(
     data: &RulesData,
     state: &Pf2eState,
     slot: &str,
+    source_id: &str,
     effects: &[Effect],
     at: u32,
 ) -> Option<String> {
@@ -180,12 +181,26 @@ pub fn unanswerable(
                 .any(|s| !state.build.skills.contains_key(&s.id) || own.contains(&s.id));
             (!left).then(|| "every skill is already trained".to_string())
         }
+        Effect::Specialize { from, .. } => {
+            let offered = specialties(data, state, from);
+            if let (true, Specialty::SkillWith { rank, feat, .. }) = (offered.is_empty(), from) {
+                return Some(format!(
+                    "needs a skill you are {} in that {} applies to",
+                    rank.label(),
+                    data.choice_name(feat)
+                ));
+            }
+            // A feat that can repeat needs something new each time.
+            let own = |a: &Asked| a.belongs_to(slot);
+            let any = (offered.iter()).any(|(id, name)| !applied(state, source_id, own, id, name));
+            (!any).then(|| "already taken for everything it can apply to".to_string())
+        }
         Effect::BonusLanguages { .. } => {
             let own = state
                 .build
                 .asked
                 .iter()
-                .any(|a| a.slot.starts_with(slot) && a.answer.is_some());
+                .any(|a| a.belongs_to(slot) && a.answer.is_some());
             let left = data.languages().len() > state.languages(data).len();
             (!left && !own).then(|| "every published language is already known".to_string())
         }
@@ -199,10 +214,59 @@ fn own_picks(state: &Pf2eState, slot: &str) -> Vec<String> {
         .build
         .asked
         .iter()
-        .filter(|a| a.slot == slot || a.slot.starts_with(&format!("{slot}.")))
+        .filter(|a| a.belongs_to(slot))
         .filter_map(|a| a.answer.as_ref())
         .flat_map(|a| a.ids.iter().cloned())
         .collect()
+}
+
+/// Whether another copy of this feat already applies to the option: one
+/// that asked, or one granted with its choice made. `own` marks the copy
+/// being judged.
+fn applied(
+    state: &Pf2eState,
+    source_id: &str,
+    own: impl Fn(&Asked) -> bool,
+    id: &str,
+    name: &str,
+) -> bool {
+    let asked = state.build.asked.iter().any(|a| {
+        a.source_id == source_id
+            && !own(a)
+            && (a.answer.as_ref()).is_some_and(|x| x.ids.iter().any(|i| i == id))
+    });
+    asked
+        || state
+            .build
+            .held
+            .iter()
+            .any(|h| h.id == source_id && h.settled && h.applies_to.iter().any(|a| a == name))
+}
+
+/// What a specialty can apply to, as (option, name).
+fn specialties(data: &RulesData, state: &Pf2eState, from: &Specialty) -> Vec<(String, String)> {
+    let (rank, within) = match from {
+        Specialty::OneOf(names) => {
+            let one = |n: &String| (format!("{PICK}{n}"), n.clone());
+            return names.iter().map(one).collect();
+        }
+        Specialty::SkillAt(rank) => (rank, None),
+        Specialty::SkillWith { rank, of, feat } => (rank, Some((of, feat))),
+    };
+    let fits = |listed_as: &str, name: &str| {
+        within.is_none_or(|(of, feat)| {
+            of.iter().any(|x| x == listed_as)
+                && (state.build.held.iter())
+                    .any(|h| h.id == *feat && h.applies_to.iter().any(|a| a == name))
+        })
+    };
+    let skills = (data.skills.iter())
+        .filter(|s| state.skill_rank(&s.id) >= *rank && fits(&s.id, &s.name))
+        .map(|s| (s.id.clone(), s.name.clone()));
+    let lores = (state.build.lores.iter())
+        .filter(|l| l.rank >= *rank && fits(crate::mechanics::ANY_LORE, &l.name))
+        .map(|l| (format!("{LORE}{}", l.name), l.name.clone()));
+    skills.chain(lores).collect()
 }
 
 fn drawn(
@@ -300,17 +364,10 @@ pub fn question_options(data: &RulesData, state: &Pf2eState, asked: &Asked) -> V
         .map(|a| a.ids.clone())
         .unwrap_or_default();
     // Another copy of the same feat has to apply to something else.
-    let taken = |id: &str| {
-        state.build.asked.iter().any(|a| {
-            a.source_id == asked.source_id
-                && a.slot != asked.slot
-                && a.answer
-                    .as_ref()
-                    .is_some_and(|x| x.ids.iter().any(|i| i == id))
-        })
-    };
     let once = |id: String, label: String| {
-        let blocked = taken(&id).then(|| format!("already chosen for {}", asked.source));
+        let own = |a: &Asked| a.slot == asked.slot;
+        let blocked = applied(state, &asked.source_id, own, &id, &label)
+            .then(|| format!("already chosen for {}", asked.source));
         plain(id, label, blocked)
     };
     match &asked.question {
@@ -370,26 +427,10 @@ pub fn question_options(data: &RulesData, state: &Pf2eState, asked: &Asked) -> V
             let own: Vec<String> = own.iter().map(|id| data.choice_name(id)).collect();
             language_options(data, state, &own, *count, true)
         }
-        Question::Specialty { from, .. } => match from {
-            Specialty::OneOf(names) => names
-                .iter()
-                .map(|n| once(format!("{PICK}{n}"), n.clone()))
-                .collect(),
-            Specialty::SkillAt(rank) => {
-                let skills = data
-                    .skills
-                    .iter()
-                    .filter(|s| state.skill_rank(&s.id) >= *rank)
-                    .map(|s| once(s.id.clone(), s.name.clone()));
-                let lores = state
-                    .build
-                    .lores
-                    .iter()
-                    .filter(|l| l.rank >= *rank)
-                    .map(|l| once(format!("{LORE}{}", l.name), l.name.clone()));
-                skills.chain(lores).collect()
-            }
-        },
+        Question::Specialty { from, .. } => specialties(data, state, from)
+            .into_iter()
+            .map(|(id, name)| once(id, name))
+            .collect(),
         Question::Ancestry => data
             .ancestries
             .iter()
@@ -401,7 +442,8 @@ pub fn question_options(data: &RulesData, state: &Pf2eState, asked: &Asked) -> V
             .iter()
             .filter(|h| h.ancestry.as_ref() == Some(ancestry))
             .map(|h| {
-                let blocked = unanswerable(data, state, &asked.slot, &h.effects, asked.level);
+                let blocked =
+                    unanswerable(data, state, &asked.slot, &h.id, &h.effects, asked.level);
                 OptionView {
                     summary: h.text.clone(),
                     ..plain(h.id.clone(), h.name.clone(), blocked)

@@ -209,6 +209,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Diehard",
+          "value": "granted by Hold-Scarred Orc",
+          "detail": "It takes more to kill you than most. You die from the dying condition at dying 5, rather than dying 4."
+        },
+        {
           "label": "Iron Fists",
           "value": "ancestry feat",
           "detail": "Your fists have been forged by battle, your naturally tough skin and dense bone further hardened by conflict. Your fist unarmed attacks no longer have the nonlethal trait and gain the shove weapon trait."
