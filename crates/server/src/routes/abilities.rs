@@ -242,6 +242,11 @@ pub(super) async fn mutate(
     };
     let (before, after, reason) = match &q.action {
         AbilityAction::Add { ability } => {
+            // A clone holds abilities whose receipts stayed with the
+            // original, so the receipt check alone cannot see this.
+            if l.abilities.iter().any(|a| a.ability.id == q.operation_id) {
+                return Err(invalid("operation ID already used for a different request"));
+            }
             let record = accept(&cx, &l, &q.operation_id, ability, None)?;
             next.push(record.clone());
             let reason = record.reason.clone();

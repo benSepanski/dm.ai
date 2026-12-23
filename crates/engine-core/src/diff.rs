@@ -3,6 +3,8 @@
 
 use types::{SheetDiff, SheetView};
 
+use crate::abilities::{IDENTITY, SUMMARY};
+
 /// A multi-line explanation scoped to a change: the first line (the rule)
 /// plus every later line absent from the old explanation. Single-line
 /// explanations pass through untouched.
@@ -19,6 +21,18 @@ pub fn scope_explanation(new_detail: &str, old_detail: &str) -> String {
     let mut out = vec![rule];
     out.extend(rest.into_iter().filter(|l| !old_lines.contains(l)));
     out.join("\n")
+}
+
+/// What DM abilities contribute to a value, in words. An entry's own detail
+/// explains only the rules part, which alone would not add up to the value.
+fn dm_part(sheet: &SheetView, section: &str, label: &str) -> Option<String> {
+    let lines: Vec<String> = sheet
+        .adjustments
+        .iter()
+        .filter(|a| !a.situational && a.section == section && a.label == label)
+        .map(|a| format!("DM: {} ({})", a.text, a.ability))
+        .collect();
+    (!lines.is_empty()).then(|| lines.join("\n"))
 }
 
 /// Every sheet value that differs, old → new. Identity lines (name and
@@ -56,7 +70,7 @@ pub fn sheet_diffs_explained(
             label: "Summary".into(),
             old: old.summary.join(" · "),
             new: new.summary.join(" · "),
-            why: None,
+            why: dm_part(new, IDENTITY, SUMMARY),
         });
     }
     // The explanation rides with the value: the new sheet entry's own
@@ -65,12 +79,21 @@ pub fn sheet_diffs_explained(
     // shape convention); a diff keeps the rule and only the bullets that
     // are new against the old entry — what changed, not the whole history.
     let why_of = |section: &str, label: &str| -> Option<String> {
-        let detail = new.entry(section, label).and_then(|e| e.detail.clone())?;
-        let old_detail = baseline
+        let rules = new
             .entry(section, label)
             .and_then(|e| e.detail.clone())
-            .unwrap_or_default();
-        Some(scope_explanation(&detail, &old_detail))
+            .map(|detail| {
+                let old_detail = baseline
+                    .entry(section, label)
+                    .and_then(|e| e.detail.clone())
+                    .unwrap_or_default();
+                scope_explanation(&detail, &old_detail)
+            });
+        let parts: Vec<String> = rules
+            .into_iter()
+            .chain(dm_part(new, section, label))
+            .collect();
+        (!parts.is_empty()).then(|| parts.join("\n"))
     };
     for section in &old.sections {
         for entry in &section.entries {

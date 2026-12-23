@@ -106,6 +106,7 @@ describe('DmMenu', () => {
     // Reasons live here, and nothing claims anyone approved anything.
     expect(screen.getByText('Reason: Survived the fall')).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/approved/i);
+    expect(document.body.textContent).toMatch(/don’t write secrets here/);
   });
 
   it('explains what is missing and refuses zero, words and oversized amounts', async () => {
@@ -168,6 +169,10 @@ describe('DmMenu', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('uncertain');
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
     expect(screen.getByLabelText('Reason')).toHaveValue('Earned');
+    // What is on screen must stay what was sent, so nothing can be lost.
+    expect(screen.getByLabelText('Reason')).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('button', { name: 'Add DM ability' })).toBeNull();
     mocks.mutateAbility.mockResolvedValue({
       outcome: 'already_applied',
       differences: [],
@@ -176,6 +181,42 @@ describe('DmMenu', () => {
     await user.click(screen.getByRole('button', { name: 'Retry save' }));
     expect(sent(1)).toEqual(sent(0));
     expect(await screen.findByRole('status')).toHaveTextContent('Recorded');
+  });
+
+  it.each([true, false])('checks what was saved after an unsure add (landed: %s)', async (landed) => {
+    const user = await typeAbility();
+    mocks.mutateAbility.mockRejectedValueOnce(new TypeError('network down'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    const saved = { ...HELD, ability: { ...HELD.ability, id: sent(0).operation_id } };
+    mocks.fetchAbilities.mockResolvedValue(menu(landed ? { version: 2, abilities: [saved] } : {}));
+    await user.click(await screen.findByRole('button', { name: 'Show what was saved' }));
+    if (landed) {
+      // Leaving the filled form open would invite a second copy.
+      expect(await screen.findByText(/^Recorded/)).toBeInTheDocument();
+      expect(screen.queryByRole('form')).toBeNull();
+    } else {
+      expect(await screen.findByText(/^Showing what is saved now/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Reason')).toHaveValue('Earned');
+      expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    }
+  });
+
+  it('never previews an ability another tab removed as a new one', async () => {
+    const user = userEvent.setup();
+    mocks.fetchAbilities.mockResolvedValue(menu({ abilities: [HELD] }));
+    render(<DmMenu id="c" onExit={vi.fn()} />);
+    await user.click(await screen.findByRole('button', { name: 'Edit Scar' }));
+    await user.type(screen.getByLabelText('Reason for the change'), 'typo');
+    mocks.mutateAbility.mockResolvedValue({
+      outcome: 'conflict',
+      differences: [],
+      view: menu({ version: 2 }),
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await screen.findByText(/Another tab removed this ability/);
+    const [, before, after] = mocks.abilityPreview.mock.lastCall as [unknown, unknown[], unknown[]];
+    expect(after).toEqual(before);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
   });
 
   it('cannot save what it cannot preview', async () => {

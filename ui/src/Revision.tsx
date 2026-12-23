@@ -23,7 +23,7 @@ import {
 } from "./api";
 import { newDecisionId, signed } from "./log";
 import { Sheet } from "./Sheet";
-import { SheetDiffTable, withoutWhy } from "./VersionFlag";
+import { SheetDiffTable } from "./VersionFlag";
 import { Wizard } from "./Wizard";
 
 function message(e: unknown): string {
@@ -618,9 +618,7 @@ export function RevisionHistory({ id }: { id: string }) {
               )}
               <ChoiceChanges changes={detail.changes} />
               <SheetDiffTable
-                differences={
-                  detail.ability ? withoutWhy(detail.deltas) : detail.deltas
-                }
+                differences={detail.deltas}
                 oldHeading="Before"
                 newHeading={detail.ability ? "After" : "Candidate"}
               />
@@ -631,7 +629,7 @@ export function RevisionHistory({ id }: { id: string }) {
                     with it:
                   </p>
                   <SheetDiffTable
-                    differences={withoutWhy(detail.ability.recalculated)}
+                    differences={detail.ability.recalculated}
                     oldHeading="Saved"
                     newHeading="Recalculated"
                   />

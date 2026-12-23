@@ -1344,6 +1344,7 @@ li.option-group-heading {
   min-width: 0;
 }
 .dm-modifier > button { align-self: end; margin-bottom: 0.75rem; }
+.dm-fields { border: 0; margin: 0; padding: 0; min-width: 0; }
 .dm-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
 .dm-preview { border-top: 1px solid var(--line); margin-top: 1rem; }
 
@@ -1352,3 +1353,9 @@ li.option-group-heading {
 .sheet-abilities .sheet-entry dt { color: var(--ink); font-weight: 700; }
 .sheet-abilities .sheet-entry dd { max-width: none; text-align: left; }
 .sheet-abilities .sheet-value { font-weight: 400; }
+
+/* Attack lines are the longest values here; keep their words whole. */
+@media (min-width: 601px) {
+  .dm-menu .version-diff th:nth-child(2),
+  .dm-menu .version-diff th:nth-child(3) { width: 24%; }
+}

@@ -287,8 +287,7 @@ impl Pf2eState {
             .skill_resolution()
             .trained
             .iter()
-            .any(|(id, _)| id == skill)
-            || self.dm.trained.iter().any(|id| id == skill);
+            .any(|(id, _)| id == skill);
         let mut rank = if trained {
             Proficiency::Trained
         } else {
@@ -297,6 +296,11 @@ impl Pf2eState {
         for inc in self.skill_increases.iter().filter(|s| *s == skill) {
             let _ = inc;
             rank = rank.next();
+        }
+        // "At least trained", judged last: an increase the build already
+        // spent on this skill must not stack on top of DM training.
+        if self.dm.trained.iter().any(|id| id == skill) {
+            rank = rank.max(Proficiency::Trained);
         }
         rank
     }

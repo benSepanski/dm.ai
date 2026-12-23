@@ -19,7 +19,7 @@ import type {
 import { abilityPreview, initEngine } from './engine';
 import { newDecisionId, signed } from './log';
 import { ABILITY_SECTION } from './Sheet';
-import { SheetDiffTable, withoutWhy } from './VersionFlag';
+import { SheetDiffTable } from './VersionFlag';
 
 // The server enforces these; the form only explains them early.
 const NAME_MAX = 120;
@@ -151,6 +151,9 @@ function listAfter(view: AbilityMenuView, action: AbilityAction): DmAbility[] {
     return now.filter((a) => a.id !== action.id);
   }
   const before = action.kind === 'edit' ? now.find((a) => a.id === action.id) : undefined;
+  if (action.kind === 'edit' && before === undefined) {
+    return now; // Another tab removed it; an edit never brings it back.
+  }
   const grants: AbilityGrant[] = action.ability.grants.map((content) => {
     const shipped = view.grants.find((o) => o.content === content);
     const kept = before?.grants.find((g) => g.content === content);
@@ -359,10 +362,23 @@ export function DmMenu({ id, onExit }: { id: string; onExit: () => void }) {
             onClick={() => {
               fetchAbilities(id)
                 .then((v) => {
+                  const request = uncertain.current;
+                  const has = (wanted: string) =>
+                    v.abilities.some((a) => a.ability.id === wanted);
+                  // An ability is filed under the operation that added it.
+                  const landed =
+                    (request?.action.kind === 'add' && has(request.operation_id)) ||
+                    (request?.action.kind === 'remove' && !has(request.action.id));
                   uncertain.current = null;
                   setUnsettled(false);
                   setView(v);
-                  setError('Showing what is saved now. Check it before saving again.');
+                  setError(null);
+                  if (landed) {
+                    setForm(null);
+                    setNotice('Recorded. The save had gone through.');
+                  } else {
+                    setError('Showing what is saved now. Check it before saving again.');
+                  }
                 })
                 .catch((e: unknown) => setError(message(e)));
             }}
@@ -380,6 +396,7 @@ export function DmMenu({ id, onExit }: { id: string; onExit: () => void }) {
           problems={problems}
           waiting={waiting}
           busy={busy}
+          locked={busy || unsettled}
           differences={preview !== null && 'differences' in preview ? preview.differences : null}
           onChange={setForm}
           onCancel={() => open(null)}
@@ -405,7 +422,7 @@ export function DmMenu({ id, onExit }: { id: string; onExit: () => void }) {
             <p>{listed[i]?.value}</p>
             {listed[i]?.detail != null && <p className="dm-text">{listed[i].detail}</p>}
             <p className="dm-reason">Reason: {reason}</p>
-            {view.blocked == null && form === null && (
+            {view.blocked == null && !unsettled && form === null && (
               <div className="dm-actions">
                 <button
                   type="button"
@@ -426,7 +443,7 @@ export function DmMenu({ id, onExit }: { id: string; onExit: () => void }) {
           </li>
         ))}
       </ul>
-      {view.blocked == null && form === null && (
+      {view.blocked == null && !unsettled && form === null && (
         <button ref={addButton} type="button" className="confirm" onClick={() => open(EMPTY)}>
           Add DM ability
         </button>
@@ -441,6 +458,7 @@ function AbilityForm({
   problems,
   waiting,
   busy,
+  locked,
   differences,
   onChange,
   onCancel,
@@ -451,6 +469,9 @@ function AbilityForm({
   problems: Record<string, string>;
   waiting: string[];
   busy: boolean;
+  /** While a save is under way or unsettled, what is on screen must stay
+   * what was sent. */
+  locked: boolean;
   differences: SheetDiff[] | null;
   onChange: (form: Form) => void;
   onCancel: () => void;
@@ -498,6 +519,7 @@ function AbilityForm({
       <h2 ref={heading} tabIndex={-1}>
         {title}
       </h2>
+      <fieldset className="dm-fields" disabled={locked}>
       {!form.removing && (
         <>
           <label>
@@ -649,6 +671,8 @@ function AbilityForm({
         </label>
       )}
 
+      </fieldset>
+
       <Differences removing={form.removing} differences={differences} recalculated={view.recalculated} />
 
       {waiting.length > 0 && (
@@ -702,7 +726,7 @@ function Differences({
       {values.length === 0 ? (
         <p>No number on the sheet will change.</p>
       ) : (
-        <SheetDiffTable differences={withoutWhy(values)} oldHeading="Now" newHeading="After saving" />
+        <SheetDiffTable differences={values} oldHeading="Now" newHeading="After saving" />
       )}
       {own.length > 0 && (
         <>
@@ -722,7 +746,7 @@ function Differences({
             These saved values were already out of date. Saving also recalculates them; the ability
             did not change them.
           </p>
-          <SheetDiffTable differences={withoutWhy(recalculated)} oldHeading="Saved" newHeading="Recalculated" />
+          <SheetDiffTable differences={recalculated} oldHeading="Saved" newHeading="Recalculated" />
         </>
       )}
     </section>

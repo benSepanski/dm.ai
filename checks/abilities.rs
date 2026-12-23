@@ -1035,3 +1035,275 @@ fn malformed_ability_data_is_reported_and_limits_are_not_judged_on_load() {
         );
     }
 }
+
+// ---- Found by the independent review -------------------------------------
+
+/// A build may be trained in a skill only because it spent an increase
+/// there. Training from the DM, by any route, leaves that at trained.
+#[test]
+fn no_grant_ever_raises_a_skill_past_trained() {
+    let rs = ruleset("pf2e");
+    let (_, _, base) = builds().pop().expect("the level 3 Fighter comes last");
+    let slot = "pf2e.level.3.skill-increase";
+    let engine = rs.engine();
+    let mut open = base.clone();
+    let spent = open.iter().position(|d| d.slot.as_str() == slot).unwrap();
+    open.truncate(spent);
+    let mut tried = 0;
+    let view = engine.project(&open, &[]).unwrap();
+    let options: Vec<String> = view
+        .steps
+        .iter()
+        .flat_map(|s| &s.slots)
+        .find(|s| s.id.as_str() == slot)
+        .unwrap()
+        .options
+        .iter()
+        .filter(|o| o.available)
+        .map(|o| o.id.to_string())
+        .collect();
+    for skill in options {
+        let log = choose(&rs, &open, slot, &skill);
+        let plain = engine.sheet(&log, &[]).unwrap();
+        for o in engine.grant_options().iter().filter(|o| o.calculated) {
+            let with = engine
+                .sheet(&log, &[granting("Gift", &[&o.content])])
+                .unwrap();
+            for e in &with
+                .sections
+                .iter()
+                .find(|s| s.title == "Skills")
+                .unwrap()
+                .entries
+            {
+                let before = plain.entry("Skills", &e.label).unwrap();
+                let detail = e.detail.as_deref().unwrap_or_default();
+                let was = before.detail.as_deref().unwrap_or_default();
+                assert!(
+                    !detail.contains("expert") || was.contains("expert"),
+                    "{} raised {} from '{was}' to '{detail}'",
+                    o.name,
+                    e.label
+                );
+                if !was.contains("untrained") {
+                    assert_eq!(before, e, "{}: already trained, so nothing moves", o.name);
+                }
+                tried += 1;
+            }
+        }
+    }
+    assert!(tried > 1_000, "only {tried} combinations");
+}
+
+#[test]
+fn a_feat_the_build_chose_is_never_called_unapplied() {
+    let mut seen = 0;
+    for (name, rs, log) in builds() {
+        let engine = rs.engine();
+        for o in engine
+            .grant_options()
+            .iter()
+            .filter(|o| !o.not_applied.is_empty())
+        {
+            let sheet = engine
+                .sheet(&log, &[granting("Gift", &[&o.content])])
+                .unwrap();
+            let e = sheet.entry(ABILITY_SECTION, "Gift").unwrap();
+            let own = e.value.contains("already chosen");
+            let told = e
+                .detail
+                .as_deref()
+                .unwrap_or_default()
+                .contains("not applied:");
+            assert_eq!(told, !own, "{name}: {}", o.name);
+            seen += usize::from(own);
+        }
+    }
+    assert!(seen > 0, "no build holds a feat with an unapplied part");
+}
+
+/// The rules part of an explanation does not add up to a changed value on
+/// its own, so every comparison table names the DM's part too.
+#[test]
+fn explanations_name_the_dm_part_in_every_comparison() {
+    let dir = tempfile::tempdir().unwrap();
+    let id = revisions::fixture(dir.path(), "pf2e", "torvald");
+    let rs = ruleset("pf2e");
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    save(
+        &c,
+        &s,
+        &rs,
+        &id,
+        "op",
+        add(&always("Hearty", "hit-points", 50), "Feast"),
+    );
+    let row = |rows: &Value| -> String {
+        rows.as_array()
+            .unwrap()
+            .iter()
+            .find(|d| d["label"] == "Hit Points")
+            .unwrap_or_else(|| panic!("{rows}"))["why"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let part = "DM: +50 Hit Points (Hearty)";
+    assert!(row(&revisions::detail(&c, &s, &id, 1)["deltas"]).contains(part));
+    let draft = leveling::start_level(&c, &s.url, &id);
+    let why = row(&draft["level_up"]["gains"]);
+    assert!(why.contains(part) && why.contains("class"), "{why}");
+}
+
+/// A clone holds its original's abilities but not their receipts.
+#[test]
+fn an_operation_id_reused_on_a_clone_is_refused() {
+    let dir = tempfile::tempdir().unwrap();
+    let id = revisions::fixture(dir.path(), "dnd5e", "ysolde-3");
+    let rs = ruleset("dnd5e");
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    save(&c, &s, &rs, &id, "op", add(&ability("Scar"), "r"));
+    let (code, clone) = leveling::post_json(
+        &c,
+        &s.url,
+        "/api/characters/clone",
+        json!({"request_id":"twin","source_id":id,"name":"Twin"}),
+    );
+    assert_eq!(code, 200, "{clone}");
+    let twin = clone["id"].as_str().unwrap();
+    let before = doc(dir.path(), twin);
+    let q = request(&rs, &menu(&c, &s, twin), "op", add(&ability("Other"), "r"));
+    let (code, answer) = post(&c, &s, twin, &q);
+    assert_eq!(code, 422, "{answer}");
+    assert_eq!(doc(dir.path(), twin), before);
+    drop(s);
+    let s = TestServer::spawn(dir.path());
+    let roster = leveling::get_json(&c, &s.url, "/api/roster");
+    assert_eq!(roster["problems"], json!([]));
+}
+
+#[test]
+fn an_unfinished_character_refuses_abilities() {
+    let dir = tempfile::tempdir().unwrap();
+    checks::declare_campaign(dir.path(), "pf2e");
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    let (_, draft) = leveling::post_json(&c, &s.url, "/api/characters", json!({"name":"Half"}));
+    let id = draft["id"].as_str().unwrap();
+    let before = doc(dir.path(), id);
+    let shown = menu(&c, &s, id);
+    assert!(shown["blocked"]
+        .as_str()
+        .unwrap()
+        .contains("isn't finished"));
+    let q = json!({"operation_id":"op","version":shown["version"],"seen":[],
+        "action":add(&ability("Early"), "r")});
+    let (code, answer) = post(&c, &s, id, &q);
+    assert_eq!(code, 422, "{answer}");
+    assert_eq!(doc(dir.path(), id), before);
+}
+
+/// A correction can take away the value a modifier applied to. The DM sees
+/// that before applying it, and the ability is kept.
+#[test]
+fn a_revision_shows_a_lost_modifier_target_before_apply() {
+    let dir = tempfile::tempdir().unwrap();
+    let id = revisions::fixture(dir.path(), "pf2e", "sylvenne-3");
+    let rs = ruleset("pf2e");
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    save(
+        &c,
+        &s,
+        &rs,
+        &id,
+        "op",
+        add(&always("Focus", "spell-dc", 2), "Relic"),
+    );
+    let mut v = revisions::view(&c, &s, &id);
+    revisions::apply(
+        &c,
+        &s,
+        &id,
+        &mut v,
+        "start",
+        json!({"kind":"start","level":1}),
+    );
+    revisions::apply(
+        &c,
+        &s,
+        &id,
+        &mut v,
+        "class",
+        json!({"kind":"confirm","decision":{"id":"class","slot":"pf2e.class",
+            "selection":{"kind":"option","value":"class.fighter"},"source":"player"}}),
+    );
+    let row = v["deltas"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["section"] == ABILITY_SECTION)
+        .unwrap_or_else(|| panic!("{}", v["deltas"]));
+    assert_eq!(row["old"], "+2 Spell DC");
+    assert!(
+        row["new"].as_str().unwrap().contains("not applied"),
+        "{row}"
+    );
+    assert_eq!(
+        doc(dir.path(), &id)["abilities"][0]["ability"]["name"],
+        "Focus"
+    );
+}
+
+/// Granted first, then picked at level-up: it counts once throughout, and
+/// removing the ability leaves the player's pick.
+#[test]
+fn granted_then_chosen_counts_once_and_the_choice_outlives_the_grant() {
+    let dir = tempfile::tempdir().unwrap();
+    let id = revisions::fixture(dir.path(), "pf2e", "torvald");
+    let rs = ruleset("pf2e");
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    leveling::complete_level(&c, &s.url, &id);
+    let status = |of: &str| {
+        let sheet: SheetView =
+            serde_json::from_value(doc(dir.path(), &id)["sheet"].clone()).unwrap();
+        value(&sheet, ABILITY_SECTION, of).to_string()
+    };
+    // Whatever the next level will pick, granted beforehand.
+    let twin = tempfile::tempdir().unwrap();
+    checks::declare_campaign(twin.path(), "pf2e");
+    std::fs::create_dir_all(twin.path().join("characters")).unwrap();
+    let file = format!("characters/{id}.json");
+    std::fs::copy(dir.path().join(&file), twin.path().join(&file)).unwrap();
+    let ahead = TestServer::spawn(twin.path());
+    leveling::complete_level(&c, &ahead.url, &id);
+    let after = doc(twin.path(), &id);
+    let feat = after["log"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["slot"] == "pf2e.level.3.general-feat")
+        .unwrap()["selection"]["value"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    save(
+        &c,
+        &s,
+        &rs,
+        &id,
+        "op",
+        add(&granting("Gift", &[&feat]), "r"),
+    );
+    assert!(!status("Gift").contains("already chosen"));
+    leveling::complete_level(&c, &s.url, &id);
+    assert!(status("Gift").contains("already chosen, counts once"));
+    let remove = json!({"kind":"remove","id":"op","change_reason":"r"});
+    save(&c, &s, &rs, &id, "gone", remove);
+    assert_eq!(doc(dir.path(), &id)["sheet"], after["sheet"]);
+    verify(dir.path());
+}

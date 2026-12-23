@@ -473,10 +473,16 @@ impl Dnd5eState {
     }
 
     pub fn effects(&self, data: &RulesData) -> Vec<Effect> {
-        self.active_feats(data)
-            .iter()
-            .filter_map(|(id, _)| data.feat(id))
-            .flat_map(|f| f.effects.iter().cloned())
+        let held = self.feats(data);
+        let held = held.iter().filter_map(|(id, _, _)| data.feat(id));
+        let granted = self.dm.feats.iter().filter_map(|id| data.feat(id));
+        held.flat_map(|f| f.effects.iter())
+            .chain(
+                granted
+                    .flat_map(|f| f.effects.iter())
+                    .filter(|e| crate::dm::sort_effect(e).is_ok()),
+            )
+            .cloned()
             .collect()
     }
 

@@ -29,7 +29,7 @@ pub fn save_target(ability: Ability) -> String {
 /// does not. The match is exhaustive on purpose: a new effect kind must be
 /// sorted before it compiles.
 #[deny(clippy::wildcard_enum_match_arm)]
-fn sort_effect(effect: &Effect) -> Result<(), String> {
+pub(crate) fn sort_effect(effect: &Effect) -> Result<(), String> {
     match effect {
         Effect::InitiativeProficiency
         | Effect::RangedAttackBonus { .. }

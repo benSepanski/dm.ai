@@ -482,7 +482,9 @@ fn section<S>(
                 if !text.is_empty() {
                     lines.push(format!("• {name}: {text}"));
                 }
-                for reason in option.iter().flat_map(|o| &o.not_applied) {
+                // The build's own copy applies in full, choices included.
+                let own = (rules.held)(state, &g.content);
+                for reason in option.iter().filter(|_| !own).flat_map(|o| &o.not_applied) {
                     lines.push(format!("• {name}, not applied: {reason}"));
                 }
             }
@@ -500,5 +502,79 @@ fn section<S>(
     SheetSection {
         title: ABILITY_SECTION.into(),
         entries,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use types::AbilityModifier;
+
+    fn always(name: &str, target: &str, amount: i32) -> DmAbility {
+        DmAbility {
+            id: name.into(),
+            name: name.into(),
+            text: String::new(),
+            modifiers: vec![AbilityModifier {
+                target: target.into(),
+                amount,
+                situation: None,
+            }],
+            grants: Vec::new(),
+        }
+    }
+
+    /// Who is named on the one value of a sheet calculated by `derive`.
+    fn marked(abilities: &[DmAbility], derive: fn(&AbilityEffects) -> i32) -> Vec<String> {
+        let mut rules = AbilityRules::<()>::none();
+        rules.values = ["a", "b", "c"]
+            .map(|id| AdjustableValue {
+                target: AbilityTarget {
+                    id: id.into(),
+                    label: id.into(),
+                    group: String::new(),
+                },
+                shown_at: Vec::new(),
+            })
+            .into();
+        let sheet = sheet_with(&(), abilities, &rules, &|_, effects| SheetView {
+            name: String::new(),
+            summary: Vec::new(),
+            sections: vec![SheetSection {
+                title: "S".into(),
+                entries: vec![SheetEntry {
+                    label: "L".into(),
+                    value: derive(effects).to_string(),
+                    detail: None,
+                }],
+            }],
+            adjustments: Vec::new(),
+        });
+        sheet.adjustments.into_iter().map(|a| a.ability).collect()
+    }
+
+    #[test]
+    fn a_contribution_hidden_by_a_floor_is_still_named() {
+        // The boon changes nothing here: the curse holds the value at 1
+        // with or without it. Alone it would, so the reader is told.
+        let list = [always("Boon", "a", 2), always("Curse", "b", -99)];
+        let names = marked(&list, |e| (10 + e.amount("a") + e.amount("b")).max(1));
+        assert_eq!(names, ["Boon", "Curse"]);
+    }
+
+    #[test]
+    fn a_value_only_several_contributions_move_names_them_all() {
+        // Any two of three are enough, so no single one is ever decisive.
+        let list = ["a", "b", "c"].map(|t| always(t, t, 1));
+        let names = marked(&list, |e| {
+            i32::from(e.amount("a") + e.amount("b") + e.amount("c") >= 2)
+        });
+        assert_eq!(names, ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn a_contribution_that_does_nothing_is_not_named() {
+        let list = [always("Boon", "a", 2), always("Elsewhere", "b", 2)];
+        assert_eq!(marked(&list, |e| e.amount("a")), ["Boon"]);
     }
 }

@@ -23,7 +23,7 @@ pub fn log(name: &str) -> Vec<Decision> {
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
-fn choose(rs: &Rs, log: &[Decision], slot: &str, option: &str) -> Vec<Decision> {
+pub fn choose(rs: &Rs, log: &[Decision], slot: &str, option: &str) -> Vec<Decision> {
     let input = DecisionInput {
         id: types::DecisionId::new(format!("choose-{slot}")),
         slot: SlotId::new(slot),

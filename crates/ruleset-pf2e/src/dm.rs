@@ -138,7 +138,9 @@ pub(crate) fn overlay(state: &Pf2eState, data: &RulesData, effects: &AbilityEffe
             match effect {
                 // Fixed training is "at least trained", never a second
                 // grant that would earn a replacement pick.
-                Effect::GrantSkills { skills, .. } => dm.trained.extend(skills.iter().cloned()),
+                Effect::GrantSkills { skills, .. } => dm
+                    .trained
+                    .extend(skills.iter().filter(|s| !state.is_trained(s)).cloned()),
                 Effect::GrantLore { name: lore } => {
                     if !out.lores.iter().any(|(l, _)| l == lore) {
                         out.lores.push((lore.clone(), name.to_string()));

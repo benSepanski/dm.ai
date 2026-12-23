@@ -157,12 +157,21 @@ test('borrowed magic says what is calculated, survives a level-up and adds no ch
     await expect(page.getByText('Shown as text; the app calculates nothing for it.').first()).toBeVisible();
     await save(page);
     await expect(page.getByTestId('dm-ability')).toContainText('(as text)');
+
+    // The menu says when something is both chosen and granted.
+    await begin(page, 'Again', 'Already has it');
+    await find.fill('sudden charge');
+    await page.getByRole('button', { name: 'Grant Sudden Charge' }).click();
+    await expect(page.getByRole('region', { name: 'What will change' })).toContainText('already chosen, counts once');
+    await page.getByRole('button', { name: 'Cancel' }).click();
     await back(page);
     expect(await value(page, 'Skills', 'Arcana')).not.toBe(arcana);
 
     await page.getByRole('button', { name: 'Level up to 2' }).click();
     await expect(page.locator('.wizard')).toBeVisible();
-    await expect(page.locator('.level-gains')).not.toContainText('Borrowed magic');
+    // Named where it is part of a value, never listed as something gained.
+    await expect(page.locator('.level-gains')).toContainText('DM: Arcana training (Borrowed magic)');
+    await expect(page.locator('.level-gains')).not.toContainText('DM abilities');
     await expect(page.locator('.wizard-side')).toContainText('Borrowed magic');
     await expect(page.locator('.wizard').getByRole('button', { name: /DM/ })).toHaveCount(0);
     // The menu still reads, and says why it cannot change anything.
@@ -181,6 +190,8 @@ test('an open revision blocks changes until it is canceled', async ({ page }) =>
     await page.goto(`${s.url}/#/c/hero/edit`);
     await page.getByRole('button', { name: 'Edit creation' }).click();
     await page.getByRole('button', { name: 'Reopen and continue' }).click();
+    await expect(page.locator('.wizard')).toBeVisible();
+    await expect(page.getByRole('button', { name: /DM/ })).toHaveCount(0);
     await page.getByRole('button', { name: '← Playable sheet' }).click();
     await openMenu(page);
     await expect(page.getByRole('alert')).toContainText('build revision is open');
