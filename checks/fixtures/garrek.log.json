@@ -113,6 +113,16 @@
     "order": 10
   },
   {
+    "id": "qb.pf2e.skills.heritage-choice",
+    "slot": "pf2e.skills.heritage-choice",
+    "selection": {
+      "kind": "option",
+      "value": "skill.diplomacy"
+    },
+    "source": "suggested",
+    "order": 11
+  },
+  {
     "id": "qb.pf2e.skills.class-choice",
     "slot": "pf2e.skills.class-choice",
     "selection": {
@@ -120,7 +130,7 @@
       "value": "skill.athletics"
     },
     "source": "suggested",
-    "order": 11
+    "order": 12
   },
   {
     "id": "qb.pf2e.skills.trained",
@@ -132,16 +142,6 @@
         "skill.medicine",
         "skill.survival"
       ]
-    },
-    "source": "suggested",
-    "order": 12
-  },
-  {
-    "id": "qb.pf2e.skills.heritage-choice",
-    "slot": "pf2e.skills.heritage-choice",
-    "selection": {
-      "kind": "option",
-      "value": "skill.diplomacy"
     },
     "source": "suggested",
     "order": 13

@@ -141,7 +141,7 @@
         {
           "label": "Medicine",
           "value": "+5",
-          "detail": "3 trained + 2 Wis · from Skilled Human heritage"
+          "detail": "3 trained + 2 Wis · from Skilled Human"
         },
         {
           "label": "Nature",
@@ -194,11 +194,6 @@
           "detail": "You become trained in one skill of your choice. At 5th level, you become an expert in that skill."
         },
         {
-          "label": "Cooperative Nature",
-          "value": "ancestry feat",
-          "detail": "The short human life span lends perspective on teamwork. You gain a +4 circumstance bonus on checks to Aid."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -209,6 +204,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Cooperative Nature",
+          "value": "ancestry feat",
+          "detail": "The short human life span lends perspective on teamwork. You gain a +4 circumstance bonus on checks to Aid."
+        },
+        {
           "label": "Point Blank Stance",
           "value": "class feat",
           "detail": "While in this stance, you take no penalty from the volley trait, and ranged weapons without the volley trait deal +2 circumstance damage against targets within the weapon's first range increment."
@@ -216,7 +216,7 @@
         {
           "label": "Survey Wildlife",
           "value": "skill feat — Hunter",
-          "detail": "You stalked and took down animals and other creatures of the wild."
+          "detail": "You can spend 10 minutes assessing the area around you to find out what creatures are nearby, based on nests, scat, and marks on vegetation. Attempt a Survival check against a GM-determined DC; on a success you can attempt a Recall Knowledge check with a –2 penalty to learn more about the creatures (no penalty if you're a master in Survival)."
         }
       ]
     },

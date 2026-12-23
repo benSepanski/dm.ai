@@ -194,11 +194,6 @@
           "detail": "You gain cold resistance equal to half your level (minimum 1), and you treat environmental cold effects as if they were one step less extreme."
         },
         {
-          "label": "Unwavering Mien",
-          "value": "ancestry feat",
-          "detail": "Your mystic control is difficult to disrupt. Reduce the duration of mental effects on you by 1 round (a 1-round effect is negated). You still get a saving throw against sleep effects even when asleep, and improve their outcome by one degree."
-        },
-        {
           "label": "Arcane Spellcasting",
           "value": "Wizard feature",
           "detail": "You cast spells of the arcane tradition using the Cast a Spell activity. At 1st level you can prepare two 1st-rank spells and five cantrips each morning from your spellbook, plus one extra curriculum cantrip and one extra curriculum spell of each rank you can cast from your arcane school."
@@ -224,6 +219,16 @@
           "detail": "Your spellbook contains your choice of 10 arcane cantrips and five 1st-rank arcane spells, plus two more 1st-rank spells added from your school's curriculum."
         },
         {
+          "label": "Unwavering Mien",
+          "value": "ancestry feat",
+          "detail": "Your mystic control is difficult to disrupt. Reduce the duration of mental effects on you by 1 round (a 1-round effect is negated). You still get a saving throw against sleep effects even when asleep, and improve their outcome by one degree."
+        },
+        {
+          "label": "Specialty Crafting (Woodworking)",
+          "value": "skill feat — Artisan",
+          "detail": "Your training focused on Crafting one particular kind of item, such as blacksmithing, tailoring, or woodworking. Select one such specialty; you gain a +1 circumstance bonus to Crafting checks to Craft items of that type (+2 if you're a master in Crafting). If it's unclear whether the specialty applies, the GM decides."
+        },
+        {
           "label": "Conceal Spell",
           "value": "class feat (level 2)",
           "detail": "Spellshape. If your next action is to Cast a Spell, the spell gains the subtle trait, hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting. The spell doesn't gain the subtle trait if it comes from a magic item."
@@ -237,11 +242,6 @@
           "label": "Fleet",
           "value": "general feat (level 3)",
           "detail": "You move more quickly on foot. Your Speed increases by 5 feet."
-        },
-        {
-          "label": "Specialty Crafting",
-          "value": "skill feat — Artisan",
-          "detail": "You trained in a specific artisanal craft — perhaps as a blacksmith's apprentice toiling over the forge."
         }
       ]
     },

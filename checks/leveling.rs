@@ -92,3 +92,70 @@ fn capture_characters_of_this_release() {
         std::fs::write(path, serde_json::to_string(&body).unwrap() + "\n").unwrap();
     }
 }
+
+/// Every character the last release made still opens at its level. No number
+/// on its sheet drops, and nothing it lists by name goes missing.
+#[test]
+fn characters_of_the_last_release_open() {
+    let mut problems = Vec::new();
+    let mut opened = 0;
+    for (system, version) in [("pf2e", "pf2e-pc.0.4.0"), ("dnd5e", "dnd5e-srd.0.2.0")] {
+        let rs = ah::ruleset(system);
+        let path = checks::workspace_root()
+            .join("checks/fixtures/compat")
+            .join(version)
+            .join("builds.json");
+        let saved: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for b in saved["builds"].as_array().unwrap() {
+            let log: Vec<types::Decision> = serde_json::from_value(b["log"].clone()).unwrap();
+            let old: types::SheetView = serde_json::from_value(b["sheet"].clone()).unwrap();
+            let new = match rs.engine().sheet(&log, &[]) {
+                Ok(s) => s,
+                Err(e) => {
+                    problems.push(format!("{} does not open: {e}", b["name"]));
+                    continue;
+                }
+            };
+            opened += 1;
+            for section in &old.sections {
+                let now = new.sections.iter().find(|s| s.title == section.title);
+                for was in &section.entries {
+                    // A label may gain what was chosen: "Canny Acumen (Reflex)".
+                    let is = now.and_then(|s| {
+                        s.entries.iter().find(|e| {
+                            e.label
+                                .strip_prefix(&was.label)
+                                .is_some_and(|rest| rest.is_empty() || rest.starts_with(" ("))
+                        })
+                    });
+                    let place = format!("{} · {} · {}", b["name"], section.title, was.label);
+                    match is {
+                        None => problems.push(format!("{place}: gone (was {})", was.value)),
+                        Some(is) => {
+                            if let (Some(a), Some(z)) = (number(&was.value), number(&is.value)) {
+                                if z < a {
+                                    problems
+                                        .push(format!("{place}: {} -> {}", was.value, is.value));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(opened >= 50, "only {opened} saved characters were read");
+    assert!(problems.is_empty(), "{}", problems.join("\n"));
+}
+
+/// The number a sheet value starts with: "+7 · 1d8+4" is 7.
+fn number(value: &str) -> Option<i64> {
+    let digits: String = value
+        .chars()
+        .enumerate()
+        .take_while(|(i, c)| c.is_ascii_digit() || (*i == 0 && matches!(c, '+' | '-')))
+        .map(|(_, c)| c)
+        .collect();
+    digits.parse().ok()
+}

@@ -186,7 +186,7 @@ fn brannock_log(engine: &Dnd5eEngine) -> Vec<Decision> {
 fn embedded_data_parses_and_the_engine_constructs() {
     let data = crate::embedded_data().expect("embedded data parses");
     assert_eq!(data.manifest.system, "dnd5e");
-    assert_eq!(data.manifest.version, "dnd5e-srd.0.2.0");
+    assert_eq!(data.manifest.version, "dnd5e-srd.0.3.0");
     assert_eq!(data.max_advancement_level(), 3);
     assert_eq!(data.subclass_levels(), vec![3]);
     let rs = crate::embedded();
@@ -762,7 +762,11 @@ fn the_human_cannot_double_up_on_the_backgrounds_feat_or_skills() {
         savage.unavailable_reason.as_deref(),
         Some("already granted by Soldier")
     );
-    // The feat still applies (the log is honest) and the checklist flags it.
+    // Picked first, both stay in the log and the checklist flags them once
+    // the background grants the same.
+    let mut log = Vec::new();
+    confirm(&engine, &mut log, SLOT_CLASS, one("class.fighter"));
+    confirm(&engine, &mut log, SLOT_SPECIES, one("species.human"));
     confirm(
         &engine,
         &mut log,
@@ -774,6 +778,12 @@ fn the_human_cannot_double_up_on_the_backgrounds_feat_or_skills() {
         &mut log,
         SLOT_SPECIES_SKILL,
         one("skill.athletics"),
+    );
+    confirm(
+        &engine,
+        &mut log,
+        SLOT_BACKGROUND,
+        one("background.soldier"),
     );
     let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {

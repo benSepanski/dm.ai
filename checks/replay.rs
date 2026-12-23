@@ -1293,12 +1293,7 @@ fn golden_krivvy_goblin_grant_ownership() {
     assert_entry(sheet, "Skills", "Thievery", "+6");
     assert_entry(sheet, "Skills", "Society", "+3");
     let state = engine.fold(&log).unwrap();
-    let resolution = state.skill_resolution();
-    let (_, owner) = resolution
-        .trained
-        .iter()
-        .find(|(id, _)| id == "skill.thievery")
-        .expect("thievery trained");
+    let owner = &state.build.skills["skill.thievery"].source;
     assert!(owner.contains("Street Urchin"), "owner: {owner}");
     // Shortsword: finesse, Dex +3 > Str +2 -> +8 to hit, Str to damage.
     assert_entry(sheet, "Attacks", "Shortsword", "+8 · 1d6 P+2");
@@ -2094,6 +2089,13 @@ fn sylvenne_log(engine: &ruleset_pf2e::Pf2eEngine) -> Vec<Decision> {
         n,
         "pf2e.background",
         one("background.artisan"),
+    );
+    confirm(
+        engine,
+        &mut log,
+        n,
+        "pf2e.background.choice.1",
+        one("pick:Woodworking"),
     );
     confirm(
         engine,

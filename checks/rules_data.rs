@@ -448,16 +448,16 @@ fn name_pools_cover_every_shipped_ancestry_and_species() {
 /// defines every level through the shipped cap (the ruleset's integrity
 /// check refuses otherwise — asserted here as data facts), fixed features
 /// are records with namespaced IDs, a caster's slot table reaches the cap,
-/// and the level-3 world's cap is exactly 3.
+/// and each class stops exactly where it should.
 #[test]
 fn advancement_tables_reach_the_shipped_cap() {
     let data = checks::load_rules_data();
-    let cap = data.max_advancement_level();
-    assert_eq!(
-        cap, 3,
-        "the level-3 world: every class advances to exactly 3"
-    );
     for class in &data.classes {
+        let cap = match class.id.as_str() {
+            "class.fighter" => 20,
+            "class.wizard" => 3,
+            other => panic!("{other}: say what level it reaches"),
+        };
         let levels: Vec<u32> = class.advancement.iter().map(|a| a.level).collect();
         assert_eq!(
             levels,

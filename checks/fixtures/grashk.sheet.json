@@ -199,11 +199,6 @@
           "detail": "You are part of an orc community that participates in ritual scarification or tattooing, and the marks on your skin show your exceptional hardiness and vitality. You gain 12 Hit Points from your ancestry instead of 10. You also gain the Diehard feat."
         },
         {
-          "label": "Iron Fists",
-          "value": "ancestry feat",
-          "detail": "Your fists have been forged by battle, your naturally tough skin and dense bone further hardened by conflict. Your fist unarmed attacks no longer have the nonlethal trait and gain the shove weapon trait."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -214,6 +209,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Iron Fists",
+          "value": "ancestry feat",
+          "detail": "Your fists have been forged by battle, your naturally tough skin and dense bone further hardened by conflict. Your fist unarmed attacks no longer have the nonlethal trait and gain the shove weapon trait."
+        },
+        {
           "label": "Reactive Shield",
           "value": "class feat",
           "detail": "Trigger: an enemy hits you with a melee Strike. You can snap your shield into place just as you would take a blow: you immediately use the Raise a Shield action, gaining your shield's bonus to AC against the triggering attack."
@@ -221,7 +221,7 @@
         {
           "label": "Terrain Expertise (Underground)",
           "value": "skill feat — Miner",
-          "detail": "You worked deep underground, extracting ore and learning the dangers of the tunnels."
+          "detail": "Your experience navigating a certain type of terrain makes you supremely confident there. You gain a +1 circumstance bonus to Survival checks in one type of terrain, chosen when you select this feat: aquatic, arctic, desert, forest, mountain, plains, sky, swamp, or underground. You can select this feat more than once, choosing a different terrain each time."
         }
       ]
     },

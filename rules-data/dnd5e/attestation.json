@@ -1,6 +1,6 @@
 {
   "claims_full_breadth": false,
-  "generated": "2026-09-06",
+  "generated": "2026-12-23",
   "missing_from_data": {
     "armor": {
       "count": 0,
@@ -1723,7 +1723,7 @@
       "waiver": null
     }
   },
-  "rules_version": "dnd5e-srd.0.2.0",
+  "rules_version": "dnd5e-srd.0.3.0",
   "source": {
     "commit": "f1f5060fd975aa2ffc3e4b336560ded479934d80",
     "kind": "srd521-markdown",

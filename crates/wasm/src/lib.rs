@@ -63,7 +63,7 @@ fn handle(rs: &dyn Ruleset, request: EngineRequest) -> EngineResponse {
             }
         }
         EngineRequest::ValidateLevels { log } => {
-            match engine_core::revision::validate_levels(rs, &log, &[]) {
+            match engine_core::revision::validate_levels(rs, &log, &Default::default(), &[]) {
                 Ok(_) => EngineResponse::Valid,
                 Err(message) => EngineResponse::Error { message },
             }

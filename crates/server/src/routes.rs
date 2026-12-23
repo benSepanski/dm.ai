@@ -293,6 +293,7 @@ fn level_up_view(cx: &Ctx, loaded: &Loaded) -> Result<LevelUpView, Failure> {
         level,
         gains: sheet_diffs_explained(&loaded.sheet, &advance_sheet, &before_sheet),
         deltas: sheet_diffs_explained(&loaded.sheet, &full_sheet, &before_sheet),
+        notices: engine_core::revision::notices(cx.rs, prefix).map_err(Failure::Internal)?,
         pending: tail
             .iter()
             .filter_map(|d| cx.rs.engine().describe_decision(d))
@@ -317,7 +318,7 @@ fn next_level_for(cx: &Ctx, loaded: &Loaded, status: &VersionStatus) -> Option<u
 /// log against new data outside the resolution flow) — its stored sheet and
 /// flag arrive as `FlaggedDraft`.
 fn character_view(cx: &Ctx, loaded: &Loaded) -> Result<CharacterView, Failure> {
-    let status = status_for(cx.rs.engine(), cx.known, loaded);
+    let status = status_for(cx.rs, cx.known, loaded);
     Ok(match loaded.state {
         // A pending level rides beside the still-authoritative sheet; the
         // pin is current by construction (the level started under it and
@@ -358,9 +359,7 @@ fn guard_wizard_write(cx: &Ctx, loaded: &Loaded) -> Result<(), Failure> {
         && loaded.rules_version != cx.rs.rules_version()
     {
         return Err(Failure::VersionFlagged(Box::new(status_for(
-            cx.rs.engine(),
-            cx.known,
-            loaded,
+            cx.rs, cx.known, loaded,
         ))));
     }
     Ok(())
@@ -531,7 +530,7 @@ async fn roster(State(app): State<SharedApp>) -> Result<Json<RosterView>, Failur
                 },
                 DocState::Finalized => RosterCharacterState::Finalized,
             },
-            version: status_for(cx.rs.engine(), cx.known, c),
+            version: status_for(cx.rs, cx.known, c),
             revision_pending: c.revision.as_ref().map(|_| true),
         })
         .collect();
@@ -1047,7 +1046,7 @@ async fn level_up(
             draft: Box::new(draft_view(cx, &loaded)?),
         }));
     }
-    let status = status_for(cx.rs.engine(), cx.known, &loaded);
+    let status = status_for(cx.rs, cx.known, &loaded);
     if status != VersionStatus::Current {
         // Kept-old or otherwise non-current: the log cannot be extended
         // under today's data; resolve the flag first (kept-old characters
@@ -1768,7 +1767,7 @@ async fn clone_character(
         }
         Err(e) => return Err(e.into()),
     };
-    let status = status_for(cx.rs.engine(), cx.known, &source);
+    let status = status_for(cx.rs, cx.known, &source);
     if let VersionStatus::Unknown { pinned, .. } = &status {
         return Err(Failure::Unprocessable(format!(
             "'{}' is pinned to rules-data version '{pinned}', which this \
@@ -1920,7 +1919,7 @@ async fn version_repin(
             character: Box::new(character_view(cx, &loaded)?),
         }));
     }
-    let status = status_for(cx.rs.engine(), cx.known, &loaded);
+    let status = status_for(cx.rs, cx.known, &loaded);
     match &status {
         VersionStatus::OlderKnown {
             pinned,
@@ -1980,11 +1979,11 @@ async fn version_accept(
             character: Box::new(character_view(cx, &loaded)?),
         }));
     }
-    let status = status_for(cx.rs.engine(), cx.known, &loaded);
+    let status = status_for(cx.rs, cx.known, &loaded);
     match &status {
         VersionStatus::OlderKnown {
             pinned,
-            outcome: ReplayOutcome::Divergent { differences },
+            outcome: ReplayOutcome::Divergent { differences, .. },
             ..
         } => {
             let from = pinned.clone();
@@ -2055,7 +2054,7 @@ async fn version_keep_old(
             character: Box::new(character_view(cx, &loaded)?),
         }));
     }
-    let status = status_for(cx.rs.engine(), cx.known, &loaded);
+    let status = status_for(cx.rs, cx.known, &loaded);
     match &status {
         VersionStatus::OlderKnown {
             pinned, outcome, ..
@@ -2114,7 +2113,7 @@ async fn version_resolve_errors(
             character: Box::new(character_view(cx, &loaded)?),
         }));
     }
-    let status = status_for(cx.rs.engine(), cx.known, &loaded);
+    let status = status_for(cx.rs, cx.known, &loaded);
     match &status {
         VersionStatus::OlderKnown {
             pinned,

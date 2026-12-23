@@ -22,7 +22,12 @@ pub struct Engine<S> {
     new_state: Box<dyn Fn() -> S + Send + Sync>,
     sheet: SheetFn<S>,
     abilities: AbilityRules<S>,
+    titles: TitleFn<S>,
 }
+
+/// A card title that depends on the build, where the slot's own label is
+/// too general; `None` keeps the label.
+pub type TitleFn<S> = Box<dyn Fn(&S, &SlotId) -> Option<String> + Send + Sync>;
 
 /// Derive the sheet from the folded state plus DM ability effects. The
 /// state handed in is the build's own; a derivation that needs an adjusted
@@ -138,7 +143,14 @@ impl<S> Engine<S> {
             new_state,
             sheet,
             abilities,
+            titles: Box::new(|_, _| None),
         }
+    }
+
+    /// Title cards from the build (see [`TitleFn`]).
+    pub fn with_slot_titles(mut self, titles: TitleFn<S>) -> Self {
+        self.titles = titles;
+        self
     }
 
     fn registration(&self, slot: &SlotId) -> Option<&SlotRegistration<S>> {
@@ -190,11 +202,8 @@ impl<S> Engine<S> {
                         index,
                         slot: decision.slot.clone(),
                     })?;
-            if (reg.unlock)(&state) != Availability::Open {
-                return Err(error(
-                    "choice was not available at this point in the build".into(),
-                ));
-            }
+            // Whether the choice would be offered today is not asked: a
+            // changed rule must never strand a saved character.
             (reg.apply)(&mut state, decision).map_err(|e| error(e.message))?;
         }
         Ok(state)
@@ -331,7 +340,7 @@ impl<S> Engine<S> {
                 .or_default()
                 .push(SlotView {
                     id: reg.id.clone(),
-                    label: reg.label.clone(),
+                    label: (self.titles)(&state, &reg.id).unwrap_or_else(|| reg.label.clone()),
                     kind,
                     presentation_hint: (reg.presentation_hint)(&state),
                     locked_reason,
@@ -471,12 +480,48 @@ impl<S> Engine<S> {
                 });
             }
         }
+        self.offered(reg, &state, &input.selection)
+            .map_err(|message| EngineError::InvalidDecision {
+                index: log.len(),
+                slot: input.slot.clone(),
+                message,
+            })?;
         let mut new_log = log.to_vec();
         let order = new_log.len() as u32;
         new_log.push(input.into_decision(order));
         // Structural validation is the fold accepting the new log.
         self.fold(&new_log)?;
         Ok(AppendOutcome::Appended(new_log))
+    }
+
+    /// The one door for eligibility: whatever a card shows as unavailable,
+    /// or does not show, cannot be added. Replay never asks.
+    fn offered(
+        &self,
+        reg: &SlotRegistration<S>,
+        state: &S,
+        selection: &Selection,
+    ) -> Result<(), String> {
+        let ids: &[OptionId] = match selection {
+            Selection::Option(id) => std::slice::from_ref(id),
+            Selection::Options(ids) => ids,
+            Selection::Text(_) | Selection::Rolled(_) => return Ok(()),
+        };
+        if ids.is_empty() {
+            return Ok(());
+        }
+        let options = (reg.options)(state);
+        for id in ids {
+            match options.iter().find(|o| o.id == *id) {
+                Some(o) if o.available => {}
+                Some(o) => {
+                    let reason = o.unavailable_reason.as_deref().unwrap_or("not allowed");
+                    return Err(format!("'{}' is not available: {reason}", o.label));
+                }
+                None => return Err(format!("'{id}' is not offered here")),
+            }
+        }
+        Ok(())
     }
 
     /// Replace a slot's decision atomically: cascade-clear the old decision

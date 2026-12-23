@@ -47,7 +47,13 @@ pub enum ReplayOutcome {
     Identical,
     /// The replayed sheet differs; every differing value listed old → new.
     /// The stored sheet is untouched until an explicit accept.
-    Divergent { differences: Vec<SheetDiff> },
+    Divergent {
+        differences: Vec<SheetDiff>,
+        /// Missing choices, picks today's rules would refuse and answers
+        /// nothing asks for. The character keeps them all; none blocks.
+        #[serde(default)]
+        notices: Vec<String>,
+    },
     /// The log no longer replays — a decision is invalid under current
     /// data. Accept is unavailable; the failing decision is named.
     ReplayError {

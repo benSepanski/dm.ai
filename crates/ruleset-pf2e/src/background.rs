@@ -7,9 +7,10 @@ use engine_core::{ApplyError, Availability, SlotRegistration};
 use types::{OptionId, OptionView, SlotId, SlotViewKind, StepId};
 
 use crate::data::{BackgroundRecord, RulesData};
+use crate::followups::dependents;
 use crate::mechanics::{
     attribute_options, describe_selection, illegal, incomplete, lore_name_from_text, sel_attribute,
-    sel_single, sel_text, Pf2eState, SkillGrant, SLOT_BACKGROUND, SLOT_BACKGROUND_BOOST_CHOICE,
+    sel_single, sel_text, Pf2eState, SLOT_BACKGROUND, SLOT_BACKGROUND_BOOST_CHOICE,
     SLOT_BACKGROUND_BOOST_FREE, SLOT_BACKGROUND_LORE, SLOT_BACKGROUND_SKILL,
 };
 
@@ -53,12 +54,16 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
         presentation_hint: Box::new(|_| None),
         kind: Box::new(|_| SlotViewKind::Single),
         unlock: Box::new(|_| Availability::Open),
-        dependents: vec![
-            SlotId::new(SLOT_BACKGROUND_BOOST_CHOICE),
-            SlotId::new(SLOT_BACKGROUND_BOOST_FREE),
-            SlotId::new(SLOT_BACKGROUND_SKILL),
-            SlotId::new(SLOT_BACKGROUND_LORE),
-        ],
+        dependents: [
+            vec![
+                SlotId::new(SLOT_BACKGROUND_BOOST_CHOICE),
+                SlotId::new(SLOT_BACKGROUND_BOOST_FREE),
+                SlotId::new(SLOT_BACKGROUND_SKILL),
+                SlotId::new(SLOT_BACKGROUND_LORE),
+            ],
+            dependents(SLOT_BACKGROUND),
+        ]
+        .concat(),
         options: Box::new(move |_| {
             d.backgrounds
                 .iter()
@@ -115,25 +120,6 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 .background(id.as_str())
                 .ok_or_else(|| ApplyError::new(format!("unknown background '{id}'")))?;
             state.background = Some(record.id.clone());
-            // Canonical precedence: the background grant goes first in the
-            // grant list regardless of log order, so collisions resolve
-            // deterministically. (Insert, not push.) An empty skill means
-            // the training comes from the sub-choice slot instead.
-            if !record.skill.is_empty() {
-                state.skill_grants.insert(
-                    0,
-                    SkillGrant {
-                        skill: record.skill.clone(),
-                        source: format!("Background: {}", record.name),
-                    },
-                );
-            }
-            // A player-named Lore lands via the text sub-choice slot.
-            if !record.lore.is_empty() && !record.lore_player_named {
-                state
-                    .lores
-                    .push((record.lore.clone(), format!("Background: {}", record.name)));
-            }
             Ok(())
         }),
         validate: Box::new(|state, _| {
@@ -313,7 +299,8 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 Availability::Hidden
             }
         }),
-        dependents: vec![],
+        // A background whose feat follows the skill changes with it.
+        dependents: dependents(SLOT_BACKGROUND),
         options: Box::new(move |state| {
             let Some(b) = background_with_skill_choice(&d, state) else {
                 return vec![];
@@ -344,13 +331,6 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 )));
             }
             state.background_skill_choice = Some(id.as_str().to_string());
-            state.skill_grants.insert(
-                0,
-                SkillGrant {
-                    skill: id.as_str().to_string(),
-                    source: format!("Background: {}", record.name),
-                },
-            );
             Ok(())
         }),
         validate: Box::new(move |state, decision| {
@@ -392,15 +372,13 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
         dependents: vec![],
         options: Box::new(|_| vec![]),
         apply: Box::new(move |state, decision| {
-            let Some(record) = background_with_player_lore(&d_apply, state) else {
+            if background_with_player_lore(&d_apply, state).is_none() {
                 return Err(ApplyError::new(
                     "the chosen background has no player-named Lore",
                 ));
-            };
-            let lore = lore_name_from_text(sel_text(&decision.selection)?)?;
-            state
-                .lores
-                .push((lore, format!("Background: {}", record.name)));
+            }
+            state.background_lore_choice =
+                Some(lore_name_from_text(sel_text(&decision.selection)?)?);
             Ok(())
         }),
         validate: Box::new(move |state, decision| {

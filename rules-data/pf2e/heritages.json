@@ -258,7 +258,11 @@
       {
         "type": "choose_skills",
         "count": 1,
-        "source_label": "Skilled Human heritage"
+        "source_label": "Skilled Human heritage",
+        "rank": {
+          "1": "trained",
+          "5": "expert"
+        }
       }
     ],
     "source": {

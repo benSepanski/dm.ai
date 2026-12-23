@@ -199,11 +199,6 @@
           "detail": "You see all colors as brighter, hear all sounds as richer, and smell all scents with incredible detail. You gain a special sense: imprecise scent with a range of 30 feet, letting you use your sense of smell to determine the exact location of a creature. You also gain a +2 circumstance bonus to Perception checks to locate an undetected creature within the range of your scent."
         },
         {
-          "label": "Gnome Obsession",
-          "value": "ancestry feat",
-          "detail": "You might have a flighty nature, but when a topic captures your attention, you dive into it headfirst. You gain the Additional Lore feat and the Assurance feat for the chosen Lore. As gnome obsessions can come and go quickly, you can retrain Gnome Obsession to a different Lore subcategory in 1 day of downtime."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -214,6 +209,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Gnome Obsession (Clockwork Lore)",
+          "value": "ancestry feat",
+          "detail": "You might have a flighty nature, but when a topic captures your attention, you dive into it headfirst. You gain the Additional Lore feat and the Assurance feat for the chosen Lore. As gnome obsessions can come and go quickly, you can retrain Gnome Obsession to a different Lore subcategory in 1 day of downtime."
+        },
+        {
           "label": "Combat Assessment",
           "value": "class feat",
           "detail": "Make a melee Strike. On a hit, you immediately attempt a check to Recall Knowledge about the target (+2 circumstance bonus on a critical hit). The target is then temporarily immune to Combat Assessment for 1 day."
@@ -221,7 +221,7 @@
         {
           "label": "Hobnobber",
           "value": "skill feat — Barkeep",
-          "detail": "You ran or tended a tavern, pouring drinks, breaking up brawls, and hearing everyone's stories."
+          "detail": "You are skilled at learning information through conversation. The Gather Information exploration activity takes you half as long as normal. If you're a master in Diplomacy, a critical failure to Gather Information becomes a failure instead."
         }
       ]
     },
@@ -274,14 +274,14 @@
           "detail": null
         },
         {
-          "label": "Clockwork Lore",
-          "value": "trained",
-          "detail": "Gnome Obsession"
-        },
-        {
           "label": "Alcohol Lore",
           "value": "trained",
           "detail": "Background: Barkeep"
+        },
+        {
+          "label": "Clockwork Lore",
+          "value": "trained",
+          "detail": "Gnome Obsession"
         }
       ]
     }

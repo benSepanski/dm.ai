@@ -1,6 +1,6 @@
 {
   "claims_full_breadth": true,
-  "generated": "2026-09-05",
+  "generated": "2026-12-23",
   "missing_from_data": {
     "ancestries": {
       "count": 0,
@@ -996,7 +996,7 @@
         "attacks",
         "defenses"
       ],
-      "file_hash": "8090ed1d450f3b12b7cf0ca73cf3c671fc71cd28fe0e13addf6bab6ffc463b43",
+      "file_hash": "cb390b0c44c8e9ffc1af40c02b299397fbfcbb0d5075dd2d7da2b640f4da925c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1012,7 +1012,7 @@
         "attacks",
         "defenses"
       ],
-      "file_hash": "b47ef30d356052d1ce4456635d9b5e78741cd0d2241faddf30fb06d04002e543",
+      "file_hash": "f8a7eb92d76292ddc1f3adb08b33e2ae841917f2f4b4e58dc04dfb5ce0172b1d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1025,7 +1025,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "a87fd13758de2e990162d449ae7ec2c2e6bcb1baa61c20c3e1129b774c3bd362",
+      "file_hash": "503a29cc350f698235f75ce2de6ba3501a613be02a498d777e5b828387a44979",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1038,7 +1038,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d17d51ce9d4d17cd6240bde288a6878e268ad58f3f1f778c85f30d7a59d045a2",
+      "file_hash": "2802548a24c0b44ff22ec5654b3cdb24d78d3d26d8a9aac376b5b11267477f3a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1064,7 +1064,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "6d8b23df897dcc6dafe453db84fe1f8f27a46b2c5aa759955fdce313e3658f0c",
+      "file_hash": "69ca379f0e7540ee6c16beb0749ada5792cdcac45cff698eecd59fc3b7792544",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1090,7 +1090,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "835738c7e752d3761de5d693d5e9cb6144ed9bb0c4f48ce011315cb51ec17d97",
+      "file_hash": "7b6cad66f032a394f3b9bb34aae2824cdb7b12b98b8e5d9bf7fdd7e6a765c436",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1168,7 +1168,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "3ce6ac6b6d2aa4049522d013486b58814e3fa7b6327ca06a2caaa9499d300822",
+      "file_hash": "25bf9c6907f8f672e7ae94cd8bf9d9efa18feede55ad43741307a4ca48a5430b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1181,7 +1181,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d207efbb3cc701462c16e1861d00cfecb5c1c1e04ce33b49736ca13bd7e27627",
+      "file_hash": "b48c53d556728e69ec84489a117a0d905583c15f3bf723255fc0e4665e6241d1",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1311,7 +1311,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "f19c5fa65a13733d3c76aa23a48d52f8911dbc3bcf5ff1f2b5660f00ee4b836b",
+      "file_hash": "a553cf06e658c6fb99a6e376d999df84fa28eaed6d8c2f18bce68b583c87d0c2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1389,7 +1389,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "17e5bbb35d81c0a872ad3404ca971933cb969fe9b013a37638191b372ce11514",
+      "file_hash": "3f021850660169888b4d619d794eeb30fbacd79c52a5e9353dcadd78ea0457dd",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1454,7 +1454,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "4b608915c00c71f27dcff5cd9236f6312e0447776a2aae84abe4c8532942170f",
+      "file_hash": "6a263ef06a5e5d8e420549abbd7a9c6247c0899f1f24b558cfcff54fea172e20",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1506,7 +1506,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "6e03073e7ea201b5abf09e25c3988bb6d922d900948cfb4ac1052501c693b0b6",
+      "file_hash": "7f38ca9512f425ec7d1352089278e32aa89caaf6289c90fce57aee01cfeff610",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1610,7 +1610,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "4991d03e638f5ef677bdbda45f2434cb93d066b557868429835c2a06bea9c836",
+      "file_hash": "1c76650c7ce53be1f1cc1e0aea069a967375e28fe49319f3f04ae43ba2d895c8",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1636,7 +1636,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "101067fcdf821ad251bf09afa003b5996c56febf08026e4819f160521956a2ca",
+      "file_hash": "2497cd49474a26e823d0f2d153c6b604b01eac9d17227e49a6109c92fe50636a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1727,7 +1727,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "58df64244bcf4d42456c887db6fedabe39fd4844f4ea86249372dd2302f4dfa5",
+      "file_hash": "c09c590d7d19180de8f35da29aa14957cd71eaa2534a11c4361b762284a230a5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1792,7 +1792,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "60e8104054282daa83e3d28bd196e2df7ee5865ae673d711113e1a96f507115c",
+      "file_hash": "ae4133edf9e88080f504c825ef9a83255b952e7171cc6664c634b39241989993",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1844,7 +1844,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "9551e609f66fdd97a024f3a1c516c54433fba9ba5e89a9322d5caaf8e0be4495",
+      "file_hash": "9cfeeb1bb0035cabe87f80de5e1ccd3b7971003b66159fa5b22ce2851fd0c960",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1883,7 +1883,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "de8d3ffbfba7695c4ea72d52281cc01deb47794c067a82e8a87f2e31db8556a0",
+      "file_hash": "ce9047dd690ab2f7d79703d0fa56d688c148bb95462c0828ed6bdee360dfca1b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2166,7 +2166,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "aea625bc76b7425f91ba06b0edc5223f0be6dfc44257c27a689cb7b53dc53f45",
+      "file_hash": "22879cafd283a677767594c60bdda9fdb44b2424f8151c638018dc42f06a0434",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2179,7 +2179,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d4433e93d5680afd85acf69fe755dbc336d5451c1bea56d996e2d9fe621a4cb6",
+      "file_hash": "f53cd12c00c253cf900e1490d6294748dd22b81a642e68315d59a27e3048bdef",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2205,7 +2205,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "c95a9c767cadca301e6989f4e622731e4d9fb65e7fec90a3a201e540ca41bb9c",
+      "file_hash": "117c5f9766e7f81c51e703b768e022f7cab6996a4ab1600f7dad74ce2e1654f5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2348,7 +2348,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "80b5f932bf8d6f886aa11f5e2c6043ac53dd9c782cf1960d1509c78fa46d63f9",
+      "file_hash": "ccd89ad331d2b37c423dbc9249b74f770d5b3bcb91ed183ecd7b15ac70afbe78",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2361,7 +2361,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "35dd314910122ba2051b4279f90cdcdcea19584e7a8090dcb577eb175971d4f5",
+      "file_hash": "8e23bf2b1911cb3aeb2c53a5d5582b15798ed97e63b9d3b7e8b4f55b46c5d94b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2374,7 +2374,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "99be68f2385f0fa8a91816a3bb603b8e6841f1c56ef7b357302fb9e96890ad1b",
+      "file_hash": "a17990413a220bbe54e2a9ccaae6f38a8c8f14a6a978130df4faab17e155f31d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2387,7 +2387,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "26aa69ed1be60fe9af77a1551b76b486a457ab46d7d1750fd23ed69708abf206",
+      "file_hash": "cd4b00eb646e329bc5954ca142825af58aaac5c7d96b4412110031fff665edd8",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2400,7 +2400,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "e8eb5dac61eea21d0f1cb67911c6c10f2da5ba56f9c18a356fa009151c2a02b1",
+      "file_hash": "6eddb65af18d2f41c37dda9c4e59ba74ac2001249607555ca52219a5cfd59db5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2413,7 +2413,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "99709b644c2246dba71c1eb426adaf3e01fe56ebe13e24cdad43a2166b09d579",
+      "file_hash": "40793600eb0826c49878a607cdda82e1f086202af6b7e2f4b1c14664e7ec1aae",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2426,7 +2426,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "fcf6b2c2d92be9948738e355ae1e3f1a5883bdc6928996d2e89f549407c258d4",
+      "file_hash": "e84708539d782ee699ebef23351918e0e0e304ba78d508cf060e5d98e9fee1e7",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2439,7 +2439,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "445ba041e4651a536495e3a338ae4c233b33ebb71770614fba44139ce15151dd",
+      "file_hash": "decad53e486543bd8acf93b480a7efb767841660d05365eba902cbbe9c8614df",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2452,7 +2452,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "26ca9b02dd2c26397ce4af0b03271c837ab9b9e661db7ac18e272eac35c7c2a2",
+      "file_hash": "a3a1ad159a4d571a66a9b663f7cc523baaefd8cc91efc35f86320993cc53b810",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2465,7 +2465,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "729e6e86215b1c1c8d2a70b66f5cf212fc598d7c5e86d9c3120e23e95350e78f",
+      "file_hash": "94234b50b2887c1a2b59c16f85e3be4282b05af57029a502df1a2cc769efadfe",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2478,7 +2478,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "b29230a04aaa631ad1ed997b23905d0bd3da31f5375e5856dc288b8e32141950",
+      "file_hash": "888f023473f609150e28458442a45216c569c2fd39b8c5dfc7e069e0275dc67f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2491,7 +2491,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "8eb0606e5a8e12527e1565df5c248c79606f112d1098d936f343ffe3c0acf846",
+      "file_hash": "254709b2059af7ceb7e9a89cd2ff5ff0cfc7dc0b85de4b1481ef6172e0bd53a6",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2504,7 +2504,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d7bfd841ffd0d1737dc58d35fe3f024d2b5bc73c8d43df3446079348fc375c3c",
+      "file_hash": "9164355ce9e8667d1e00859bd2c602bf31dc9a9076f1a0ef7afe1e7c3f21be9c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2517,7 +2517,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "8f4db51f9fa6368710ac64f1730f8ebfc5418be4e1ef1a52d8771287646f5fb5",
+      "file_hash": "1001519ba2ba96c6483be460f0d1c60e9d7a61023ce39d5b933f22f345b6d468",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2530,7 +2530,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "045d7ed00e8ff950654350e3622bde07a9b964713d6328ad15dee575a32d839f",
+      "file_hash": "af8a5171bda5049f8dc4d39d5a0e4ff676f99792c13047ef912350a6047fa3fe",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2543,7 +2543,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "aff224d615a4422a7099cc0f785619d0d321e884095a0cd9b0c5ddd7d97893c4",
+      "file_hash": "72d698dabfb00861c41a441e6a082c1e58575bcde0acf3fe7dfad119c6c56d63",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2556,7 +2556,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "c47bf16d1a65761dadab52c2f3bac9bc40e126430587f7f99adfdb874b1bb22a",
+      "file_hash": "cf8ff09bd92713ac032ced189e985043d5ff272060e743b623512fe6c238f1c3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2569,7 +2569,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "6506201a691829544fbbd43acbe16716c1167622b9de19d830ca68578445dd31",
+      "file_hash": "8ef524bc9c39dcee53de16c58173dc06dec6fc933148cad0863b5886de1c2376",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2582,7 +2582,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "e7cbaa7cd7e4e62f683b3131b02267cb323ba880f34f210e12d5b341003a3f33",
+      "file_hash": "137946d67d6f3a29d21cf65ca25b640ae4fb64320c32963e02ad516238ac31a5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2595,7 +2595,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "88c9a13c425cf7038a860f7c5fbead64a200856eec8a8e2a1b8d10e9953769c0",
+      "file_hash": "b6526aafe27257bb3dd6ba659b281a2d352f7e4a99d4ec2d70f7421759079eaa",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2608,7 +2608,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "b5b237846edb9c8873105ffee551efb7de1c1ffc54bcddf9dfa15c98f99187f0",
+      "file_hash": "8ce0bca9e29fa5e6fa02b8e273cf26490b17205f8fea7e9a160e48022ff44fe4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2621,7 +2621,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "4816aa22e6d17c14ee1a68e582cd748be77853f07fa0eea35e1537484e48b2c0",
+      "file_hash": "891c276ca40add79fa0cccf0c4478b0de541eefc6e552d4067183dae944cf8bd",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2634,7 +2634,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "110fdf21c1902e4faeaa8d5612731a454f8db163ad5979df27ef4bf2a16e5330",
+      "file_hash": "dba9ff63f72346daa679d11779efcaa27bb264daa7d9b9e3840cf27c99148b2c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2647,7 +2647,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "b1bbce950fa5301a323d228609f07e57c8dcba0366f882a4b6cb4ddd736926d5",
+      "file_hash": "295d6cf96a8ec8d652deb9e06cee7a8341c03e205723d9c82eb98fb541d9aa7c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2660,7 +2660,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "7b4bda406e75d6a6201c44ce4c76fa69e3e909c1a925ad56ade1e7c8e81d416b",
+      "file_hash": "b97f61d7c4a55d2bdee7826748265c100165a06cad01edaef29979bdbde5e953",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2673,7 +2673,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "e78de7ba27a73eba0bbeeece0f22b266b6ebdc9b9aa029e372a6829a742de2a0",
+      "file_hash": "4c1f25276d1999884574350bf5e7423e4cd95b9b5a49573a50ffc5c29259d6df",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2686,7 +2686,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "8ec3b475106a1c7f75b30ef26aed8cfd1a322c099f98f224acb1cdfb3ee6ee0b",
+      "file_hash": "f8637d3a7cf9ade0412dda4d077728fb25655c84d929c9c698f49d7835b2a31f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2699,7 +2699,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "cb113bdb8002ece5ea833cac1910c439cef616ab61c04a450cfbb8309b722be5",
+      "file_hash": "c4b57aa597fc569f73df09770c918758d49438d1054f054faae4d18fa39fb161",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2712,7 +2712,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "fb317722ccee3533fcd8a56d8e7b564c8be40fd1ff16d95bc82e9371dbb5da83",
+      "file_hash": "75328b9896734a553132fcba763a77b13fc899b239adb2c3fa5cc0aa32a34aeb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2725,7 +2725,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "a532507f5bd07645bf0898e9191d7cbc5d250b5d335a76fbdb30ef8b5e8c9c8d",
+      "file_hash": "4bc39b3855b78857e893108f8fa0db446c8578abf6ec7f0a9abeeabb08e70951",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2738,7 +2738,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "34d04b27606ba8bad0636fe587d002ca4c05d8a0c83baf7d54e2d73fdcbd9815",
+      "file_hash": "712feb9e148f9f2fccac5765d11088d131d52ce9f5c2ebd1ab4fb27bc3b58eb0",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2751,7 +2751,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d7d1cf372bcb38d295427087c7b14ab79b52778bb7d6f42b3d7836cc25af003f",
+      "file_hash": "b080cf9fdf13303af7f81b314eb590a0ae0d3e0080d54f4adb29e29d35eb7489",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2764,7 +2764,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "410970e5dbf094d4c6622607abc4f2c2ff407c8ebf47220404ead81a9c2b582b",
+      "file_hash": "266e3db9cf88ed7db11eda88bfbfc3567d6e1be8e4fce2b88d4f164fec421120",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2777,7 +2777,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "f5571e15fa3d197d3594f3a121c76b836462c681830358119aecf499bb09f2e1",
+      "file_hash": "8bdc3df2adc6fdd69e3cf0b65edd2d042958958e8f5776478dea98fc84d65f87",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2790,7 +2790,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "9fafaf683b8229b1a90631f5486a867bf4ee43ebf0147a3d7174dfb96873a04a",
+      "file_hash": "8d12b0a1e02afe5d5c1fc726af3cca7c5c2cd4bea827cfa150a925d90ec9d307",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2803,7 +2803,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "8d774e1bb110f97fd9f21e42e497891078d72b8dc9efa17afac30d853e214d77",
+      "file_hash": "7c8c5631ab81078a224f963eb259fd8aa911b66bfb96cab812b5ed80dbe791a4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2816,7 +2816,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "fb7afa993ce0734f44c159859e052ad88638846a8f21b7df2946d84071d57da3",
+      "file_hash": "2dda4485075412e13200c43b9e0d6ddff60babaa0afb6e9a233368f88cb9af17",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2829,7 +2829,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "3ab74a666f840d310133a5c46b77869b99453bcfbeecab3d9933a22869044f16",
+      "file_hash": "9043e12edf0d668d5cfee1e2fbb37551ab4a7d44ecc5f5f35fdb0588a88e028b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2842,7 +2842,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d6c7fa0ed5ec7220b0c6ef0a176d59a6eea1e92773baf80e3f2caa2d57ff29f3",
+      "file_hash": "5b51e064d78a29110450303a3584add498ad819911a76df7fc2943e7549e39a4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2855,7 +2855,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "40e117f3672bd6abd086da99b2eefe7e88190b454ec40bd18e18dbdc7d52a7f1",
+      "file_hash": "6e94efe450fd758c2cbc6e98dda8d1db3660f59e9a26876eb2e3da9510086aa4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2868,7 +2868,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "e6ad8a74cf97843245598093ce99718afc5df968e5325a6ee69ed7a61ff1252f",
+      "file_hash": "9db099598bc5ce48b87dcd4c0116684076c930a7dabdd230e3e105c68bebef9d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2881,7 +2881,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "629185fbdc16416c0588abac220087405f1a3250da1a1b70f5dcb05966b2b26c",
+      "file_hash": "f3ee635b2de43d34af1a524c9fb67b336ecf911d6987404d815d8e0fa40b0028",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2894,7 +2894,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "75f6d2582f1a1ed94ef2b9dc6ff506513e904bf7eafb7183908312bfef300a52",
+      "file_hash": "7263ba26e23ec38df7be5d295c626a97d7024d7efaf5fa4630c9002c1881886a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2907,7 +2907,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "29700cdf8c1ba0b347a9a96c9146647d6ec983c3886a85892a579a55bf3298c7",
+      "file_hash": "a2f8d11839859d8bcfa0bd506be23997debd387507b91e72e2fbabd10154ed9d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2920,7 +2920,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "655ccf5ec2a1ca909b6e8bdb8b35060b78ba1514004c5e60db17d78dc51b77bd",
+      "file_hash": "3c163715c4b34ce82b0fb02e9aaf0de011ed8eba8bba5ba05fd75b0175063458",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2933,7 +2933,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "a639884ce98dd2f004a0aa59de6d00b24eaab495c443ea08c8a148d2a6ffa5dd",
+      "file_hash": "9446555d2d1f93c0528290312d94b2fe0d425d5c770fff9413ffdbc05f4f06c2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2946,7 +2946,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "8db786720d98de35cbd2f2099933a4b5564792f2eb9624b8f9005b65d2938286",
+      "file_hash": "9cedb589abcfdc79b96322dd01f037f374b6138bd3c0a3c47a8011791ca85f9c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2959,7 +2959,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d1ab29ab68b97c01f5100e2f62ade72830f8af78c5d465add8bd068ae7f54c8d",
+      "file_hash": "2595f5d99227c86a75e8bc7f1de686daa6e6329f3469ca82d4ae51a109d6313b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2972,7 +2972,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "bd52abc1390c13be753d8ad5e0de5be98c48251ccd6298feeb2a5f60d3dafe39",
+      "file_hash": "46b47a39e32bc76cb0aebb54f208b6b11d68333b24c6026629ea2254977f757c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2985,7 +2985,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "004fb733490c29fc4493ca3a560024adcad00c803ed82122ad7eea1707c76f90",
+      "file_hash": "21ac5a0b91961d04fc5474163e2b89611b2f064404761944059095ee76894aac",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2998,7 +2998,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "77e7aad107590acf43c5a36be08564f0fde096d51da4294cce6219f73e1d6f33",
+      "file_hash": "87f0bf457ebc6c3eb5a5e8bf7190cc621a7a3189829cb4f607d82b3cf252d305",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3011,7 +3011,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "f3823ab88f4edb49fd90a8be456da50ce39465bb7d0045155c15e608357159c3",
+      "file_hash": "a7cbc5b5e81da56f053e935c2d326fcb687c6c96da6071212ef1ec3a7caf537a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3024,7 +3024,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "68eb50524e6efba96e2931c1f6b7d0c90da1d1936e9a27f972bced8e55ef4e7e",
+      "file_hash": "234bf3603c4d0af46e6ebe53089e71e8fe7cc8363c9877870fe9d5d5272d6e26",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3037,7 +3037,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "65fc2aa199ec93cf829698601172405a1da7eaee38e2c84207c0f978007ce3ac",
+      "file_hash": "8cad3a81e9e0f34ff43fb86250216a3d52b4da99c220f91c2f58dfb3bee202cb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3050,7 +3050,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "fc1a62c5b9973abfeb74b31abb7083a2bcfccd7249624f940bfcad88417f57b7",
+      "file_hash": "8b5b12314831ec5b74cde273a0966949fef9b715040c73f58889a6cb2383aefc",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3063,7 +3063,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "cdaa63048089787bf2eeb9bff483af429a8dc26ef9e84e591c51625adb3b0913",
+      "file_hash": "4c4da5b001311a69522f02e8960288122104b9443135a68dccbfcbc61fd5bd92",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3076,7 +3076,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "d333133202b55bf8c1bb78428134c186b96eafb7ed687e0c7eb2dc396600787a",
+      "file_hash": "cd1c2e9f3b9f441a28b6dfc913072ea5ff4ccf19f5f232fdd626db9cf9923ea9",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3089,7 +3089,7 @@
         "category",
         "prerequisites"
       ],
-      "file_hash": "237e48ce231f7f1671aefb5445684d58852bad85191f7670fd55e38ecfe701b4",
+      "file_hash": "90e664b695d72cce3a1ef6b95cc5d3f9416fa1f20304cc82a5722c33105113fb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4377,7 +4377,7 @@
         "existence",
         "name"
       ],
-      "file_hash": "9ca050ae9a3b90f4040d05bc1a606528351025cfff1ac4ea83dbce2cabe5c39c",
+      "file_hash": "ff5069fa3595b1674b2b73faf501aae61faa143d0743428bba6bc8ac82322008",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -6730,11 +6730,11 @@
       "waiver": null
     }
   },
-  "rules_version": "pf2e-pc.0.4.0",
-  "tool_version": "0.1.0",
+  "rules_version": "pf2e-pc.0.5.0",
   "source": {
     "kind": "foundry-pf2e",
-    "tag": "pf2e-8.4.1",
-    "sha256": "b0a649e6f9859350f7eca86e85082ac68b20309f4335c77bf6e1643aff009c8a"
-  }
+    "sha256": "b0a649e6f9859350f7eca86e85082ac68b20309f4335c77bf6e1643aff009c8a",
+    "tag": "pf2e-8.4.1"
+  },
+  "tool_version": "0.1.0"
 }

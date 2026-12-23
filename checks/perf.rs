@@ -242,12 +242,18 @@ fn revision_full_validation_with_thousand_sets_is_under_20ms() {
     let set = roll.last().unwrap().clone();
     roll.resize(1000, set);
     for _ in 0..5 {
-        engine_core::revision::validate_levels(rs.as_ref(), &log, &[]).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), &log, &Default::default(), &[])
+            .unwrap();
     }
     let start = std::time::Instant::now();
     for _ in 0..100 {
-        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log), &[])
-            .unwrap();
+        engine_core::revision::validate_levels(
+            rs.as_ref(),
+            std::hint::black_box(&log),
+            &Default::default(),
+            &[],
+        )
+        .unwrap();
     }
     let mean = start.elapsed() / 100;
     eprintln!("full validation and projection: {mean:?}");

@@ -204,11 +204,6 @@
           "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
         },
         {
-          "label": "Rock Runner",
-          "value": "ancestry feat",
-          "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -219,6 +214,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Rock Runner",
+          "value": "ancestry feat",
+          "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+        },
+        {
           "label": "Sudden Charge",
           "value": "class feat",
           "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
@@ -226,7 +226,7 @@
         {
           "label": "Intimidating Glare",
           "value": "skill feat — Warrior",
-          "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+          "detail": "You can Demoralize with a mere glare. When you do, Demoralize loses the auditory trait and gains the visual trait, and you don't take a penalty if the creature doesn't understand your language."
         }
       ]
     },

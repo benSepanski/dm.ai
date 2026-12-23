@@ -6,53 +6,26 @@ use std::sync::Arc;
 use engine_core::{ApplyError, Availability, SlotRegistration};
 use types::{OptionId, OptionView, SlotId, SlotViewKind, StepId};
 
-use crate::data::{AncestryFeatRecord, Effect, RulesData};
+use crate::catalog::{feat_options, feat_problem, language_options, unanswerable, Drawn, Pool};
+use crate::data::{HeritageRecord, RulesData};
+use crate::followups::dependents;
 use crate::mechanics::{
-    attribute_options, describe_selection, illegal, incomplete, lang_option_id, prereq_description,
-    prereq_unavailable, sel_attributes, sel_multi, sel_single, Pf2eState, SLOT_ANCESTRY,
-    SLOT_ANCESTRY_FEAT, SLOT_ANCESTRY_FREE_BOOSTS, SLOT_ANCESTRY_LANGUAGES, SLOT_FEAT_GENERAL_FEAT,
-    SLOT_FEAT_LORE, SLOT_FEAT_SKILLS, SLOT_HERITAGE, SLOT_HERITAGE_GENERAL_FEAT,
-    SLOT_HERITAGE_SKILLS, SLOT_NATURAL_AMBITION,
+    attribute_options, count_entries, describe_selection, illegal, incomplete, lang_option_id,
+    sel_attributes, sel_multi, sel_single, slot_level_languages, step_level, Pf2eState,
+    SLOT_ANCESTRY, SLOT_ANCESTRY_FEAT, SLOT_ANCESTRY_FREE_BOOSTS, SLOT_ANCESTRY_LANGUAGES,
+    SLOT_HERITAGE,
 };
 
 const STEP: &str = crate::mechanics::STEP_ANCESTRY;
 
-/// Empty-catalog choosers make the carrying option unpickable, uniformly.
-fn chooser_unavailable(data: &RulesData, effects: &[Effect]) -> Option<String> {
-    for e in effects {
-        if let Effect::ChooseFromCatalog { catalog, .. } = e {
-            let empty = match catalog.as_str() {
-                "general_feats" => data.general_feats.is_empty(),
-                "class_feats" => data.class_feats.is_empty(),
-                _ => true, // arcane_cantrips, multiclass_dedications, uncommon_weapons…
-            };
-            if empty {
-                return Some(format!(
-                    "requires a choice from '{}', which has no entries in this rules-data version",
-                    catalog.replace('_', " ")
-                ));
-            }
-        }
-    }
-    None
+/// The creation ancestry feat's pool.
+fn pool() -> Pool {
+    Pool::level(Drawn::Ancestry, 1)
 }
 
-/// Ancestry-feat catalog membership under the union rule: a feat is in
-/// the catalog when its key names the chosen ancestry, or the chosen
-/// heritage lists the key in feat_ancestries (versatile-heritage union).
-fn feat_in_catalog(data: &RulesData, state: &Pf2eState, feat: &AncestryFeatRecord) -> bool {
-    let Some(ancestry) = &state.ancestry else {
-        return false;
-    };
-    if &feat.ancestry == ancestry {
-        return true;
-    }
-    state
-        .heritage
-        .as_ref()
-        .and_then(|id| data.heritage(id))
-        .map(|h| h.feat_ancestries.contains(&feat.ancestry))
-        .unwrap_or(false)
+/// Why a heritage cannot be taken: a choice it asks for has nothing in it.
+fn heritage_problem(data: &RulesData, state: &Pf2eState, h: &HeritageRecord) -> Option<String> {
+    unanswerable(data, state, SLOT_HERITAGE, &h.effects, 1)
 }
 
 pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> {
@@ -153,6 +126,7 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
     // --- Heritage ---
     let d = data.clone();
     let d_apply = data.clone();
+    let d_val = data.clone();
     let d_desc = data.clone();
     regs.push(SlotRegistration::<Pf2eState> {
         id: SlotId::new(SLOT_HERITAGE),
@@ -167,14 +141,13 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 reason: "choose an ancestry first".into(),
             },
         }),
-        dependents: vec![
-            SlotId::new(SLOT_HERITAGE_SKILLS),
-            SlotId::new(SLOT_HERITAGE_GENERAL_FEAT),
-            // The ancestry-feat catalog derives from the heritage too
-            // (versatile-heritage union), so a heritage change clears it.
-            SlotId::new(SLOT_ANCESTRY_FEAT),
-            SlotId::new(SLOT_FEAT_LORE),
-        ],
+        // The ancestry-feat catalog derives from the heritage too
+        // (versatile-heritage union), so a heritage change clears it.
+        dependents: [
+            dependents(SLOT_HERITAGE),
+            vec![SlotId::new(SLOT_ANCESTRY_FEAT)],
+        ]
+        .concat(),
         options: Box::new(move |state| {
             let Some(ancestry) = &state.ancestry else {
                 return vec![];
@@ -185,7 +158,7 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 .iter()
                 .filter(|h| h.ancestry.as_ref() == Some(ancestry) || h.is_versatile())
                 .map(|h| {
-                    let unavailable = chooser_unavailable(&d, &h.effects);
+                    let unavailable = heritage_problem(&d, state, h);
                     OptionView {
                         id: OptionId::new(&h.id),
                         label: h.name.clone(),
@@ -204,58 +177,34 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
             let record = d_apply
                 .heritage(id.as_str())
                 .ok_or_else(|| ApplyError::new(format!("unknown heritage '{id}'")))?;
-            // A versatile heritage applies under any ancestry; a bound one
-            // only under its own.
-            if !record.is_versatile() && state.ancestry != record.ancestry {
-                return Err(ApplyError::new(format!(
-                    "heritage '{}' does not belong to the chosen ancestry",
-                    record.name
-                )));
-            }
-            if let Some(reason) = chooser_unavailable(&d_apply, &record.effects) {
-                return Err(ApplyError::new(format!(
-                    "'{}' is not available: {reason}",
-                    record.name
-                )));
-            }
             state.heritage = Some(record.id.clone());
-            // Fold grant effects exactly as feat apply does — a heritage's
-            // skill/Lore grants (Battle-Ready Orc) train on the sheet and
-            // feed the same collision/replacement machinery.
-            for e in &record.effects {
-                match e {
-                    Effect::GrantSkills {
-                        skills,
-                        source_label,
-                    } => {
-                        for s in skills {
-                            state.skill_grants.push(crate::mechanics::SkillGrant {
-                                skill: s.clone(),
-                                source: source_label.clone(),
-                            });
-                        }
-                    }
-                    Effect::GrantLore { name } => {
-                        state.lores.push((name.clone(), record.name.clone()));
-                    }
-                    _ => {}
-                }
-                state.effects.push(e.clone());
-            }
             Ok(())
         }),
-        validate: Box::new(|state, _| {
-            if state.ancestry.is_some() && state.heritage.is_none() {
-                vec![incomplete(
+        validate: Box::new(move |state, _| {
+            if state.ancestry.is_none() {
+                return vec![];
+            }
+            let Some(record) = state.heritage.as_ref().and_then(|id| d_val.heritage(id)) else {
+                return vec![incomplete(
                     SLOT_HERITAGE,
                     STEP,
                     "Heritage",
                     "Choose a heritage",
                     "from Ancestry",
-                )]
+                )];
+            };
+            let problem = if !record.is_versatile() && state.ancestry != record.ancestry {
+                Some("does not belong to the chosen ancestry".to_string())
             } else {
-                vec![]
-            }
+                heritage_problem(&d_val, state, record)
+            };
+            problem
+                .map(|reason| {
+                    let message = format!("{} is not allowed: {reason}", record.name);
+                    illegal(SLOT_HERITAGE, STEP, "Heritage", &message, "from Ancestry")
+                })
+                .into_iter()
+                .collect()
         }),
         meters: Box::new(|_, _| vec![]),
         describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
@@ -264,6 +213,7 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
     // --- Ancestry feat ---
     let d = data.clone();
     let d_apply = data.clone();
+    let d_val = data.clone();
     let d_desc = data.clone();
     regs.push(SlotRegistration::<Pf2eState> {
         id: SlotId::new(SLOT_ANCESTRY_FEAT),
@@ -278,94 +228,38 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                 reason: "choose an ancestry first".into(),
             },
         }),
-        dependents: vec![
-            SlotId::new(SLOT_FEAT_SKILLS),
-            SlotId::new(SLOT_FEAT_GENERAL_FEAT),
-            SlotId::new(SLOT_NATURAL_AMBITION),
-            SlotId::new(SLOT_FEAT_LORE),
-        ],
-        options: Box::new(move |state| {
-            if state.ancestry.is_none() {
-                return vec![];
-            };
-            d.ancestry_feats
-                .iter()
-                .filter(|f| f.level == 1 && feat_in_catalog(&d, state, f))
-                .map(|f| {
-                    let unavailable = prereq_unavailable(&d, &f.prerequisites, state)
-                        .or_else(|| chooser_unavailable(&d, &f.effects));
-                    let mut details = vec![f.text.clone()];
-                    for p in &f.prerequisites {
-                        details.push(format!("Prerequisite: {}", prereq_description(&d, p)));
-                    }
-                    OptionView {
-                        id: OptionId::new(&f.id),
-                        label: f.name.clone(),
-                        summary: String::new(),
-                        details,
-                        available: unavailable.is_none(),
-                        unavailable_reason: unavailable,
-                        group: None,
-                        badge: None,
-                    }
-                })
-                .collect()
-        }),
+        dependents: dependents(SLOT_ANCESTRY_FEAT),
+        options: Box::new(move |state| feat_options(&d, state, SLOT_ANCESTRY_FEAT, &pool())),
         apply: Box::new(move |state, decision| {
             let id = sel_single(&decision.selection)?;
             let record = d_apply
                 .ancestry_feat(id.as_str())
                 .ok_or_else(|| ApplyError::new(format!("unknown ancestry feat '{id}'")))?;
-            if !feat_in_catalog(&d_apply, state, record) {
-                return Err(ApplyError::new(format!(
-                    "feat '{}' is not in the feat catalog for the chosen \
-                     ancestry and heritage",
-                    record.name
-                )));
-            }
-            if let Some(reason) = prereq_unavailable(&d_apply, &record.prerequisites, state)
-                .or_else(|| chooser_unavailable(&d_apply, &record.effects))
-            {
-                return Err(ApplyError::new(format!(
-                    "'{}' is not available: {reason}",
-                    record.name
-                )));
-            }
             state.ancestry_feat = Some(record.id.clone());
-            for e in &record.effects {
-                match e {
-                    Effect::GrantSkills {
-                        skills,
-                        source_label,
-                    } => {
-                        for s in skills {
-                            state.skill_grants.push(crate::mechanics::SkillGrant {
-                                skill: s.clone(),
-                                source: source_label.clone(),
-                            });
-                        }
-                    }
-                    Effect::GrantLore { name } => {
-                        state.lores.push((name.clone(), record.name.clone()));
-                    }
-                    _ => {}
-                }
-                state.effects.push(e.clone());
-            }
             Ok(())
         }),
-        validate: Box::new(|state, _| {
-            if state.ancestry.is_some() && state.ancestry_feat.is_none() {
-                vec![incomplete(
-                    SLOT_ANCESTRY_FEAT,
+        validate: Box::new(move |state, _| {
+            if state.ancestry.is_none() {
+                return vec![];
+            }
+            let slot = SLOT_ANCESTRY_FEAT;
+            let feat = state.ancestry_feat.as_ref().and_then(|id| d_val.feat(id));
+            let Some(feat) = feat else {
+                return vec![incomplete(
+                    slot,
                     STEP,
                     "Ancestry feat",
                     "Choose a level-1 ancestry feat",
                     "from Ancestry",
-                )]
-            } else {
-                vec![]
-            }
+                )];
+            };
+            feat_problem(&d_val, state, slot, &feat, &pool())
+                .map(|reason| {
+                    let message = format!("{} is not allowed: {reason}", feat.name);
+                    illegal(slot, STEP, "Ancestry feat", &message, "from Ancestry")
+                })
+                .into_iter()
+                .collect()
         }),
         meters: Box::new(|_, _| vec![]),
         describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
@@ -503,42 +397,12 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
         }),
         dependents: vec![],
         options: Box::new(move |state| {
-            let Some(a) = state.ancestry.as_ref().and_then(|id| d_opts.ancestry(id)) else {
-                return vec![];
-            };
-            a.additional_languages
-                .iter()
-                .map(|lang| OptionView {
-                    id: OptionId::new(lang_option_id(lang)),
-                    label: lang.clone(),
-                    summary: String::new(),
-                    details: vec![],
-                    available: true,
-                    unavailable_reason: None,
-                    group: None,
-                    badge: None,
-                })
-                .collect()
+            let count = state.language_count();
+            language_options(&d_opts, state, &state.chosen_languages, count, false)
         }),
         apply: Box::new(move |state, decision| {
             let ids = sel_multi(&decision.selection)?;
-            let Some(a) = state.ancestry.as_ref().and_then(|id| d_apply.ancestry(id)) else {
-                return Err(ApplyError::new("choose an ancestry first"));
-            };
-            let mut chosen = Vec::new();
-            for id in ids {
-                let lang = a
-                    .additional_languages
-                    .iter()
-                    .find(|lang| lang_option_id(lang) == id.as_str())
-                    .ok_or_else(|| {
-                        ApplyError::new(format!(
-                            "'{id}' is not in this ancestry's additional languages"
-                        ))
-                    })?;
-                chosen.push(lang.clone());
-            }
-            state.chosen_languages = chosen;
+            state.chosen_languages = known_languages(&d_apply, ids)?;
             Ok(())
         }),
         validate: Box::new(move |state, decision| {
@@ -588,5 +452,89 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
         describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
     });
 
+    // --- Languages a level earns ---
+    for level in 2..=data.max_advancement_level() {
+        let (slot, step) = (slot_level_languages(level), step_level(level));
+        let (d, d_apply, d_desc) = (data.clone(), data.clone(), data.clone());
+        let (slot_v, step_v) = (slot.clone(), step.clone());
+        let earned = move |state: &Pf2eState| {
+            let earned = state.build.level_languages.get(&level);
+            earned.copied().unwrap_or(0)
+        };
+        regs.push(SlotRegistration::<Pf2eState> {
+            id: SlotId::new(&slot),
+            step: StepId::new(&step),
+            label: format!("New languages (level {level})"),
+            required: true,
+            presentation_hint: Box::new(|_| None),
+            kind: Box::new(move |state| SlotViewKind::Multi {
+                count: earned(state),
+            }),
+            unlock: Box::new(move |state| {
+                match earned(state) > 0 || state.level_languages.contains_key(&level) {
+                    true => Availability::Open,
+                    false => Availability::Hidden,
+                }
+            }),
+            dependents: vec![],
+            options: Box::new(move |state| {
+                let own = state.level_languages.get(&level);
+                let own = own.map_or(&[][..], Vec::as_slice);
+                language_options(&d, state, own, earned(state), false)
+            }),
+            apply: Box::new(move |state, decision| {
+                let ids = sel_multi(&decision.selection)?;
+                let languages = known_languages(&d_apply, ids)?;
+                state.level_languages.insert(level, languages);
+                Ok(())
+            }),
+            validate: Box::new(move |state, _| {
+                let own = state.level_languages.get(&level);
+                let own = own.map_or(&[][..], Vec::as_slice);
+                let mut out = count_entries(
+                    &slot_v,
+                    &step_v,
+                    "language",
+                    own.len(),
+                    earned(state) as usize,
+                    || format!("Level {level}"),
+                );
+                let elsewhere = state.level_languages.iter().filter(|(l, _)| **l != level);
+                let before: Vec<&String> = (state.chosen_languages.iter())
+                    .chain(&state.build.languages)
+                    .chain(elsewhere.flat_map(|(_, picked)| picked))
+                    .collect();
+                for (i, lang) in own.iter().enumerate() {
+                    if own[..i].contains(lang) || before.contains(&lang) {
+                        let message = format!("{lang} is already known");
+                        out.push(illegal(
+                            &slot_v,
+                            &step_v,
+                            "Extra languages",
+                            &message,
+                            &format!("from Level {level}"),
+                        ));
+                    }
+                }
+                out
+            }),
+            meters: Box::new(|_, _| vec![]),
+            describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
+        });
+    }
+
     regs
+}
+
+/// The names behind language option IDs.
+fn known_languages(data: &RulesData, ids: &[OptionId]) -> Result<Vec<String>, ApplyError> {
+    let all = data.languages();
+    ids.iter()
+        .map(|id| {
+            all.iter()
+                .find(|lang| lang_option_id(lang) == id.as_str())
+                .map(|lang| lang.to_string())
+                .ok_or_else(|| ApplyError::new(format!("unknown language '{id}'")))
+        })
+        .collect()
 }

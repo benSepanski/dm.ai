@@ -573,24 +573,16 @@ fn level_transitions_under_sigkill_are_prior_or_next_state() {
                 .collect();
             let Some(slot) = open.first() else { break };
             let slot_id = slot["id"].as_str().unwrap().to_string();
-            let o = slot["options"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|o| o["available"] == true)
-                .unwrap()["id"]
-                .as_str()
-                .unwrap()
-                .to_string();
+            let selection = leveling::first_selection(slot);
             n += 1;
-            let c = leveling::confirm_option(
+            let (_, c) = leveling::post_json(
                 &client,
                 &server.url,
-                &id,
-                draft["version"].as_u64().unwrap(),
-                &format!("fin-{cycle}-{n}"),
-                &slot_id,
-                &o,
+                &format!("/api/characters/{id}/confirm"),
+                json!({ "version": draft["version"], "decision": {
+                    "id": format!("fin-{cycle}-{n}"), "slot": slot_id,
+                    "selection": selection, "source": "player"
+                }}),
             );
             assert_eq!(c["outcome"], "confirmed", "{c}");
             draft = c["draft"].clone();

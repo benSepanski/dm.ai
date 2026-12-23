@@ -141,7 +141,7 @@ fn data_files() -> Vec<(&'static str, String)> {
         {
             "id": "feat.ancestry.human.skill-gate", "ancestry": "ancestry.human", "level": 1,
             "name": "Tumbling Tradition",
-            "prerequisites": [{ "kind": "trained_skill", "skill": "skill.acrobatics" }],
+            "prerequisites": [{ "kind": "rank", "of": "skill.acrobatics", "rank": "trained" }],
             "text": "Needs Acrobatics.", "effects": [], "source": src()
         },
         {
@@ -222,6 +222,7 @@ fn data_files() -> Vec<(&'static str, String)> {
             },
             "class_skill_choice": ["skill.acrobatics", "skill.athletics"],
             "additional_skills_base": 3, "features": [],
+            "skill_increase_limit": { "1": "expert", "7": "master", "15": "legendary" },
             "suggested_build": {
                 "description": "synthetic suggested build (integrity requires one per class)",
                 "entries": [
@@ -248,17 +249,17 @@ fn data_files() -> Vec<(&'static str, String)> {
         },
         {
             "id": "feat.general.assurance-gate", "name": "Assured Balance", "level": 1,
-            "prerequisites": [{ "kind": "trained_skill", "skill": "skill.acrobatics" }],
+            "prerequisites": [{ "kind": "rank", "of": "skill.acrobatics", "rank": "trained" }],
             "text": "Needs Acrobatics.", "effects": [], "source": src()
         },
         {
             "id": "feat.skill.battle-medicine", "name": "Battle Medicine", "level": 1,
-            "prerequisites": [{ "kind": "trained_skill", "skill": "skill.medicine" }],
+            "prerequisites": [{ "kind": "rank", "of": "skill.medicine", "rank": "trained" }],
             "text": "Patch up wounds, even in combat.", "effects": [], "source": src()
         },
         {
             "id": "feat.skill.assurance", "name": "Assurance", "level": 1,
-            "prerequisites": [{ "kind": "special", "text": "trained in at least one skill" }],
+            "prerequisites": [{ "kind": "rank", "of": "any-skill", "rank": "trained" }],
             "text": "Forgo rolling a chosen trained skill for 10 + proficiency.",
             "effects": [], "source": src()
         },
@@ -289,6 +290,14 @@ fn data_files() -> Vec<(&'static str, String)> {
             r#"{"spells": [], "theses": [], "schools": []}"#.to_string(),
         ),
     ]
+}
+
+/// The build's Lores as (name, source).
+fn lores(state: &crate::mechanics::Pf2eState) -> Vec<(&str, &str)> {
+    let lores = state.build.lores.iter();
+    lores
+        .map(|l| (l.name.as_str(), l.source.as_str()))
+        .collect()
 }
 
 fn data() -> RulesData {
@@ -513,7 +522,7 @@ fn versatile_heritage_applies_anywhere_bound_heritage_does_not() {
     )
     .unwrap_err()
     .to_string();
-    assert!(err.contains("does not belong"), "{err}");
+    assert!(err.contains("not offered here"), "{err}");
 }
 
 #[test]
@@ -536,7 +545,7 @@ fn ancestry_feat_catalog_becomes_the_union() {
     )
     .unwrap_err()
     .to_string();
-    assert!(err.contains("not in the feat catalog"), "{err}");
+    assert!(err.contains("not offered here"), "{err}");
 
     // With Aiuvarin: human ∪ aiuvarin ∪ elf (its feat_ancestries).
     confirm(
@@ -674,10 +683,7 @@ fn background_skill_subchoice_trains_and_steers_the_skill_feat() {
     )
     .unwrap_err()
     .to_string();
-    assert!(
-        err.contains("not one of the background's skill options"),
-        "{err}"
-    );
+    assert!(err.contains("not offered here"), "{err}");
     confirm(
         &engine,
         &mut log,
@@ -725,7 +731,8 @@ fn background_subchoice_clears_with_the_background() {
     assert!(cleared.is_empty(), "cascade must take the sub-choice too");
     let state = engine.fold(&cleared).unwrap();
     assert!(state.background_skill_choice.is_none());
-    assert!(state.skill_grants.is_empty());
+    assert!(state.background_skill(&data()).is_none());
+    assert!(state.build.skills.is_empty());
 }
 
 #[test]
@@ -755,13 +762,8 @@ fn a_grant_owns_its_skill_and_the_free_pick_rejudges_in_place() {
     // The grant owns Religion — attribution names Scholar, and the free
     // pick that duplicated it re-judges in its own slot, not a fresh one.
     let state = engine.fold(&log).unwrap();
-    let resolution = state.skill_resolution();
-    let (_, owner) = resolution
-        .trained
-        .iter()
-        .find(|(id, _)| id == "skill.religion")
-        .expect("religion trained");
-    assert_eq!(owner, "Background: Scholar");
+    let religion = state.build.skills.get("skill.religion");
+    assert_eq!(religion.expect("trained").source, "Background: Scholar");
     let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {
         e.slot.as_str() == SLOT_TRAINED_SKILLS
@@ -845,9 +847,8 @@ fn a_redundant_class_skill_converts_into_an_extra_free_pick() {
     // is legal per the printed rule — the class instead adds a free pick.
     confirm(&engine, &mut log, SLOT_CLASS_SKILL, one("skill.athletics"));
     let state = engine.fold(&log).unwrap();
-    let resolution = state.skill_resolution();
-    assert_eq!(resolution.extra_free_picks.len(), 1);
-    assert!(resolution.illegal_choice_dupes.is_empty());
+    assert_eq!(state.build.creation_extra.len(), 1);
+    assert!(state.build.duplicates.is_empty());
     let p = engine.project(&log, &[]).unwrap();
     let trained = slot_view(&p, SLOT_TRAINED_SKILLS).expect("trained slot open");
     // Fighter base 3 + Int 0 + 1 redundancy = 4 picks.
@@ -856,12 +857,8 @@ fn a_redundant_class_skill_converts_into_an_extra_free_pick() {
         types::SlotViewKind::Multi { count: 4 }
     ));
     // Attribution stays with the grant.
-    let (_, owner) = resolution
-        .trained
-        .iter()
-        .find(|(id, _)| id == "skill.athletics")
-        .expect("athletics trained");
-    assert_eq!(owner, "War-Taught Elf");
+    let athletics = state.build.skills.get("skill.athletics");
+    assert_eq!(athletics.expect("trained").source, "War-Taught Elf");
 }
 
 #[test]
@@ -892,10 +889,7 @@ fn player_named_background_lore_lands_trained() {
     // Sheet's lore section needs an ancestry; check the folded state instead.
     assert!(entry.is_none());
     let state = engine.fold(&log).unwrap();
-    assert_eq!(
-        state.lores,
-        vec![("Steppe Lore".to_string(), "Background: Nomad".to_string())]
-    );
+    assert_eq!(lores(&state), vec![("Steppe Lore", "Background: Nomad")]);
 }
 
 // ---- Skill-feat grants as resolvable IDs -------------------------------
@@ -992,14 +986,11 @@ fn choose_skills_from_subset_restricts_catalog_and_apply() {
     let err = try_confirm(&engine, &mut log, SLOT_FEAT_SKILLS, one("skill.acrobatics"))
         .unwrap_err()
         .to_string();
-    assert!(err.contains("not one of the skills"), "{err}");
+    assert!(err.contains("not offered here"), "{err}");
     confirm(&engine, &mut log, SLOT_FEAT_SKILLS, one("skill.athletics"));
     let state = engine.fold(&log).unwrap();
-    assert!(state
-        .skill_resolution()
-        .trained
-        .iter()
-        .any(|(id, source)| id == "skill.athletics" && source == "Hold Mark"));
+    let athletics = state.build.skills.get("skill.athletics");
+    assert_eq!(athletics.expect("trained").source, "Hold Mark");
 }
 
 #[test]
@@ -1022,10 +1013,7 @@ fn choose_lore_feat_opens_the_named_lore_slot() {
     }));
     confirm(&engine, &mut log, SLOT_FEAT_LORE, text("Baking"));
     let state = engine.fold(&log).unwrap();
-    assert_eq!(
-        state.lores,
-        vec![("Baking Lore".to_string(), "Consuming Obsession".to_string())]
-    );
+    assert_eq!(lores(&state), vec![("Baking Lore", "Consuming Obsession")]);
     // The named Lore dies with the feat.
     let cleared = engine
         .clear(&log, &SlotId::new(SLOT_ANCESTRY_FEAT))
@@ -1217,7 +1205,7 @@ fn canny_acumen_chooser_folds_the_picked_override() {
     )
     .unwrap_err()
     .to_string();
-    assert!(err.contains("not one of"), "{err}");
+    assert!(err.contains("not offered here"), "{err}");
 
     confirm(
         &engine,
@@ -1387,7 +1375,7 @@ fn language_count_tracks_int_and_bonuses() {
     )
     .unwrap_err()
     .to_string();
-    assert!(err.contains("additional languages"), "{err}");
+    assert!(err.contains("not offered here"), "{err}");
     confirm(
         &engine,
         &mut log,

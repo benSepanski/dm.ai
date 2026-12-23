@@ -172,6 +172,11 @@ pub trait Ruleset: Send + Sync {
     fn level_of(&self, log: &[Decision]) -> Result<u32, EngineError>;
     /// The level a finalized log can advance to next, if any.
     fn next_level(&self, log: &[Decision]) -> Result<Option<u32>, EngineError>;
+    /// The step that asks again for choices finished levels missed, when
+    /// the ruleset has one.
+    fn unfinished_step(&self) -> Option<StepId> {
+        None
+    }
     /// The advance slot for a level and its one option.
     fn advance_slot(&self, level: u32) -> SlotId;
     fn advance_option(&self, level: u32) -> OptionId;

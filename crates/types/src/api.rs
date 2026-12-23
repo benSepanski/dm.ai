@@ -53,6 +53,9 @@ pub struct LevelUpView {
     /// Before/after for the values the level changed so far: the
     /// finalized sheet vs the sheet folded through the whole tail.
     pub deltas: Vec<crate::SheetDiff>,
+    /// Finished picks today's rules would refuse, kept and named.
+    #[serde(default)]
+    pub notices: Vec<String>,
     /// The tail's decisions, described — what abandon discards (the
     /// clear-confirmation shape, so the existing dialog renders it).
     pub pending: Vec<crate::ClearedDecision>,

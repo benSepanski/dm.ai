@@ -11,12 +11,15 @@ mod advancement;
 mod ancestry;
 mod background;
 mod boosts;
+mod build;
+mod catalog;
 mod class;
 mod data;
 mod details;
 mod dm;
 mod equipment;
 mod feats;
+mod followups;
 mod mechanics;
 mod ruleset;
 mod skills;
@@ -55,6 +58,11 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
         creation(mechanics::STEP_EQUIPMENT, "Equipment"),
         creation(mechanics::STEP_DETAILS, "Details"),
     ];
+    steps.push(StepRegistration::<Pf2eState> {
+        id: StepId::new(mechanics::STEP_UNFINISHED),
+        title: "Unfinished from earlier levels".into(),
+        live: Box::new(|state| state.level() > 1 && followups::unfinished(state)),
+    });
     for level in 2..=data.max_advancement_level() {
         steps.push(StepRegistration::<Pf2eState> {
             id: StepId::new(mechanics::step_level_advance(level)),
@@ -76,9 +84,24 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
     registrations.extend(class::registrations(&data));
     registrations.extend(spells::registrations(&data));
     registrations.extend(feats::registrations(&data));
+    registrations.extend(followups::registrations(&data));
     registrations.extend(skills::registrations(&data));
     registrations.extend(boosts::registrations(&data));
     registrations.extend(equipment::registrations(&data));
+
+    // Whatever a pick was, what the build adds up to is worked out again.
+    let registrations = registrations
+        .into_iter()
+        .map(|mut reg: engine_core::SlotRegistration<Pf2eState>| {
+            let (apply, data) = (reg.apply, data.clone());
+            reg.apply = Box::new(move |state, decision| {
+                apply(state, decision)?;
+                state.build = build::resolve(state, &data);
+                Ok(())
+            });
+            reg
+        })
+        .collect();
 
     let d_sheet = data.clone();
     Engine::new(
@@ -88,6 +111,11 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
         Box::new(move |state, effects| mechanics::derive_sheet(state, &d_sheet, effects)),
         dm::rules(&data),
     )
+    .with_slot_titles(Box::new(|state, slot| {
+        let id = slot.as_str();
+        let base = id.strip_suffix(".late").unwrap_or(id);
+        state.build.asked_at(base).map(followups::title)
+    }))
 }
 
 /// The manifest version string ("pf2e-pc.0.1.0") — what characters pin.
@@ -96,7 +124,7 @@ pub fn rules_version(data: &RulesData) -> &str {
 }
 
 pub use mechanics::SLOT_ANCESTRY as ANCESTRY_SLOT_ID;
-pub use mechanics::{advance_level_of, level_grants, slot_level_advance, step_level, LevelGrants};
+pub use mechanics::{advance_level_of, slot_level_advance, step_level};
 
 /// The level a finalized log's class can advance to next, if any: one past
 /// the log's level while that is within the class's shipped cap.

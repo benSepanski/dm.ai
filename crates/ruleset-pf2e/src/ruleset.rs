@@ -117,6 +117,9 @@ impl Ruleset for Pf2eRuleset {
     fn is_advance_slot(&self, slot: &SlotId) -> bool {
         mechanics::advance_level_of(slot.as_str()).is_some()
     }
+    fn unfinished_step(&self) -> Option<types::StepId> {
+        Some(types::StepId::new(mechanics::STEP_UNFINISHED))
+    }
     fn suggested_builds(&self) -> &[SuggestedBuild] {
         &self.suggested
     }

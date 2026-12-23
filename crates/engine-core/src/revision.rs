@@ -2,7 +2,7 @@
 //! decisions, never inferred from slot names or presentation strings.
 use crate::{AppendOutcome, Ruleset};
 use std::collections::BTreeSet;
-use types::{Decision, DecisionInput, DmAbility, SlotId};
+use types::{ChecklistEntry, ChecklistSeverity, Decision, DecisionInput, DmAbility, SlotId};
 
 pub fn stage_ranges(rs: &dyn Ruleset, log: &[Decision]) -> Vec<(usize, usize)> {
     let mut starts = vec![0];
@@ -35,33 +35,83 @@ pub fn reopen(
     Ok((retained, if level == 1 { 0 } else { start + 1 }))
 }
 
-/// Replay each decision through append (including unlock/shape checks), then
-/// validate each level while its own checklist is live. A final-level sheet
-/// alone is not proof that earlier levels were complete.
+/// Everything each level's own checklist says about a build, judged while
+/// that level was the current one. A final-level sheet alone is not proof
+/// that earlier levels were complete.
+pub fn problems(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<(u32, ChecklistEntry)>, String> {
+    let mut out = Vec::new();
+    for (i, (_, end)) in stage_ranges(rs, log).iter().enumerate() {
+        let entries = rs.engine().revalidate(&log[..*end]);
+        let entries = entries.map_err(|e| e.to_string())?;
+        out.extend(entries.into_iter().map(|e| (i as u32 + 1, e)));
+    }
+    Ok(out)
+}
+
+/// What a finished build carries that today's rules would not let it
+/// finish with, in words for the review: missing choices, refused picks,
+/// answers nothing asks for. A choice missing since an earlier level is
+/// said once.
+pub fn notices(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<String>, String> {
+    let mut seen = BTreeSet::new();
+    Ok(problems(rs, log)?
+        .into_iter()
+        .filter(|(_, e)| seen.insert((e.rule.clone(), e.message.clone())))
+        .map(|(level, e)| format!("Level {level} · {}: {}", e.rule, e.message))
+        .collect())
+}
+
+/// Problems a corrected build may keep, because the finished build it
+/// started from already had them.
+#[derive(Default)]
+pub struct Tolerated {
+    known: BTreeSet<(u32, SlotId, String)>,
+    /// The first level being corrected: its own choices must be made.
+    corrected_from: u32,
+}
+
+impl Tolerated {
+    pub fn of(
+        rs: &dyn Ruleset,
+        baseline: &[Decision],
+        corrected_from: u32,
+    ) -> Result<Tolerated, String> {
+        let known = problems(rs, baseline)?
+            .into_iter()
+            .map(|(level, e)| (level, e.slot, e.message))
+            .collect();
+        Ok(Tolerated {
+            known,
+            corrected_from,
+        })
+    }
+
+    fn allows(&self, rs: &dyn Ruleset, level: u32, e: &ChecklistEntry) -> bool {
+        let reopened = level >= self.corrected_from
+            && e.severity == ChecklistSeverity::Incomplete
+            && rs.unfinished_step().as_ref() != Some(&e.step);
+        !reopened
+            && self
+                .known
+                .contains(&(level, e.slot.clone(), e.message.clone()))
+    }
+}
+
+/// Check every level of a build, refusing anything `tolerated` does not
+/// cover.
 pub fn validate_levels(
     rs: &dyn Ruleset,
     log: &[Decision],
+    tolerated: &Tolerated,
     abilities: &[DmAbility],
 ) -> Result<types::ProjectionView, String> {
-    for (i, d) in log.iter().enumerate() {
-        if rs.is_advance_slot(&d.slot) {
-            complete(rs, &log[..i])?;
-        }
+    let found = problems(rs, log)?;
+    if let Some((level, e)) = found.iter().find(|(l, e)| !tolerated.allows(rs, *l, e)) {
+        return Err(format!("Level {level}: {} ({})", e.message, e.slot));
     }
-    complete(rs, log)?;
     rs.engine()
         .project(log, abilities)
         .map_err(|e| e.to_string())
-}
-
-pub fn complete(rs: &dyn Ruleset, log: &[Decision]) -> Result<(), String> {
-    let entries = rs.engine().revalidate(log).map_err(|e| e.to_string())?;
-    if !entries.is_empty() {
-        let level = rs.level_of(log).map_err(|e| e.to_string())?;
-        let first = &entries[0];
-        return Err(format!("Level {level}: {} ({})", first.message, first.slot));
-    }
-    Ok(())
 }
 
 pub fn writable(
@@ -122,7 +172,9 @@ pub fn narrative(
     for (i, d) in out.iter_mut().enumerate() {
         d.order = i as u32;
     }
-    validate_levels(rs, &out, &[])?;
+    // Only what this change breaks counts against it.
+    let tolerated = Tolerated::of(rs, log, u32::MAX)?;
+    validate_levels(rs, &out, &tolerated, &[])?;
     Ok(out)
 }
 

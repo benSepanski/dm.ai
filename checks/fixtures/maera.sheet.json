@@ -209,11 +209,6 @@
           "detail": "You have elves, or possibly other aiuvarins, in your family tree, with pointed ears and other telltale signs of elf heritage. You gain the elf trait, the aiuvarin trait, and low-light vision (or darkvision, if your ancestry already has low-light vision). In addition, when you gain an ancestry feat, you can choose from aiuvarin and elf feats in addition to those from your ancestry."
         },
         {
-          "label": "Earned Glory",
-          "value": "ancestry feat",
-          "detail": "You are experienced at telling stories of your accomplishments to gain the respect of elves. You become trained in Performance (if you would automatically become trained in Performance, you instead become trained in a skill of your choice). You gain the Impressive Performance feat. When you attempt a Performance check to Make an Impression on an elf, if you roll a critical failure, you get a failure instead."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -224,6 +219,16 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Earned Glory",
+          "value": "ancestry feat",
+          "detail": "You are experienced at telling stories of your accomplishments to gain the respect of elves. You become trained in Performance (if you would automatically become trained in Performance, you instead become trained in a skill of your choice). You gain the Impressive Performance feat. When you attempt a Performance check to Make an Impression on an elf, if you roll a critical failure, you get a failure instead."
+        },
+        {
+          "label": "Impressive Performance",
+          "value": "granted by Earned Glory",
+          "detail": "Your performances inspire admiration and win you fans. You can Make an Impression using Performance instead of Diplomacy. If you perform for at least 10 minutes, you can Make an Impression targeting up to 10 audience members who saw the whole performance, without the normal penalty (20 for a 1-hour performance, 50 for 2 hours)."
+        },
+        {
           "label": "Sudden Charge",
           "value": "class feat",
           "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
@@ -231,7 +236,7 @@
         {
           "label": "Experienced Tracker",
           "value": "skill feat — Bounty Hunter",
-          "detail": "You tracked down fugitives for coin, learning to follow trails and work within the law's edges."
+          "detail": "Tracking is second nature to you. You can Track while moving at full Speed by taking a –5 penalty to your Survival check. If you're a master in Survival, you don't take the penalty; if you're legendary, you no longer need to roll a new check every hour while tracking."
         }
       ]
     },

@@ -181,10 +181,18 @@
     "advancement": [
       {
         "level": 2,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
         "features": []
       },
       {
         "level": 3,
+        "choices": [
+          "skill_increase",
+          "general_feat"
+        ],
         "features": [
           {
             "id": "feature.fighter.bravery",
@@ -199,8 +207,357 @@
             ]
           }
         ]
+      },
+      {
+        "level": 4,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 5,
+        "choices": [
+          "attribute_boosts",
+          "skill_increase",
+          "ancestry_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.weapon-mastery",
+            "name": "Fighter Weapon Mastery",
+            "text": "Hours spent training with your preferred weapons, learning and developing new combat techniques, have made you particularly effective with your weapons of choice. Choose one weapon group. Your proficiency rank increases to master with the simple weapons, martial weapons, and unarmed attacks in that group, and to expert with the advanced weapons in that group. You gain access to the critical specialization effects of all weapons and unarmed attacks for which you have master proficiency.",
+            "effects": [
+              {
+                "type": "choose_weapon_group",
+                "rank": "master",
+                "advanced_rank": "expert"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 6,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 7,
+        "choices": [
+          "skill_increase",
+          "general_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.battlefield-surveyor",
+            "name": "Battlefield Surveyor",
+            "text": "Whether taking stock of an enemy army or simply standing guard, you excel at observing your foes. Your proficiency rank for Perception increases to master. In addition, you gain a +2 circumstance bonus to Perception checks for initiative, making you faster to react during combat.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "perception",
+                "rank": "master"
+              }
+            ]
+          },
+          {
+            "id": "feature.fighter.weapon-specialization",
+            "name": "Weapon Specialization",
+            "text": "You've learned how to inflict greater injuries with the weapons you know best. You deal an additional 2 damage with weapons and unarmed attacks in which you are an expert. This damage increases to 3 if you're a master, and 4 if you're legendary.",
+            "effects": [
+              {
+                "type": "weapon_damage_by_rank",
+                "expert": 2,
+                "master": 3,
+                "legendary": 4
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 8,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 9,
+        "choices": [
+          "skill_increase",
+          "ancestry_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.battle-hardened",
+            "name": "Battle Hardened",
+            "text": "Your experience in battle helps protect you against magic and toxins alike. Your proficiency rank for Fortitude saves increases to master. When you roll a success on a Fortitude save, you get a critical success instead.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "fortitude",
+                "rank": "master"
+              }
+            ]
+          },
+          {
+            "id": "feature.fighter.combat-flexibility",
+            "name": "Combat Flexibility",
+            "text": "You can prepare your tactics to suit different situations. When you make your daily preparations, you gain one fighter feat of 8th level or lower that you meet the prerequisites for and don't already have. You can use that feat until your next daily preparations.",
+            "effects": []
+          }
+        ]
+      },
+      {
+        "level": 10,
+        "choices": [
+          "attribute_boosts",
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 11,
+        "choices": [
+          "skill_increase",
+          "general_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.armor-expertise",
+            "name": "Armor Expertise",
+            "text": "You have spent so much time in armor that you know how to make the most of its protection. Your proficiency ranks for light, medium, and heavy armor, as well as for unarmored defense, increase to expert. You gain the armor specialization effects of medium and heavy armor.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "armor",
+                "rank": "expert"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "unarmored_defense",
+                "rank": "expert"
+              }
+            ]
+          },
+          {
+            "id": "feature.fighter.fighter-expertise",
+            "name": "Fighter Expertise",
+            "text": "Your practiced techniques have made you even more formidable. Your proficiency rank for your fighter class DC increases to expert.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "class_dc",
+                "rank": "expert"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 12,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 13,
+        "choices": [
+          "skill_increase",
+          "ancestry_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.weapon-legend",
+            "name": "Weapon Legend",
+            "text": "You've learned fighting techniques that apply to all armaments, and you've developed unparalleled skill with your favorite weapons. Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increase to master. Your proficiency rank for advanced weapons increases to expert. You can select one weapon group and increase your proficiency ranks to legendary for all simple weapons, martial weapons, and unarmed attacks in that weapon group, and to master for all advanced weapons in that weapon group.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "simple_weapons",
+                "rank": "master"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "martial_weapons",
+                "rank": "master"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "unarmed_attacks",
+                "rank": "master"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "advanced_weapons",
+                "rank": "expert"
+              },
+              {
+                "type": "choose_weapon_group",
+                "rank": "legendary",
+                "advanced_rank": "master"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 14,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 15,
+        "choices": [
+          "attribute_boosts",
+          "skill_increase",
+          "general_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.greater-weapon-specialization",
+            "name": "Greater Weapon Specialization",
+            "text": "Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you're an expert, 6 if you're a master, and 8 if you're legendary.",
+            "effects": [
+              {
+                "type": "weapon_damage_by_rank",
+                "expert": 4,
+                "master": 6,
+                "legendary": 8
+              }
+            ]
+          },
+          {
+            "id": "feature.fighter.improved-flexibility",
+            "name": "Improved Flexibility",
+            "text": "Your extensive experience gives you even greater ability to adapt to each day's challenges. When you use combat flexibility, you can gain two fighter feats instead of one. While the first feat must still be 8th level or lower, the second feat can be up to 14th level, and you can use the first feat to meet the prerequisites of the second feat. You must meet all of the feats' prerequisites.",
+            "effects": []
+          },
+          {
+            "id": "feature.fighter.tempered-reflexes",
+            "name": "Tempered Reflexes",
+            "text": "Practiced reflexes let you find safety even in the face of cataclysmic explosions. Your proficiency rank for Reflex saves increases to master. When you roll a success on a Reflex save, you get a critical success instead.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "reflex",
+                "rank": "master"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 16,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 17,
+        "choices": [
+          "skill_increase",
+          "ancestry_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.armor-mastery",
+            "name": "Armor Mastery",
+            "text": "Your skill with armor improves further. Your proficiency ranks for light, medium, and heavy armor, as well as for unarmored defense, increase to master.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "armor",
+                "rank": "master"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "unarmored_defense",
+                "rank": "master"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 18,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
+      },
+      {
+        "level": 19,
+        "choices": [
+          "skill_increase",
+          "general_feat"
+        ],
+        "features": [
+          {
+            "id": "feature.fighter.versatile-legend",
+            "name": "Versatile Legend",
+            "text": "You are nigh-unmatched with any weapon. Your proficiency ranks for simple weapons, martial weapons, and unarmed attacks increase to legendary, and your proficiency rank for advanced weapons increases to master. Your proficiency rank for your fighter class DC increases to master.",
+            "effects": [
+              {
+                "type": "proficiency_override",
+                "target": "simple_weapons",
+                "rank": "legendary"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "martial_weapons",
+                "rank": "legendary"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "unarmed_attacks",
+                "rank": "legendary"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "advanced_weapons",
+                "rank": "master"
+              },
+              {
+                "type": "proficiency_override",
+                "target": "class_dc",
+                "rank": "master"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "level": 20,
+        "choices": [
+          "attribute_boosts",
+          "class_feat",
+          "skill_feat"
+        ],
+        "features": []
       }
-    ]
+    ],
+    "skill_increase_limit": {
+      "1": "expert",
+      "7": "master",
+      "15": "legendary"
+    }
   },
   {
     "id": "class.wizard",
@@ -282,12 +639,25 @@
     "advancement": [
       {
         "level": 2,
+        "choices": [
+          "class_feat",
+          "skill_feat"
+        ],
         "features": []
       },
       {
         "level": 3,
+        "choices": [
+          "skill_increase",
+          "general_feat"
+        ],
         "features": []
       }
-    ]
+    ],
+    "skill_increase_limit": {
+      "1": "expert",
+      "7": "master",
+      "15": "legendary"
+    }
   }
 ]

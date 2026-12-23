@@ -72,6 +72,18 @@ fn build_fixture(dir: &std::path::Path, name: &str) -> (String, String) {
     (id, current)
 }
 
+#[path = "leveling_helpers.rs"]
+mod leveling;
+
+/// Like [`build_fixture`], but a character that really was finished.
+fn whole_fixture(dir: &std::path::Path, name: &str) -> (String, String) {
+    let client = reqwest::blocking::Client::new();
+    let server = TestServer::spawn(dir);
+    let id = leveling::finalized_fighter(&client, &server.url, name);
+    let current = read_doc(dir, &id)["rules_version"].as_str().unwrap().into();
+    (id, current)
+}
+
 fn character_path(dir: &std::path::Path, id: &str) -> std::path::PathBuf {
     dir.join(format!("characters/{id}.json"))
 }
@@ -106,7 +118,7 @@ fn post(client: &reqwest::blocking::Client, url: &str, body: Value) -> Value {
 #[test]
 fn older_known_identical_flags_and_repins_only_via_explicit_action() {
     let dir = tempfile::tempdir().unwrap();
-    let (id, current) = build_fixture(dir.path(), "Ident");
+    let (id, current) = whole_fixture(dir.path(), "ident");
     pin_to_test_version(dir.path(), &id, true);
     let extra = extra_versions_file(dir.path());
     let client = reqwest::blocking::Client::new();
@@ -554,7 +566,7 @@ fn stale_resolution_requests_conflict() {
 #[test]
 fn verify_distinguishes_older_known_from_unknown() {
     let dir = tempfile::tempdir().unwrap();
-    let (ident_id, _) = build_fixture(dir.path(), "VerifyIdent");
+    let (ident_id, _) = whole_fixture(dir.path(), "verify-ident");
     pin_to_test_version(dir.path(), &ident_id, true);
     let extra = extra_versions_file(dir.path());
     let args = ["--extra-known-versions", extra.to_str().unwrap()];
@@ -595,6 +607,15 @@ fn verify_distinguishes_older_known_from_unknown() {
     );
 
     // Older-known + replay-error names the failing decision and fails.
+    let broken = read_doc(dir.path(), &ident_id)["log"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|d| d["slot"] == "pf2e.ancestry")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
     edit_doc(dir.path(), &ident_id, |doc| {
         doc["sheet"]["sections"][0]["entries"][0]["value"] = Value::from("999 (old derivation)");
         let log = doc["log"].as_array_mut().unwrap();
@@ -607,15 +628,12 @@ fn verify_distinguishes_older_known_from_unknown() {
     let (code, out) = TestServer::run_verify(dir.path(), &args);
     assert_eq!(code, 1);
     assert!(
-        out.contains("OLD-BROKE") && out.contains(&format!("{ident_id}-fixture-ancestry")),
+        out.contains("OLD-BROKE") && out.contains(&broken),
         "replay error must name the failing decision: {out}"
     );
 }
 
 // ---- level-up under the version guard (level-up architecture) ----
-
-#[path = "leveling_helpers.rs"]
-mod leveling;
 
 /// A leveling file pinned to an older known version flags on load,
 /// byte-identical; start / tail confirms / finalize-pending on a flagged

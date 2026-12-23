@@ -214,11 +214,6 @@
           "detail": "Your body is made from hardy roots that attach you firmly to the ground. You gain 10 Hit Points from your ancestry instead of 8. You can go without sunlight for 2 weeks before you begin to starve. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that attempt to move you or knock you prone."
         },
         {
-          "label": "Seedpod",
-          "value": "ancestry feat",
-          "detail": "Your body produces a nearly endless supply of hard seedpods. You gain a seedpod ranged unarmed attack with a range increment of 30 feet that deals 1d4 bludgeoning damage. On a critical hit, a seedpod bursts, imposing a -10-foot circumstance penalty on the target's Speed until the start of your next turn. Seedpods do not add critical specialization effects."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -229,6 +224,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Seedpod",
+          "value": "ancestry feat",
+          "detail": "Your body produces a nearly endless supply of hard seedpods. You gain a seedpod ranged unarmed attack with a range increment of 30 feet that deals 1d4 bludgeoning damage. On a critical hit, a seedpod bursts, imposing a -10-foot circumstance penalty on the target's Speed until the start of your next turn. Seedpods do not add critical specialization effects."
+        },
+        {
           "label": "Double Slice",
           "value": "class feat",
           "detail": "Make two Strikes against the same target, one with each required weapon, at your current multiple attack penalty. The second Strike takes a –2 penalty if its weapon doesn't have the agile trait. If both hit, combine their damage. This counts as two attacks toward your multiple attack penalty."
@@ -236,7 +236,7 @@
         {
           "label": "Battle Medicine",
           "value": "skill feat — Field Medic",
-          "detail": "In the chaos of battle, you learned to mend wounds while under fire."
+          "detail": "You can patch up wounds, even in combat (one action; requires a healer's toolkit). Attempt a Medicine check with the same DC as Treat Wounds and restore the corresponding amount of HP; this doesn't remove the wounded condition. The target is then immune to your Battle Medicine for 1 day."
         }
       ]
     },
