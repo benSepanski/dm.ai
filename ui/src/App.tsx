@@ -29,13 +29,19 @@ import { Sheet } from './Sheet';
 import { VersionFlagPanel } from './VersionFlag';
 import { Wizard } from './Wizard';
 import { Revision, RevisionHistory } from './Revision';
+import { DmMenu } from './Abilities';
 
-type Route = { view: 'roster' } | { view: 'character'; id: string; editing?: boolean };
+type Route = { view: 'roster' } | { view: 'character'; id: string; page: 'sheet' | 'edit' | 'dm' };
 
 function parseHash(): Route {
   const match = /^#\/c\/([^/]+)/.exec(window.location.hash);
   if (match?.[1] !== undefined) {
-    return { view: 'character', id: decodeURIComponent(match[1]), editing: window.location.hash.endsWith('/edit') };
+    const last = /\/(edit|dm)$/.exec(window.location.hash)?.[1];
+    return {
+      view: 'character',
+      id: decodeURIComponent(match[1]),
+      page: last === 'edit' || last === 'dm' ? last : 'sheet',
+    };
   }
   return { view: 'roster' };
 }
@@ -213,8 +219,12 @@ export function App() {
     return <p className="loading">Loading…</p>;
   }
 
-  if (route.view === 'character' && route.editing) {
-    return <Revision id={character.id} onExit={() => goto(`#/c/${character.id}/sheet`)} onApplied={() => {void loadRoute({view:'character',id:character.id});goto(`#/c/${character.id}/sheet`);}} />;
+  if (route.page === 'dm') {
+    return <DmMenu key={route.id} id={route.id} onExit={() => goto(`#/c/${route.id}/sheet`)} />;
+  }
+
+  if (route.page === 'edit') {
+    return <Revision id={character.id} onExit={() => goto(`#/c/${character.id}/sheet`)} onApplied={() => {void loadRoute({view:'character',id:character.id,page:'sheet'});goto(`#/c/${character.id}/sheet`);}} />;
   }
 
   if (character.state === 'draft' || character.state === 'leveling') {
@@ -228,11 +238,11 @@ export function App() {
         initial={initial}
         onFinalized={() => {
           // Reload the truth (the finalized view carries the next level).
-          void loadRoute({ view: 'character', id: character.id }).then(() =>
+          void loadRoute({ view: 'character', id: character.id, page: 'sheet' }).then(() =>
             goto(`#/c/${route.id}/sheet`),
           );
         }}
-        onAbandoned={() => void loadRoute({ view: 'character', id: character.id })}
+        onAbandoned={() => void loadRoute({ view: 'character', id: character.id, page: 'sheet' })}
         onExit={() => goto('#/')}
       />
     );
@@ -272,7 +282,7 @@ export function App() {
           onResolve={resolve(character.id, character.version)}
         />
       )}
-      <div className="revision-actions"><button onClick={() => goto(`#/c/${character.id}/edit`)}>{character.revision_pending ? "Resume revision" : "Edit character"}</button></div>
+      <div className="revision-actions"><button onClick={() => goto(`#/c/${character.id}/edit`)}>{character.revision_pending ? "Resume revision" : "Edit character"}</button><button onClick={() => goto(`#/c/${character.id}/dm`)}>DM menu</button></div>
       {character.revision_pending && <p role="status">Revision in progress. This is your playable baseline until the changes are applied.</p>}
       <RevisionHistory id={character.id} />
       {character.next_level !== undefined ? (
@@ -284,7 +294,7 @@ export function App() {
             onClick={() => {
               setLevelBusy(true);
               levelUp(character.id, character.version)
-                .then(() => loadRoute({ view: 'character', id: character.id }))
+                .then(() => loadRoute({ view: 'character', id: character.id, page: 'sheet' }))
                 .catch((e: unknown) => setError(String(e instanceof Error ? e.message : e)))
                 .finally(() => setLevelBusy(false));
             }}

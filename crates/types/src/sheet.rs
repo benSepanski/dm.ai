@@ -11,6 +11,9 @@ pub struct SheetView {
     /// Identity line(s), e.g. "Dwarf (Rock Dwarf) Fighter 1".
     pub summary: Vec<String>,
     pub sections: Vec<SheetSection>,
+    /// Marks left by DM abilities; absent on every sheet without them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub adjustments: Vec<crate::SheetAdjustment>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

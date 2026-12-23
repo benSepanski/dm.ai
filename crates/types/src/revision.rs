@@ -82,6 +82,9 @@ pub struct HistorySummary {
     pub reason: String,
     pub at_millis: u64,
     pub rules_version: String,
+    /// The ability's name, on DM ability entries.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ability: Option<String>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
@@ -104,12 +107,15 @@ pub struct HistoryOperation {
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct HistoryDetail {
     pub summary: HistorySummary,
-    pub baseline: SheetView,
-    pub candidate: SheetView,
+    /// The whole sheets of a revision; ability entries keep differences only.
+    pub baseline: Option<SheetView>,
+    pub candidate: Option<SheetView>,
     pub deltas: Vec<SheetDiff>,
     pub changes: Vec<ChoiceChange>,
     pub operations: Vec<HistoryOperation>,
     pub next: Option<u64>,
+    /// Present on DM ability entries, which have no choices or operations.
+    pub ability: Option<crate::AbilityHistory>,
 }
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]

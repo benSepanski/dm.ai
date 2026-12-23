@@ -174,7 +174,7 @@ fn verify(
                     failures += 1;
                     println!("REVISION {}: {message}", c.id);
                 }
-                match engine.project(&r.log) {
+                match engine.project(&r.log, &c.dm_abilities()) {
                     Ok(p) if p.sheet == r.sheet => {}
                     other => {
                         failures += 1;
@@ -267,7 +267,7 @@ fn verify(
                 );
             }
         }
-        match engine.sheet(c.finalized_prefix()) {
+        match engine.sheet(c.finalized_prefix(), &c.dm_abilities()) {
             Ok(replayed) if replayed == c.sheet => {
                 println!("OK        {} ({})", c.id, c.sheet.name);
             }

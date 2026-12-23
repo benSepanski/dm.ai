@@ -35,6 +35,8 @@ vi.mock('./engine', () => ({
   project: vi.fn(),
   preview: vi.fn(),
   clearPreview: vi.fn(),
+  editPreview: vi.fn(),
+  abilityPreview: vi.fn(),
 }));
 
 import { App } from './App';

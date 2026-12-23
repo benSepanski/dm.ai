@@ -1027,3 +1027,84 @@ fn revision_cancel_under_sigkill_is_old_or_complete_next_state() {
 fn revision_details_under_sigkill_is_old_or_complete_next_state() {
     revision_lifecycle_under_sigkill("details");
 }
+
+#[path = "ability_helpers.rs"]
+mod ability_checks;
+
+/// A DM ability save is one complete document: list, sheet and history
+/// entry together, or none of them. The entry is its own receipt.
+fn ability_change_under_sigkill(kind: &str) {
+    use ability_checks as a;
+    use revision_checks as r;
+    let c = reqwest::blocking::Client::builder()
+        .timeout(REPLY_LIMIT)
+        .build()
+        .unwrap();
+    let rs = a::ruleset("dnd5e");
+    for delay in [0, 3, 10] {
+        let dir = tempfile::tempdir().unwrap();
+        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let mut s = TestServer::spawn(dir.path());
+        let boon = a::always("Boon", "score.str", 2);
+        if kind != "add" {
+            a::save(&c, &s, &rs, &id, "setup", a::add(&boon, "Earned"));
+        }
+        let action = match kind {
+            "add" => a::add(&boon, "Earned"),
+            "edit" => json!({"kind":"edit","id":"setup","change_reason":"typo",
+                "ability":a::input(&a::always("Boon", "score.str", 4), "Earned")}),
+            _ => json!({"kind":"remove","id":"setup","change_reason":"lifted"}),
+        };
+        let q = a::request(&rs, &a::menu(&c, &s, &id), "in-flight", action);
+        let previous = r::lv::read_doc(dir.path(), &id);
+        let fire = std::thread::spawn({
+            let c = c.clone();
+            let url = format!("{}/api/characters/{id}/abilities", s.url);
+            let q = q.clone();
+            move || {
+                c.post(url)
+                    .json(&q)
+                    .send()
+                    .ok()
+                    .map(|r| r.status().as_u16())
+            }
+        });
+        std::thread::sleep(std::time::Duration::from_millis(delay));
+        s.kill();
+        let ack = fire.join().unwrap();
+        assert_eq!(TestServer::run_verify(dir.path(), &[]).0, 0, "{kind}");
+        let s = TestServer::spawn(dir.path());
+        let saved = r::lv::read_doc(dir.path(), &id);
+        let old = previous["draft_version"].as_u64().unwrap();
+        let now = saved["draft_version"].as_u64().unwrap();
+        assert!(now == old || now == old + 1, "{kind}");
+        if ack == Some(200) {
+            assert_eq!(now, old + 1, "acknowledged {kind} lost");
+        }
+        if now == old {
+            assert_eq!(saved, previous);
+        }
+        let (code, result) = a::post(&c, &s, &id, &q);
+        assert_eq!(code, 200, "{kind}: {result}");
+        let (code, retry) = a::post(&c, &s, &id, &q);
+        assert_eq!(code, 200, "{kind}: {retry}");
+        assert_eq!(retry["outcome"], "already_applied");
+        assert_eq!(retry["view"]["version"], old + 1);
+        assert_eq!(TestServer::run_verify(dir.path(), &[]).0, 0, "{kind}");
+    }
+}
+
+#[test]
+fn ability_add_under_sigkill_is_old_or_complete_next_state() {
+    ability_change_under_sigkill("add");
+}
+
+#[test]
+fn ability_edit_under_sigkill_is_old_or_complete_next_state() {
+    ability_change_under_sigkill("edit");
+}
+
+#[test]
+fn ability_removal_under_sigkill_is_old_or_complete_next_state() {
+    ability_change_under_sigkill("remove");
+}

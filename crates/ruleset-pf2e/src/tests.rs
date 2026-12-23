@@ -478,7 +478,7 @@ fn versatile_heritage_offered_under_any_ancestry() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let heritage = slot_view(&p, SLOT_HERITAGE).unwrap();
     let labels = option_labels(heritage);
     assert!(labels.contains(&"Aiuvarin"), "{labels:?}");
@@ -486,7 +486,7 @@ fn versatile_heritage_offered_under_any_ancestry() {
 
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.elf"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let labels = option_labels(slot_view(&p, SLOT_HERITAGE).unwrap());
     assert!(labels.contains(&"Aiuvarin") && labels.contains(&"Woodland Elf"));
 }
@@ -524,7 +524,7 @@ fn ancestry_feat_catalog_becomes_the_union() {
 
     // Without the heritage: base-ancestry feats only, and a versatile-key
     // feat is rejected on apply.
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let labels = option_labels(slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap());
     assert!(labels.contains(&"Adapted Ways"));
     assert!(!labels.contains(&"Earned Glory") && !labels.contains(&"Otherworldly Acuity"));
@@ -545,7 +545,7 @@ fn ancestry_feat_catalog_becomes_the_union() {
         SLOT_HERITAGE,
         one("heritage.versatile.aiuvarin"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let labels = option_labels(slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap());
     assert!(
         labels.contains(&"Adapted Ways")
@@ -599,7 +599,7 @@ fn sense_upgrade_follows_the_base_ancestry() {
         SLOT_HERITAGE,
         one("heritage.versatile.aiuvarin"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert!(
         sheet.summary[1].contains("darkvision"),
         "{:?}",
@@ -615,7 +615,7 @@ fn sense_upgrade_follows_the_base_ancestry() {
         SLOT_HERITAGE,
         one("heritage.versatile.aiuvarin"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert!(
         sheet.summary[1].contains("low-light vision") && !sheet.summary[1].contains("darkvision"),
         "{:?}",
@@ -635,7 +635,7 @@ fn background_skill_subchoice_opens_only_when_offered() {
         SLOT_BACKGROUND,
         one("background.field-medic"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_BACKGROUND_SKILL).is_none());
     assert!(slot_view(&p, SLOT_BACKGROUND_LORE).is_none());
 
@@ -646,7 +646,7 @@ fn background_skill_subchoice_opens_only_when_offered() {
         SLOT_BACKGROUND,
         one("background.scholar"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let sub = slot_view(&p, SLOT_BACKGROUND_SKILL).expect("sub-choice slot open");
     assert_eq!(option_labels(sub), vec!["Arcana", "Nature", "Religion"]);
     assert!(p
@@ -686,7 +686,7 @@ fn background_skill_subchoice_trains_and_steers_the_skill_feat() {
     );
     // Class present so the sheet has a Skills section.
     confirm(&engine, &mut log, SLOT_CLASS, one("class.fighter"));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let nature = sheet.entry("Skills", "Nature").unwrap();
     assert!(
         nature
@@ -762,7 +762,7 @@ fn a_grant_owns_its_skill_and_the_free_pick_rejudges_in_place() {
         .find(|(id, _)| id == "skill.religion")
         .expect("religion trained");
     assert_eq!(owner, "Background: Scholar");
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {
         e.slot.as_str() == SLOT_TRAINED_SKILLS
             && e.message
@@ -798,7 +798,7 @@ fn shrinking_intelligence_rejudges_over_count_skill_picks() {
         ]),
     );
     assert!(engine
-        .project(&log)
+        .project(&log, &[])
         .unwrap()
         .checklist
         .iter()
@@ -818,7 +818,7 @@ fn shrinking_intelligence_rejudges_over_count_skill_picks() {
     let engine_core::AppendOutcome::Appended(log) = out else {
         panic!("boost amend must append");
     };
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(
         p.checklist.iter().any(|e| {
             e.slot.as_str() == SLOT_TRAINED_SKILLS
@@ -848,7 +848,7 @@ fn a_redundant_class_skill_converts_into_an_extra_free_pick() {
     let resolution = state.skill_resolution();
     assert_eq!(resolution.extra_free_picks.len(), 1);
     assert!(resolution.illegal_choice_dupes.is_empty());
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let trained = slot_view(&p, SLOT_TRAINED_SKILLS).expect("trained slot open");
     // Fighter base 3 + Int 0 + 1 redundancy = 4 picks.
     assert!(matches!(
@@ -869,7 +869,7 @@ fn player_named_background_lore_lands_trained() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_BACKGROUND, one("background.nomad"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let lore_slot = slot_view(&p, SLOT_BACKGROUND_LORE).expect("lore slot open");
     assert!(matches!(
         lore_slot.kind,
@@ -887,7 +887,7 @@ fn player_named_background_lore_lands_trained() {
         SLOT_BACKGROUND_LORE,
         text("  Steppe Lore "),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let entry = sheet.entry("Languages & Lore", "Steppe Lore");
     // Sheet's lore section needs an ancestry; check the folded state instead.
     assert!(entry.is_none());
@@ -910,7 +910,7 @@ fn fixed_skill_feat_id_renders_the_feat_records_name() {
         SLOT_BACKGROUND,
         one("background.field-medic"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let entry = sheet
         .entry("Features", "Battle Medicine")
         .expect("skill-feat grant renders the feat name, not its ID");
@@ -922,7 +922,7 @@ fn parameterized_skill_feat_display_overrides_the_record_name() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_BACKGROUND, one("background.nomad"));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert!(
         sheet.entry("Features", "Assurance (Survival)").is_some(),
         "the display override must render"
@@ -983,7 +983,7 @@ fn choose_skills_from_subset_restricts_catalog_and_apply() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.human.hold-mark"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let chooser = slot_view(&p, SLOT_FEAT_SKILLS).expect("chooser open");
     assert_eq!(
         option_labels(chooser),
@@ -1007,7 +1007,7 @@ fn choose_lore_feat_opens_the_named_lore_slot() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_FEAT_LORE).is_none());
     confirm(
         &engine,
@@ -1015,7 +1015,7 @@ fn choose_lore_feat_opens_the_named_lore_slot() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.human.obsession"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_FEAT_LORE).is_some());
     assert!(p.checklist.iter().any(|e| {
         e.slot.as_str() == SLOT_FEAT_LORE && e.message.contains("Consuming Obsession")
@@ -1052,7 +1052,7 @@ fn attribute_prerequisite_greys_and_gates_apply() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let feat_slot = slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap();
     let gated = find_option(feat_slot, "feat.ancestry.human.attr-gate");
     assert!(!gated.available);
@@ -1095,7 +1095,7 @@ fn attribute_prerequisite_greys_and_gates_apply() {
         SLOT_FREE_BOOSTS,
         many(&["attr.con", "attr.str", "attr.dex", "attr.wis"]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let gated = find_option(
         slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap(),
         "feat.ancestry.human.attr-gate",
@@ -1114,7 +1114,7 @@ fn trained_skill_prerequisite_greys_and_gates_apply() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let gated = find_option(
         slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap(),
         "feat.ancestry.human.skill-gate",
@@ -1127,7 +1127,7 @@ fn trained_skill_prerequisite_greys_and_gates_apply() {
 
     confirm(&engine, &mut log, SLOT_CLASS, one("class.fighter"));
     confirm(&engine, &mut log, SLOT_CLASS_SKILL, one("skill.acrobatics"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let gated = find_option(
         slot_view(&p, SLOT_ANCESTRY_FEAT).unwrap(),
         "feat.ancestry.human.skill-gate",
@@ -1152,7 +1152,7 @@ fn general_feat_prerequisites_grey_and_gate_apply() {
         SLOT_HERITAGE,
         one("heritage.human.versatile"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let general = slot_view(&p, SLOT_HERITAGE_GENERAL_FEAT).expect("general feat slot open");
     let gated = find_option(general, "feat.general.assurance-gate");
     assert!(!gated.available);
@@ -1190,7 +1190,7 @@ fn canny_acumen_chooser_folds_the_picked_override() {
         one("heritage.human.versatile"),
     );
     // No chooser until a proficiency-choice feat is picked.
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, crate::mechanics::SLOT_PROFICIENCY_CHOICE).is_none());
 
     confirm(
@@ -1199,7 +1199,7 @@ fn canny_acumen_chooser_folds_the_picked_override() {
         SLOT_HERITAGE_GENERAL_FEAT,
         one("feat.general.canny"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let chooser = slot_view(&p, crate::mechanics::SLOT_PROFICIENCY_CHOICE)
         .expect("proficiency chooser opens");
     assert_eq!(chooser.options.len(), 4);
@@ -1225,7 +1225,7 @@ fn canny_acumen_chooser_folds_the_picked_override() {
         crate::mechanics::SLOT_PROFICIENCY_CHOICE,
         one("prof.will"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let will = sheet.entry("Defense", "Will").unwrap();
     assert_eq!(
         will.value, "+5",
@@ -1250,7 +1250,7 @@ fn proficiency_override_takes_the_max() {
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
     confirm(&engine, &mut log, SLOT_CLASS, one("class.fighter"));
-    let base = engine.sheet(&log).unwrap();
+    let base = engine.sheet(&log, &[]).unwrap();
     // Fighter: Will trained (+3 at level 1, Wis 0), Perception expert (+5).
     assert_eq!(base.entry("Defense", "Will").unwrap().value, "+3");
     assert_eq!(base.entry("Defense", "Perception").unwrap().value, "+5");
@@ -1261,7 +1261,7 @@ fn proficiency_override_takes_the_max() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.human.canny-will"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     let will = sheet.entry("Defense", "Will").unwrap();
     assert_eq!(will.value, "+5", "expert override must lift trained Will");
     assert!(will.detail.as_deref().unwrap().contains("expert"));
@@ -1287,7 +1287,7 @@ fn ranged_unarmed_attack_uses_dex_and_no_damage_mod() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.human.seedpod"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     // Str +1, Dex +1, unarmed expert (+5): Fist +6 · 1d4+1 B (melee, Str
     // to damage); Seedpod +6 · 1d4 B (Dex to attack, nothing to damage).
     let fist = sheet.entry("Attacks", "Fist").unwrap();
@@ -1313,7 +1313,7 @@ fn replaces_fist_swaps_the_builtin_entry() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.human.iron-fists"),
     );
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert!(
         sheet.entry("Attacks", "Fist").is_none(),
         "Fist must be replaced"
@@ -1329,13 +1329,13 @@ fn language_slot_absent_without_list_or_count() {
     // Human: no additional_languages list — never a slot.
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.human"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_ANCESTRY_LANGUAGES).is_none());
     // Elf with Int +0: a list exists but the count is zero — absent, and
     // nothing blocks finalize on its account.
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.elf"));
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(slot_view(&p, SLOT_ANCESTRY_LANGUAGES).is_none());
     assert!(!p
         .checklist
@@ -1354,7 +1354,7 @@ fn language_count_tracks_int_and_bonuses() {
         SLOT_FREE_BOOSTS,
         many(&["attr.int", "attr.str", "attr.con", "attr.wis"]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let langs = slot_view(&p, SLOT_ANCESTRY_LANGUAGES).expect("Int +1 opens the chooser");
     assert!(matches!(
         langs.kind,
@@ -1371,7 +1371,7 @@ fn language_count_tracks_int_and_bonuses() {
         SLOT_ANCESTRY_FEAT,
         one("feat.ancestry.elf.polyglot"),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     let langs = slot_view(&p, SLOT_ANCESTRY_LANGUAGES).unwrap();
     assert!(matches!(
         langs.kind,
@@ -1394,12 +1394,12 @@ fn language_count_tracks_int_and_bonuses() {
         SLOT_ANCESTRY_LANGUAGES,
         many(&["lang.sylvan", "lang.draconic", "lang.ancient-elvish"]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(!p
         .checklist
         .iter()
         .any(|e| e.slot.as_str() == SLOT_ANCESTRY_LANGUAGES));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert_eq!(
         sheet.entry("Languages & Lore", "Languages").unwrap().value,
         "Common, Elven, Sylvan, Draconic, Ancient Elvish"
@@ -1425,7 +1425,7 @@ fn language_overpick_is_flagged_not_silently_kept() {
         SLOT_ANCESTRY_LANGUAGES,
         many(&["lang.sylvan", "lang.draconic"]),
     );
-    let p = engine.project(&log).unwrap();
+    let p = engine.project(&log, &[]).unwrap();
     assert!(p.checklist.iter().any(|e| {
         e.slot.as_str() == SLOT_ANCESTRY_LANGUAGES
             && e.message.contains("only 1 allowed")
@@ -1438,7 +1438,7 @@ fn languages_render_with_defaults_only_as_before() {
     let engine = engine();
     let mut log = Vec::new();
     confirm(&engine, &mut log, SLOT_ANCESTRY, one("ancestry.elf"));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert_eq!(
         sheet.entry("Languages & Lore", "Languages").unwrap().value,
         "Common, Elven"

@@ -13,8 +13,9 @@ use types::{Decision, SheetDiff, SheetView, StepId};
 /// `system` (the game the character belongs to); v6 = v5 plus the `rolled`
 /// selection kind (dnd-dice: recorded dice in the log). Structurally
 /// v7 adds optional staged revisions and append-only revision history.
+/// v8 adds DM abilities and a second kind of history entry.
 /// Absent fields are fixed up on read.
-pub(crate) const SCHEMA_VERSION: u32 = 7;
+pub(crate) const SCHEMA_VERSION: u32 = 8;
 /// Oldest schema this binary still reads. v1 files are accepted on load,
 /// never rewritten by loading, and upgraded on their next ordinary write.
 pub(crate) const MIN_SCHEMA_VERSION: u32 = 1;
@@ -63,6 +64,10 @@ pub(crate) struct CharacterDoc {
     pub(crate) revision_history: Vec<super::RevisionEntry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) cloned_from: Option<String>,
+    /// What the DM gave this character beyond the rules (v8+). Beside the
+    /// log rather than in it: level-up and revision cut and replay the log.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) abilities: Vec<super::AbilityRecord>,
 }
 
 /// One recorded version-resolution action.
@@ -137,6 +142,12 @@ pub(crate) fn parse_doc(text: &str) -> ParsedDoc {
             ) {
                 return ParsedDoc::Corrupt { message };
             }
+            if let Err(message) = super::revisions::validate_abilities(
+                &doc.abilities,
+                doc.state == DocState::Finalized,
+            ) {
+                return ParsedDoc::Corrupt { message };
+            }
             if doc.revision.as_ref().is_some_and(|r| {
                 r.baseline_log != doc.log
                     || r.baseline_sheet != doc.sheet
@@ -207,6 +218,8 @@ pub(super) fn encode(l: &super::Loaded) -> Result<String, serde_json::Error> {
         revision_history: &'a [super::RevisionEntry],
         #[serde(skip_serializing_if = "Option::is_none")]
         cloned_from: &'a Option<String>,
+        #[serde(skip_serializing_if = "<[super::AbilityRecord]>::is_empty")]
+        abilities: &'a [super::AbilityRecord],
     }
     serde_json::to_string_pretty(&WriteDoc {
         schema_version: SCHEMA_VERSION,
@@ -224,6 +237,7 @@ pub(super) fn encode(l: &super::Loaded) -> Result<String, serde_json::Error> {
         revision: &l.revision,
         revision_history: &l.revision_history,
         cloned_from: &l.cloned_from,
+        abilities: &l.abilities,
     })
 }
 
@@ -248,7 +262,7 @@ mod tests {
     fn unreadable_documents_are_classified_by_version_then_shape() {
         // A newer file is never called corrupt, whether or not this binary
         // can still read its shape or even its version number.
-        assert_eq!(newer(r#"{"schema_version":8,"unknown":[]}"#), Some(8));
+        assert_eq!(newer(r#"{"schema_version":9,"unknown":[]}"#), Some(9));
         assert_eq!(newer(r#"{"schema_version":99999999999}"#), Some(u32::MAX));
         let readable = |version: u32| {
             serde_json::json!({
@@ -269,11 +283,14 @@ mod tests {
         assert!(corrupt(&readable(0)).starts_with("unsupported schema version 0"));
 
         assert!(corrupt("{ torn").starts_with("not a valid character document"));
-        assert!(corrupt(r#"{"schema_version":7}"#).starts_with("schema-invalid"));
+        assert!(corrupt(r#"{"schema_version":8}"#).starts_with("schema-invalid"));
         assert!(corrupt(r#"{"id":"x"}"#).starts_with("schema-invalid"));
     }
 
     fn engine_sheet() -> SheetView {
-        crate::shipped_rulesets()[0].engine().sheet(&[]).unwrap()
+        crate::shipped_rulesets()[0]
+            .engine()
+            .sheet(&[], &[])
+            .unwrap()
     }
 }

@@ -30,3 +30,6 @@ ships.
 | Version flags & resolution actions | `ui/src/VersionFlag.tsx` | `server/src/version.rs`, version routes | `checks/version_guard.rs`; `walks*.spec.ts` |
 | Layout integrity everywhere (overflow, hidden controls, starved columns) | `ui/src/app.css` (wrapping, responsive stack ≤68rem) | — | `ui/e2e/layout.ts` sweep in every step visit + `layout.spec.ts` stress |
 | Class isolation (no cross-class vocabulary) | — | data lookups only, no name literals | `checks/class_isolation.rs` (lint + contamination sweep) |
+| DM menu: give, edit, remove a DM ability; live preview; blocked states | `ui/src/Abilities.tsx`, link in `App.tsx` | `server/src/routes/abilities.rs`; `engine-core/src/abilities.rs`; each ruleset's `dm.rs` | `ui/e2e/abilities.spec.ts`, `Abilities.test.tsx`, `checks/abilities.rs` |
+| DM marks, situational notes and the DM abilities section on a sheet | `ui/src/Sheet.tsx` | `SheetView.adjustments`; `sheet_with` in `engine-core/src/abilities.rs` | `checks/abilities.rs`; `Abilities.test.tsx` |
+| Change history: revisions and DM abilities in one list | `ui/src/Revision.tsx` `RevisionHistory` | `EntryBody` in `server/src/persistence/revisions.rs`; history routes in `edits.rs` | `checks/abilities.rs`, `checks/edits.rs`, `abilities.spec.ts` |

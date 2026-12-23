@@ -907,3 +907,153 @@ fn known_versions_are_per_ruleset() {
         "names the offending key"
     );
 }
+
+// ---- DM abilities under the version guard ----
+
+#[path = "ability_helpers.rs"]
+mod ability_checks;
+#[path = "revision_helpers.rs"]
+mod revision_checks;
+
+/// A finished character holding abilities, with the server stopped.
+fn with_ability(dir: &std::path::Path, ability: &types::DmAbility) -> String {
+    let id = revision_checks::fixture(dir, "pf2e", "torvald");
+    let c = reqwest::blocking::Client::new();
+    let s = TestServer::spawn(dir);
+    let rs = ability_checks::ruleset("pf2e");
+    ability_checks::save(
+        &c,
+        &s,
+        &rs,
+        &id,
+        "op",
+        ability_checks::add(ability, "Earned"),
+    );
+    id
+}
+
+fn flagged_server(dir: &std::path::Path) -> TestServer {
+    let extra = extra_versions_file(dir);
+    TestServer::spawn_with_args(dir, &["--extra-known-versions", extra.to_str().unwrap()])
+}
+
+/// The replay includes abilities, so an unchanged character is identical;
+/// wording alone never flags; and every resolution keeps the list.
+#[test]
+fn version_resolutions_include_and_preserve_abilities() {
+    use ability_checks as a;
+    let c = reqwest::blocking::Client::new();
+    for (action, diverge) in [("repin", false), ("accept", true), ("keep-old", true)] {
+        let dir = tempfile::tempdir().unwrap();
+        let id = with_ability(dir.path(), &a::always("Boon", "attr.str", 2));
+        pin_to_test_version(dir.path(), &id, true);
+        edit_doc(dir.path(), &id, |doc| {
+            let entries = &mut doc["sheet"]["sections"][0]["entries"];
+            if diverge {
+                entries[1]["value"] = Value::from("+9");
+            } else {
+                entries[1]["detail"] = Value::from("worded differently");
+            }
+        });
+        let before = read_doc(dir.path(), &id);
+        let s = flagged_server(dir.path());
+        // Unresolved: readable, not changeable.
+        let menu = a::menu(&c, &s, &id);
+        assert_eq!(menu["abilities"][0]["reason"], "Earned");
+        assert!(menu["blocked"].as_str().unwrap().contains("rules"));
+        let q = json!({"operation_id":"no","version":menu["version"],"seen":[],
+            "action":{"kind":"remove","id":"op","change_reason":"r"}});
+        assert_eq!(a::post(&c, &s, &id, &q).0, 422);
+
+        let view = leveling::character(&c, &s.url, &id);
+        let kind = &view["version_status"]["outcome"]["kind"];
+        assert_eq!(
+            kind,
+            if diverge { "divergent" } else { "identical" },
+            "{view}"
+        );
+        let resolved = post(
+            &c,
+            &format!("{}/api/characters/{id}/version/{action}", s.url),
+            json!({"version": view["version"]}),
+        );
+        assert_eq!(resolved["outcome"], "resolved", "{action}: {resolved}");
+        let after = read_doc(dir.path(), &id);
+        assert_eq!(after["abilities"], before["abilities"], "{action}");
+        assert_eq!(
+            after["revision_history"], before["revision_history"],
+            "{action}"
+        );
+        // A kept-old character still cannot change: that would replace the
+        // very sheet that was kept. Its clone carries the abilities too.
+        let blocked = !a::menu(&c, &s, &id)["blocked"].is_null();
+        assert_eq!(blocked, action == "keep-old", "{action}");
+        let clone = post(
+            &c,
+            &format!("{}/api/characters/clone", s.url),
+            json!({"request_id": format!("c-{action}"), "source_id": id, "name": "Twin"}),
+        );
+        let twin = read_doc(dir.path(), clone["id"].as_str().unwrap());
+        assert_eq!(twin["abilities"], before["abilities"], "{action}");
+        if action == "keep-old" {
+            assert_eq!(twin["sheet"]["sections"], before["sheet"]["sections"]);
+        } else {
+            let (code, out) = TestServer::run_verify(dir.path(), &[]);
+            assert_eq!(code, 0, "{action}: {out}");
+        }
+    }
+}
+
+/// Granted content can vanish in a rules update without moving a single
+/// number. The sheet's claim still changed, so it is a difference to
+/// review; and it never blocks opening or resolving the character.
+#[test]
+fn a_grant_that_stops_being_calculated_is_a_rules_difference() {
+    use ability_checks as a;
+    let dir = tempfile::tempdir().unwrap();
+    // A text-only feat: granting it moves no value.
+    let id = with_ability(
+        dir.path(),
+        &a::granting("Gift", &["feat.class.fighter.double-slice"]),
+    );
+    pin_to_test_version(dir.path(), &id, true);
+    edit_doc(dir.path(), &id, |doc| {
+        doc["abilities"][0]["ability"]["grants"][0]["content"] = Value::from("feat.withdrawn");
+    });
+    let c = reqwest::blocking::Client::new();
+    let s = flagged_server(dir.path());
+    let view = leveling::character(&c, &s.url, &id);
+    let differences = view["version_status"]["outcome"]["differences"]
+        .as_array()
+        .unwrap_or_else(|| panic!("{view}"));
+    assert_eq!(differences.len(), 1, "{view}");
+    assert_eq!(differences[0]["section"], types::ABILITY_SECTION);
+    assert_eq!(differences[0]["new"], "Double Slice (no longer calculated)");
+    let resolved = post(
+        &c,
+        &format!("{}/api/characters/{id}/version/accept", s.url),
+        json!({"version": view["version"]}),
+    );
+    assert_eq!(resolved["outcome"], "resolved", "{resolved}");
+    // Resolved, the DM can still edit an ability around the lost content.
+    let menu = a::menu(&c, &s, &id);
+    assert!(menu["blocked"].is_null());
+    let mut kept = a::granting("Gift, renamed", &["feat.withdrawn"]);
+    kept.grants[0].name = "Double Slice".into();
+    let mut q = a::request(
+        &a::ruleset("pf2e"),
+        &menu,
+        "edit",
+        json!({"kind":"edit","id":"op","ability":a::input(&kept,"Earned"),"change_reason":"r"}),
+    );
+    let (_, corrected) = a::post(&c, &s, &id, &q);
+    if corrected["outcome"] == "preview_changed" {
+        // The helper cannot know the stored name; the menu page does.
+        q["seen"] = corrected["differences"].clone();
+        assert_eq!(a::post(&c, &s, &id, &q).1["outcome"], "saved");
+    }
+    assert_eq!(
+        read_doc(dir.path(), &id)["abilities"][0]["ability"]["grants"][0]["name"],
+        "Double Slice"
+    );
+}

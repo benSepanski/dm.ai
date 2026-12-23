@@ -14,6 +14,7 @@ mod boosts;
 mod class;
 mod data;
 mod details;
+mod dm;
 mod equipment;
 mod feats;
 mod mechanics;
@@ -84,7 +85,8 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
         steps,
         registrations,
         Box::new(Pf2eState::default),
-        Box::new(move |state| mechanics::derive_sheet(state, &d_sheet)),
+        Box::new(move |state, effects| mechanics::derive_sheet(state, &d_sheet, effects)),
+        dm::rules(&data),
     )
 }
 

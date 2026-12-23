@@ -11,13 +11,15 @@
 
 pub(crate) mod revisions;
 mod storage;
-pub(crate) use revisions::{Operation, Revision, RevisionEntry};
+pub(crate) use revisions::{
+    AbilityChange, AbilityRecord, EntryBody, Operation, Revision, RevisionEntry,
+};
 
 use std::fs;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use types::{CharacterId, Decision, SheetView, StepId};
+use types::{CharacterId, Decision, DmAbility, SheetView, StepId};
 
 use storage::{parse_doc, CharacterDoc, ParsedDoc, SCHEMA_VERSION};
 pub(crate) use storage::{DocState, KeepOldMarker, VersionEvent};
@@ -66,9 +68,17 @@ pub(crate) struct Loaded {
     pub revision: Option<Revision>,
     pub revision_history: Vec<RevisionEntry>,
     pub cloned_from: Option<String>,
+    /// DM abilities with their reasons. Always empty on a draft.
+    pub abilities: Vec<AbilityRecord>,
 }
 
 impl Loaded {
+    /// The abilities as derivation takes them: every sheet of this
+    /// character is calculated from its log and these.
+    pub fn dm_abilities(&self) -> Vec<DmAbility> {
+        self.abilities.iter().map(|a| a.ability.clone()).collect()
+    }
+
     /// The part of the log the stored sheet reflects — the ONLY thing
     /// verify, version status, version accept, and clone ever fold: the
     /// whole log for a creation draft (its sheet tracks every confirm),
@@ -147,6 +157,7 @@ fn loaded_from(doc: CharacterDoc, system: String) -> Loaded {
         revision: doc.revision,
         revision_history: doc.revision_history,
         cloned_from: doc.cloned_from,
+        abilities: doc.abilities,
     }
 }
 

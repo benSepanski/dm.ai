@@ -232,3 +232,11 @@ export function fetchSavedRolls(id: string, offset = 0): Promise<import('./engin
 export function fetchVersionHistory(id: string): Promise<Array<{action:string;from:string;to:string;at_millis:number;note:string;superseded_values:import('./engine').SheetDiff[];cleared_decisions:import('./engine').Decision[]}>> {
   return request(`/api/characters/${encodeURIComponent(id)}/version-history`);
 }
+
+/** The DM menu: abilities with their reasons, and what can be given. */
+export function fetchAbilities(id: string): Promise<import('./engine').AbilityMenuView> {
+  return request(`/api/characters/${encodeURIComponent(id)}/abilities`);
+}
+export function mutateAbility(id: string, body: import('./engine').AbilityRequest): Promise<import('./engine').AbilityOutcome> {
+  return request(`/api/characters/${encodeURIComponent(id)}/abilities`, {method:'POST', body:JSON.stringify(body)});
+}

@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use engine_core::ApplyError;
+use engine_core::{AbilityEffects, ApplyError};
 use serde::Deserialize;
 use types::{
     ChecklistEntry, ChecklistSeverity, OptionId, RollOrigin, RolledSet, Selection, SheetEntry,
@@ -13,6 +13,9 @@ use types::{
 };
 
 use crate::data::{ArmorRecord, Effect, RollSpec, RulesData, WeaponRecord};
+use crate::dm::{
+    TARGET_AC, TARGET_ATTACK, TARGET_DAMAGE, TARGET_HP, TARGET_INITIATIVE, TARGET_SPEED,
+};
 
 /// The six abilities, in the published order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
@@ -309,6 +312,22 @@ pub struct Dnd5eState {
     /// Fixed class features granted by advances, (level, feature ID).
     pub granted_features: Vec<(u32, String)>,
     pub subclass: Option<String>,
+
+    /// DM ability effects. Always empty on a folded state: only
+    /// `derive_sheet` fills it, on its own private copy.
+    pub(crate) dm: DmOverlay,
+}
+
+/// What DM abilities add, in the terms derivation reads.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct DmOverlay {
+    /// Always-on modifiers to ability scores.
+    pub scores: BTreeMap<Ability, i32>,
+    /// Granted feats the build does not already hold.
+    pub feats: Vec<String>,
+    /// Granted skill training the build does not already have.
+    pub trained: Vec<String>,
+    pub effects: AbilityEffects,
 }
 
 /// The published choice at each level: the fixed value, or a roll.
@@ -396,17 +415,21 @@ impl Dnd5eState {
             .background
             .as_ref()
             .and_then(|id| data.background(id))
-            .map(|b| b.abilities.clone())
+            .map(|b| b.abilities.as_slice())
             .unwrap_or_default();
-        increase.amounts(&abilities)
+        increase.amounts(abilities)
     }
 
     /// The final score: generated value plus increases. `None` until the
     /// ability is assigned (increases alone do not make a score).
     pub fn score(&self, ability: Ability, data: &RulesData) -> Option<u32> {
+        Some(self.unfloored_score(ability, data)?.max(1) as u32)
+    }
+
+    fn unfloored_score(&self, ability: Ability, data: &RulesData) -> Option<i32> {
         let base = self.base_score(ability)? as i32;
         let inc = self.increases(data).get(&ability).copied().unwrap_or(0);
-        Some((base + inc).max(1) as u32)
+        Some(base + inc + self.dm.scores.get(&ability).copied().unwrap_or(0))
     }
 
     /// The modifier of the final score; an unassigned ability counts as 10
@@ -438,11 +461,28 @@ impl Dnd5eState {
         out
     }
 
-    pub fn effects(&self, data: &RulesData) -> Vec<Effect> {
+    /// Every feat whose effects apply, (feat ID, display name): the held
+    /// ones, then any a DM ability granted.
+    fn active_feats(&self, data: &RulesData) -> Vec<(String, String)> {
+        let granted = self.dm.feats.iter().filter_map(|id| data.feat(id));
         self.feats(data)
-            .iter()
-            .filter_map(|(id, _, _)| data.feat(id))
-            .flat_map(|f| f.effects.iter().cloned())
+            .into_iter()
+            .map(|(id, _, name)| (id, name))
+            .chain(granted.map(|f| (f.id.clone(), f.name.clone())))
+            .collect()
+    }
+
+    pub fn effects(&self, data: &RulesData) -> Vec<Effect> {
+        let held = self.feats(data);
+        let held = held.iter().filter_map(|(id, _, _)| data.feat(id));
+        let granted = self.dm.feats.iter().filter_map(|id| data.feat(id));
+        held.flat_map(|f| f.effects.iter())
+            .chain(
+                granted
+                    .flat_map(|f| f.effects.iter())
+                    .filter(|e| crate::dm::sort_effect(e).is_ok()),
+            )
+            .cloned()
             .collect()
     }
 
@@ -505,6 +545,12 @@ impl Dnd5eState {
                     source: feat_name.clone(),
                 });
             }
+        }
+        for skill in &self.dm.trained {
+            out.push(Proficiency {
+                id: skill.clone(),
+                source: "a DM ability".into(),
+            });
         }
         out
     }
@@ -842,7 +888,18 @@ fn attack_ability(weapon: &WeaponRecord, state: &Dnd5eState, data: &RulesData) -
     }
 }
 
-pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
+/// DM abilities are laid over a private copy of the state, so nothing
+/// that decides choices can ever read them.
+pub fn derive_sheet(state: &Dnd5eState, data: &RulesData, effects: &AbilityEffects) -> SheetView {
+    let overlaid;
+    let state = if effects.is_empty() {
+        state
+    } else {
+        overlaid = crate::dm::overlay(state, data, effects);
+        &overlaid
+    };
+    let dm = |target: &str| state.dm.effects.amount(target);
+    let proficiencies = state.skill_proficiencies(data);
     let level = state.level();
     let pb = state.proficiency_bonus();
     let name = state.name.clone().unwrap_or_default();
@@ -924,6 +981,9 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
         }
         if let (Some(inc), Some(bg)) = (increases.get(&ability), background) {
             parts.push(format!("+{inc} ({})", bg.name));
+        }
+        if let Some(raw) = state.unfloored_score(ability, data).filter(|raw| *raw < 1) {
+            parts.push(format!("= {raw}, never below 1"));
         }
         let value = match score {
             Some(s) => format!("{s} ({})", format_signed(modifier_of(s))),
@@ -1012,6 +1072,10 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
                     ));
                 }
             }
+            hp += dm(TARGET_HP);
+            if hp < 1 && !state.dm.effects.is_empty() {
+                lines.push(format!("• Total {hp}, never below 1"));
+            }
             let detail = lines.join("\n");
             combat.push(entry("Hit Points", hp.max(1).to_string(), Some(detail)));
         }
@@ -1019,18 +1083,18 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
     }
     combat.push(armor_class_entry(state, data));
     {
-        let mut init = dex;
+        let mut init = dex + dm(TARGET_INITIATIVE);
         let mut parts = vec![format!("{dex} Dex")];
         if state.has_effect(data, |e| *e == Effect::InitiativeProficiency) {
             init += pb;
             let feat = state
-                .feats(data)
+                .active_feats(data)
                 .into_iter()
-                .find(|(id, _, _)| {
+                .find(|(id, _)| {
                     data.feat(id)
                         .is_some_and(|f| f.effects.contains(&Effect::InitiativeProficiency))
                 })
-                .map(|(_, _, name)| name)
+                .map(|(_, name)| name)
                 .unwrap_or_default();
             parts.push(format!("+{pb} proficiency ({feat})"));
         }
@@ -1057,7 +1121,7 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
         ));
     }
     if let Some(perception) = data.skill(SKILL_PERCEPTION) {
-        let (bonus, detail) = skill_bonus(state, data, &perception.id);
+        let (bonus, detail) = skill_bonus(state, data, &proficiencies, &perception.id);
         combat.push(entry(
             format!("Passive {}", perception.name),
             (10 + bonus).to_string(),
@@ -1074,7 +1138,7 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
     for ability in Ability::ALL {
         let m = state.modifier(ability, data);
         let proficient = class.is_some_and(|c| c.saving_throws.contains(&ability));
-        let total = if proficient { m + pb } else { m };
+        let total = if proficient { m + pb } else { m } + dm(&crate::dm::save_target(ability));
         let detail = if proficient {
             format!(
                 "{m} {} + {pb} proficiency (from {})",
@@ -1094,7 +1158,7 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
     // Skills: all eighteen, proficient ones marked with their source.
     let mut skills = Vec::new();
     for skill in &data.skills {
-        let (bonus, detail) = skill_bonus(state, data, &skill.id);
+        let (bonus, detail) = skill_bonus(state, data, &proficiencies, &skill.id);
         skills.push(entry(&skill.name, format_signed(bonus), Some(detail)));
     }
     sections.push(SheetSection {
@@ -1124,6 +1188,7 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData) -> SheetView {
         name,
         summary,
         sections,
+        adjustments: Vec::new(),
     }
 }
 
@@ -1146,6 +1211,14 @@ fn speed_with_detail(state: &Dnd5eState, data: &RulesData) -> (i32, Option<Strin
                 ));
             }
         }
+    }
+    speed += state.dm.effects.amount(TARGET_SPEED);
+    if speed < 0 {
+        detail = Some(format!(
+            "{} = {speed}, never below 0",
+            detail.unwrap_or_default()
+        ));
+        speed = 0;
     }
     (speed, detail)
 }
@@ -1177,7 +1250,7 @@ fn armor_class_entry(state: &Dnd5eState, data: &RulesData) -> SheetEntry {
             if class.is_some_and(|c| !c.is_trained_with_armor(armor)) {
                 parts.push("(not trained with this armor)".into());
             }
-            for (id, _, name) in state.feats(data) {
+            for (id, name) in state.active_feats(data) {
                 if let Some(feat) = data.feat(&id) {
                     for effect in &feat.effects {
                         if let Effect::ArmorClassBonusArmored { bonus } = effect {
@@ -1199,30 +1272,35 @@ fn armor_class_entry(state: &Dnd5eState, data: &RulesData) -> SheetEntry {
             parts.push(format!("+{} ({})", shield.base_ac, shield.name));
         }
     }
+    ac += state.dm.effects.amount(TARGET_AC);
     entry("Armor Class", ac.to_string(), Some(parts.join(" ")))
 }
 
 /// A skill's total bonus and its render-ready breakdown.
-fn skill_bonus(state: &Dnd5eState, data: &RulesData, skill_id: &str) -> (i32, String) {
+/// `proficiencies` is the caller's [`Dnd5eState::skill_proficiencies`], so a
+/// sheet works the list out once rather than once per skill.
+fn skill_bonus(
+    state: &Dnd5eState,
+    data: &RulesData,
+    proficiencies: &[Proficiency],
+    skill_id: &str,
+) -> (i32, String) {
     let Some(skill) = data.skill(skill_id) else {
         return (0, String::new());
     };
     let m = state.modifier(skill.ability, data);
     let pb = state.proficiency_bonus();
-    let owner = state
-        .skill_proficiencies(data)
-        .into_iter()
-        .find(|p| p.id == skill_id);
-    match owner {
+    let dm = state.dm.effects.amount(skill_id);
+    match proficiencies.iter().find(|p| p.id == skill_id) {
         Some(p) => (
-            m + pb,
+            m + pb + dm,
             format!(
                 "{m} {} + {pb} proficiency (from {})",
                 skill.ability.abbrev(),
                 p.source
             ),
         ),
-        None => (m, format!("{m} {}", skill.ability.abbrev())),
+        None => (m + dm, format!("{m} {}", skill.ability.abbrev())),
     }
 }
 
@@ -1250,7 +1328,7 @@ fn attack_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
         let ability = attack_ability(weapon, state, data);
         let m = state.modifier(ability, data);
         let proficient = class.is_some_and(|c| c.is_proficient_with_weapon(weapon));
-        let mut attack = m;
+        let mut attack = m + state.dm.effects.amount(TARGET_ATTACK);
         let mut parts = vec![format!("{m} {}", ability.abbrev())];
         if proficient {
             attack += pb;
@@ -1260,8 +1338,9 @@ fn attack_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
             attack += ranged_bonus;
             parts.push(format!("{} ranged", format_signed(ranged_bonus)));
         }
-        let dmg_mod = if m != 0 {
-            format_signed(m)
+        let damage_bonus = m + state.dm.effects.amount(TARGET_DAMAGE);
+        let dmg_mod = if damage_bonus != 0 {
+            format_signed(damage_bonus)
         } else {
             String::new()
         };

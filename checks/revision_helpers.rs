@@ -18,7 +18,7 @@ pub fn fixture(dir: &std::path::Path, system: &str, name: &str) -> String {
     checks::declare_campaign(dir, system);
     std::fs::create_dir_all(dir.join("characters")).unwrap();
     let id = "revision-fixture";
-    let doc = json!({"schema_version":6,"id":id,"system":system,"rules_version":rs.rules_version(),"state":"finalized","current_step":"details","draft_version":1,"sheet":rs.engine().sheet(&log).unwrap(),"finalized_through":log.len(),"log":log});
+    let doc = json!({"schema_version":6,"id":id,"system":system,"rules_version":rs.rules_version(),"state":"finalized","current_step":"details","draft_version":1,"sheet":rs.engine().sheet(&log, &[]).unwrap(),"finalized_through":log.len(),"log":log});
     std::fs::write(
         dir.join(format!("characters/{id}.json")),
         serde_json::to_vec_pretty(&doc).unwrap(),

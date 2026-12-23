@@ -7,11 +7,15 @@
 //! defines, differing only in what its options unlock and contribute.
 #![forbid(unsafe_code)]
 
+mod abilities;
+mod diff;
 mod engine;
 mod ruleset;
 mod sampler;
 mod slot;
 
+pub use abilities::*;
+pub use diff::*;
 pub use engine::*;
 pub use ruleset::*;
 pub use sampler::*;

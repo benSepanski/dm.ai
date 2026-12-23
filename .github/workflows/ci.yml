@@ -54,8 +54,8 @@ jobs:
           echo "test suite wall time: ${elapsed}s (budget 20s)"
           test "$elapsed" -lt 20
 
-      - name: Revision archive save budget
-        run: cargo test -p checks --test perf revision_archive_save_budget -- --ignored
+      - name: Large-history save budgets (revisions and DM abilities)
+        run: cargo test -p checks --test perf archive_save_budget -- --ignored --test-threads=1
 
       - name: WASM build
         # wasm-pack drops a .gitignore ('*') into the out-dir that would

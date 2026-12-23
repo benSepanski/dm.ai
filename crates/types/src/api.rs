@@ -24,6 +24,9 @@ pub struct DraftView {
     /// advance) — so the browser engine previews over the same log the
     /// server folds, never over a reconstruction from the live steps.
     pub log: Vec<crate::Decision>,
+    /// DM abilities on the character being leveled or revised, for the same
+    /// reason. Always empty while a character is first being created.
+    pub abilities: Vec<crate::DmAbility>,
     /// The rules-data version this draft is built against.
     pub rules_version: String,
     /// Where that pin stands against the shipped data (always `Current`

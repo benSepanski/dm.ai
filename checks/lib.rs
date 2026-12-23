@@ -174,14 +174,28 @@ impl TestServer {
         }
     }
 
-    /// Try to spawn where startup is expected to fail; returns stderr.
+    /// Try to spawn where startup is expected to fail; returns stderr. A
+    /// server that starts after all fails the test instead of hanging it.
     pub fn spawn_expect_failure(data_dir: &std::path::Path) -> (i32, String) {
-        let output = Command::new(server_binary())
+        let mut child = Command::new(server_binary())
             .args(["--data-dir"])
             .arg(data_dir)
             .args(["--port", "0"])
-            .output()
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
             .expect("run server");
+        let mut waited = 0;
+        while child.try_wait().expect("poll server").is_none() {
+            if waited == 100 {
+                let _ = child.kill();
+                let _ = child.wait();
+                panic!("the server started, but this data directory should be refused");
+            }
+            waited += 1;
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        let output = child.wait_with_output().expect("run server");
         (
             output.status.code().unwrap_or(-1),
             String::from_utf8_lossy(&output.stderr).to_string(),

@@ -52,6 +52,11 @@ export interface DraftView {
      */
     log: Decision[];
     /**
+     * DM abilities on the character being leveled or revised, for the same
+     * reason. Always empty while a character is first being created.
+     */
+    abilities: DmAbility[];
+    /**
      * The rules-data version this draft is built against.
      */
     rules_version: string;
@@ -67,6 +72,16 @@ export interface DraftView {
      * choices an abandon would discard. Absent on creation drafts.
      */
     level_up?: LevelUpView;
+}
+
+/**
+ * A flat amount on one ruleset-declared value. With a situation it is only
+ * ever shown beside the value; the total never moves.
+ */
+export interface AbilityModifier {
+    target: string;
+    amount: number;
+    situation: string | undefined;
 }
 
 /**
@@ -153,6 +168,15 @@ export interface CloneResult {
 }
 
 /**
+ * A value the DM can adjust on this character's sheet.
+ */
+export interface AbilityTarget {
+    id: string;
+    label: string;
+    group: string;
+}
+
+/**
  * A wizard step grouping slots, e.g. `ancestry` or `equipment`.
  */
 export type StepId = string;
@@ -163,6 +187,14 @@ export type StepId = string;
  */
 export interface AbandonLevelRequest {
     version: number;
+}
+
+/**
+ * An ability as the DM menu shows it.
+ */
+export interface AbilityView {
+    ability: DmAbility;
+    reason: string;
 }
 
 /**
@@ -180,6 +212,27 @@ export interface RollRequest {
  * Client-minted per confirm; a replayed ID appends nothing (idempotency).
  */
 export type DecisionId = string;
+
+/**
+ * Content the DM can grant, with what the app will and will not calculate.
+ */
+export interface GrantOption {
+    content: string;
+    name: string;
+    /**
+     * Render-ready kind and origin, e.g. "Class feat · Wizard · level 1".
+     */
+    kind: string;
+    text: string;
+    /**
+     * Whether any part changes the calculated sheet.
+     */
+    calculated: boolean;
+    /**
+     * Parts the app leaves to the DM, in words.
+     */
+    not_applied: string[];
+}
 
 /**
  * Declare (or, while the campaign is empty, change) the campaign's game.
@@ -222,6 +275,35 @@ export interface FillRemainingRequest {
  * meaning of the options is the ruleset's business.
  */
 export type SlotViewKind = { kind: "single" } | { kind: "multi"; count: number } | { kind: "list" } | { kind: "text"; multiline: boolean } | { kind: "roll"; sides: number; dice: number; groups: number };
+
+/**
+ * One ability as derivation sees it.
+ */
+export interface DmAbility {
+    id: string;
+    name: string;
+    text: string;
+    modifiers: AbilityModifier[];
+    grants: AbilityGrant[];
+}
+
+/**
+ * One ability's mark on one sheet entry. Kept beside the sections so a
+ * sheet with no abilities is byte-identical to one from before them.
+ */
+export interface SheetAdjustment {
+    section: string;
+    label: string;
+    ability: string;
+    /**
+     * "+2 Strength", "Toughness", or "+2 when climbing".
+     */
+    text: string;
+    /**
+     * True when the note is only shown beside the value.
+     */
+    situational: boolean;
+}
 
 /**
  * One rolled set: the faces, grouped as the slot's shape groups them
@@ -326,6 +408,17 @@ export interface VersionActionRequest {
 }
 
 /**
+ * Shipped content handed out regardless of eligibility. Name and text are
+ * the content as it was when granted: what the sheet falls back to when a
+ * rules update removes the content.
+ */
+export interface AbilityGrant {
+    content: string;
+    name: string;
+    text: string;
+}
+
+/**
  * Start (or resume) a level-up; carries the write version like every
  * wizard write. Idempotent: a character already leveling returns its
  * pending level.
@@ -341,6 +434,9 @@ export interface LevelUpRequest {
  * instantiated.
  */
 export interface WireTypeExports {
+    ability_menu: AbilityMenuView;
+    ability_request: AbilityRequest;
+    ability_outcome: AbilityOutcome;
     edit_request: EditRequest;
     edit_outcome: EditOutcome;
     edit_view: EditView;
@@ -435,6 +531,22 @@ export interface CloneRequest {
 export type SlotStatus = "locked" | "empty" | "partial" | "complete" | "illegal";
 
 /**
+ * The history body of an ability entry.
+ */
+export interface AbilityHistory {
+    before: AbilityView | undefined;
+    after: AbilityView | undefined;
+    /**
+     * Names for the values either version adjusts.
+     */
+    targets: AbilityTarget[];
+    /**
+     * Values that had already drifted before this change.
+     */
+    recalculated: SheetDiff[];
+}
+
+/**
  * The pending level's derived companions (spec req 4): every value here
  * comes from the sheet diff between folds — nothing is hand-authored.
  */
@@ -498,6 +610,17 @@ export interface ClearPreview {
 }
 
 /**
+ * What the DM typed. Grant names and texts are filled in by the server.
+ */
+export interface AbilityInput {
+    name: string;
+    reason: string;
+    text: string;
+    modifiers: AbilityModifier[];
+    grants: string[];
+}
+
+/**
  * What was chosen in a slot.
  */
 export type Selection = { kind: "option"; value: OptionId } | { kind: "options"; value: OptionId[] } | { kind: "text"; value: string } | { kind: "rolled"; value: RolledSet[] };
@@ -519,6 +642,56 @@ export type DecisionSource = "player" | "suggested" | "random" | "clone";
  * physical dice the player entered by hand.
  */
 export type RollOrigin = "app" | "entered";
+
+export interface AbilityMenuView {
+    id: CharacterId;
+    version: number;
+    sheet: SheetView;
+    abilities: AbilityView[];
+    /**
+     * What the browser engine needs to preview; empty while blocked.
+     */
+    log: Decision[];
+    targets: AbilityTarget[];
+    /**
+     * Values the abilities adjust that this sheet does not show.
+     */
+    missing_targets: AbilityTarget[];
+    grants: GrantOption[];
+    /**
+     * Stored values a fresh calculation already disagrees with. They move
+     * on the next save and are never credited to the ability.
+     */
+    recalculated: SheetDiff[];
+    /**
+     * Why abilities cannot change right now.
+     */
+    blocked: string | undefined;
+}
+
+export interface AbilityOutcome {
+    /**
+     * saved | already_applied | conflict | preview_changed
+     */
+    outcome: string;
+    message: string | undefined;
+    /**
+     * On `preview_changed`, the differences the server calculated.
+     */
+    differences: SheetDiff[];
+    view: AbilityMenuView;
+}
+
+export interface AbilityRequest {
+    operation_id: string;
+    version: number;
+    action: AbilityAction;
+    /**
+     * The differences the DM was shown. Only ever used to refuse: the
+     * server stores its own result, and nothing at all when these differ.
+     */
+    seen: SheetDiff[];
+}
 
 export interface ChecklistEntry {
     severity: ChecklistSeverity;
@@ -629,12 +802,19 @@ export interface GameOption {
 
 export interface HistoryDetail {
     summary: HistorySummary;
-    baseline: SheetView;
-    candidate: SheetView;
+    /**
+     * The whole sheets of a revision; ability entries keep differences only.
+     */
+    baseline: SheetView | undefined;
+    candidate: SheetView | undefined;
     deltas: SheetDiff[];
     changes: ChoiceChange[];
     operations: HistoryOperation[];
     next: number | undefined;
+    /**
+     * Present on DM ability entries, which have no choices or operations.
+     */
+    ability: AbilityHistory | undefined;
 }
 
 export interface HistoryOperation {
@@ -658,6 +838,10 @@ export interface HistorySummary {
     reason: string;
     at_millis: number;
     rules_version: string;
+    /**
+     * The ability's name, on DM ability entries.
+     */
+    ability?: string;
 }
 
 export interface OptionView {
@@ -759,6 +943,10 @@ export interface SheetView {
      */
     summary: string[];
     sections: SheetSection[];
+    /**
+     * Marks left by DM abilities; absent on every sheet without them.
+     */
+    adjustments?: SheetAdjustment[];
 }
 
 export interface SlotView {
@@ -811,15 +999,17 @@ export interface StepView {
 
 export type AbandonLevelOutcome = { outcome: "abandoned"; character: CharacterView } | { outcome: "conflict"; character: CharacterView };
 
+export type AbilityAction = { kind: "add"; ability: AbilityInput } | { kind: "edit"; id: string; ability: AbilityInput; change_reason: string } | { kind: "remove"; id: string; change_reason: string };
+
 export type ChecklistSeverity = "incomplete" | "illegal";
 
 export type ClearOutcome = { outcome: "cleared"; draft: DraftView; preview: ClearPreview } | { outcome: "conflict"; current: DraftView };
 
 export type EditAction = { kind: "start"; level: number } | { kind: "reopen"; level: number } | { kind: "confirm"; decision: DecisionInput } | { kind: "clear"; slot: SlotId } | { kind: "roll"; slot: SlotId } | { kind: "reuse"; slot: SlotId; record: string } | { kind: "continue" } | { kind: "apply"; reason: string } | { kind: "cancel" } | { kind: "step"; step: StepId } | { kind: "details"; changes: DecisionInput[] };
 
-export type EngineRequest = { request: "project"; log: Decision[] } | { request: "preview"; log: Decision[]; candidate: DecisionInput } | { request: "edit_preview"; log: Decision[]; candidates: DecisionInput[] } | { request: "reopen"; log: Decision[]; level: number } | { request: "validate_levels"; log: Decision[] } | { request: "clear_preview"; log: Decision[]; slot: SlotId };
+export type EngineRequest = { request: "project"; log: Decision[]; abilities: DmAbility[] } | { request: "preview"; log: Decision[]; candidate: DecisionInput; abilities: DmAbility[] } | { request: "edit_preview"; log: Decision[]; candidates: DecisionInput[]; abilities: DmAbility[] } | { request: "ability_preview"; log: Decision[]; before: DmAbility[]; after: DmAbility[] } | { request: "reopen"; log: Decision[]; level: number } | { request: "validate_levels"; log: Decision[] } | { request: "clear_preview"; log: Decision[]; slot: SlotId };
 
-export type EngineResponse = { response: "projection"; projection: ProjectionView } | { response: "clear_preview"; preview: ClearPreview } | { response: "reopened"; log: Decision[]; boundary: number } | { response: "valid" } | { response: "error"; message: string };
+export type EngineResponse = { response: "projection"; projection: ProjectionView } | { response: "clear_preview"; preview: ClearPreview } | { response: "reopened"; log: Decision[]; boundary: number } | { response: "differences"; differences: SheetDiff[] } | { response: "valid" } | { response: "error"; message: string };
 
 export type FillRemainingOutcome = { outcome: "filled"; draft: DraftView; unresolved: UnresolvedSuggestion[] } | { outcome: "conflict"; current: DraftView };
 

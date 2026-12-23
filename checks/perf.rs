@@ -16,12 +16,12 @@ fn fold_of_complete_log_is_under_5ms() {
 
     // Warm up, then measure the full derivation (fold + sheet) many times.
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -100,12 +100,12 @@ fn wizard_projection_is_under_5ms() {
     );
 
     for _ in 0..10 {
-        let _ = engine.project(&log).unwrap();
+        let _ = engine.project(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.project(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.project(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -207,12 +207,12 @@ fn fold_of_level_3_logs_is_under_5ms() {
         one("skill.athletics"),
     );
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -242,11 +242,12 @@ fn revision_full_validation_with_thousand_sets_is_under_20ms() {
     let set = roll.last().unwrap().clone();
     roll.resize(1000, set);
     for _ in 0..5 {
-        engine_core::revision::validate_levels(rs.as_ref(), &log).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), &log, &[]).unwrap();
     }
     let start = std::time::Instant::now();
     for _ in 0..100 {
-        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log)).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log), &[])
+            .unwrap();
     }
     let mean = start.elapsed() / 100;
     eprintln!("full validation and projection: {mean:?}");
@@ -258,20 +259,16 @@ fn revision_full_validation_with_thousand_sets_is_under_20ms() {
 
 #[path = "revision_helpers.rs"]
 mod revision_perf;
-#[test]
-#[ignore = "large archive filesystem budget runs in its own CI step"]
-#[allow(clippy::disallowed_methods)]
-fn revision_archive_save_budget() {
+/// A character with a hundred revisions of ten operations each: over 5 MB.
+fn large_archive(dir: &std::path::Path, c: &reqwest::blocking::Client) -> String {
     use revision_perf as r;
     use serde_json::{json, Value};
-    let dir = tempfile::tempdir().unwrap();
-    let id = r::fixture(dir.path(), "pf2e", "torvald");
-    let c = reqwest::blocking::Client::new();
+    let id = r::fixture(dir, "pf2e", "torvald");
     {
-        let s = checks::TestServer::spawn(dir.path());
-        let mut v = r::view(&c, &s, &id);
+        let s = checks::TestServer::spawn(dir);
+        let mut v = r::view(c, &s, &id);
         r::apply(
-            &c,
+            c,
             &s,
             &id,
             &mut v,
@@ -279,7 +276,7 @@ fn revision_archive_save_budget() {
             json!({"kind":"details","changes":[r::field("pf2e.details.description","A recorded character note.")]}),
         );
     }
-    let mut doc = r::lv::read_doc(dir.path(), &id);
+    let mut doc = r::lv::read_doc(dir, &id);
     let template = doc["revision_history"][0].clone();
     let mut history = Vec::new();
     for n in 0..100 {
@@ -313,7 +310,19 @@ fn revision_archive_save_budget() {
         bytes.len()
     );
     eprintln!("archive fixture: {} bytes", bytes.len());
-    std::fs::write(dir.path().join(format!("characters/{id}.json")), bytes).unwrap();
+    std::fs::write(dir.join(format!("characters/{id}.json")), bytes).unwrap();
+    id
+}
+
+#[test]
+#[ignore = "large archive filesystem budget runs in its own CI step"]
+#[allow(clippy::disallowed_methods)]
+fn revision_archive_save_budget() {
+    use revision_perf as r;
+    use serde_json::json;
+    let dir = tempfile::tempdir().unwrap();
+    let c = reqwest::blocking::Client::new();
+    let id = large_archive(dir.path(), &c);
     let s = checks::TestServer::spawn(dir.path());
     let mut v = r::view(&c, &s, &id);
     r::apply(
@@ -341,6 +350,118 @@ fn revision_archive_save_budget() {
         mean < std::time::Duration::from_millis(500),
         "archive save took {mean:?}"
     );
+}
+
+#[path = "ability_helpers.rs"]
+mod ability_perf;
+
+/// The same archive with a thousand ability entries on top.
+#[test]
+#[ignore = "large archive filesystem budget runs in its own CI step"]
+#[allow(clippy::disallowed_methods)]
+fn ability_archive_save_budget() {
+    use ability_perf as a;
+    use serde_json::{json, Value};
+    let dir = tempfile::tempdir().unwrap();
+    let c = reqwest::blocking::Client::new();
+    let id = large_archive(dir.path(), &c);
+    let rs = a::ruleset("pf2e");
+    let boon = a::always("Boon", "attr.str", 1);
+    {
+        let s = checks::TestServer::spawn(dir.path());
+        a::save(
+            &c,
+            &s,
+            &rs,
+            &id,
+            "template",
+            a::add(&boon, "Earned at the table"),
+        );
+    }
+    let mut doc = revision_perf::lv::read_doc(dir.path(), &id);
+    let history = doc["revision_history"].as_array_mut().unwrap();
+    let template = history.last().unwrap().clone();
+    let first = template["sequence"].as_u64().unwrap();
+    for n in 1..1_000 {
+        let mut e = template.clone();
+        let key = format!("ability-{n}");
+        e["sequence"] = json!(first + n);
+        e["ability"]["operation_id"] = json!(key);
+        let payload = e["ability"]["payload"].as_str().unwrap();
+        let mut payload: Value = serde_json::from_str(payload).unwrap();
+        payload["operation_id"] = json!(key);
+        e["ability"]["payload"] = json!(payload.to_string());
+        history.push(e);
+    }
+    let bytes = serde_json::to_vec_pretty(&doc).unwrap();
+    eprintln!("ability archive fixture: {} bytes", bytes.len());
+    std::fs::write(dir.path().join(format!("characters/{id}.json")), bytes).unwrap();
+    let s = checks::TestServer::spawn(dir.path());
+    a::save(&c, &s, &rs, &id, "warm", a::add(&boon, "r"));
+    let requests = (0..10).map(|n| {
+        let action = a::add(&a::ability(&format!("Measured {n}")), "r");
+        (format!("measure-{n}"), action)
+    });
+    let mut spent = std::time::Duration::ZERO;
+    for (key, action) in requests {
+        // Only the save is timed, not the menu read that prepares it.
+        let q = a::request(&rs, &a::menu(&c, &s, &id), &key, action);
+        let start = std::time::Instant::now();
+        let (_, answer) = a::post(&c, &s, &id, &q);
+        spent += start.elapsed();
+        assert_eq!(answer["outcome"], "saved", "{answer}");
+    }
+    let mean = spent / 10;
+    eprintln!("ability archive save mean: {mean:?}");
+    assert!(
+        mean < std::time::Duration::from_millis(500),
+        "ability save took {mean:?}"
+    );
+}
+
+/// Fifty abilities of five modifiers and a grant each, on the longest logs.
+#[test]
+#[allow(clippy::disallowed_methods)] // timing a budget needs a clock
+fn projection_with_fifty_abilities_is_under_20ms() {
+    use ability_perf as a;
+    for (name, rs, log) in a::builds() {
+        if !name.ends_with('3') {
+            continue;
+        }
+        let engine = rs.engine();
+        let targets = engine.ability_targets(&log).unwrap();
+        let grants = engine.grant_options();
+        let abilities: Vec<_> = (0..50)
+            .map(|n| {
+                let grant = &grants[n * 7 % grants.len()].content;
+                let mut ability = a::granting(&format!("Ability {n}"), &[grant]);
+                for m in 0..5 {
+                    let target = &targets[(n * 5 + m) % targets.len()];
+                    ability
+                        .modifiers
+                        .extend(a::always("", &target.id, 1 + m as i32).modifiers);
+                }
+                ability
+            })
+            .collect();
+        for _ in 0..3 {
+            engine.project(&log, &abilities).unwrap();
+        }
+        let start = std::time::Instant::now();
+        for _ in 0..100 {
+            std::hint::black_box(
+                engine
+                    .project(&log, std::hint::black_box(&abilities))
+                    .unwrap(),
+            );
+        }
+        let mean = start.elapsed() / 100;
+        eprintln!("{name} with 50 abilities: {mean:?}");
+        assert!(
+            mean < std::time::Duration::from_millis(20),
+            "{name}: projection with 50 abilities took {mean:?}"
+        );
+    }
 }
 
 #[path = "leveling_helpers.rs"]

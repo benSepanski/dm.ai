@@ -5,12 +5,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use types::{
-    ChecklistEntry, ChecklistSeverity, ClearPreview, ClearedDecision, Decision, DecisionId,
-    DecisionInput, DecisionSource, MeterView, OptionId, ProjectionView, Selection, SheetView,
-    SlotId, SlotStatus, SlotView, SlotViewKind, StepId, StepStatus, StepView, UnresolvedSuggestion,
+    AbilityTarget, ChecklistEntry, ChecklistSeverity, ClearPreview, ClearedDecision, Decision,
+    DecisionId, DecisionInput, DecisionSource, DmAbility, GrantOption, MeterView, OptionId,
+    ProjectionView, Selection, SheetView, SlotId, SlotStatus, SlotView, SlotViewKind, StepId,
+    StepStatus, StepView, UnresolvedSuggestion,
 };
 
-use crate::{Availability, SlotRegistration, StepRegistration};
+use crate::abilities::sheet_with;
+use crate::{AbilityEffects, AbilityRules, Availability, SlotRegistration, StepRegistration};
 
 /// A ruleset assembled into a runnable engine. `S` is the ruleset's folded
 /// state; the engine orchestrates, the registrations know the game.
@@ -18,8 +20,14 @@ pub struct Engine<S> {
     steps: Vec<StepRegistration<S>>,
     slots: Vec<SlotRegistration<S>>,
     new_state: Box<dyn Fn() -> S + Send + Sync>,
-    sheet: Box<dyn Fn(&S) -> SheetView + Send + Sync>,
+    sheet: SheetFn<S>,
+    abilities: AbilityRules<S>,
 }
+
+/// Derive the sheet from the folded state plus DM ability effects. The
+/// state handed in is the build's own; a derivation that needs an adjusted
+/// one makes a private copy, which cannot get back out through a sheet.
+pub type SheetFn<S> = Box<dyn Fn(&S, &AbilityEffects) -> SheetView + Send + Sync>;
 
 /// Replay of a log failed at a specific decision.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -97,7 +105,8 @@ impl<S> Engine<S> {
         steps: Vec<StepRegistration<S>>,
         slots: Vec<SlotRegistration<S>>,
         new_state: Box<dyn Fn() -> S + Send + Sync>,
-        sheet: Box<dyn Fn(&S) -> SheetView + Send + Sync>,
+        sheet: SheetFn<S>,
+        abilities: AbilityRules<S>,
     ) -> Self {
         let mut seen = BTreeSet::new();
         for slot in &slots {
@@ -128,6 +137,7 @@ impl<S> Engine<S> {
             slots,
             new_state,
             sheet,
+            abilities,
         }
     }
 
@@ -211,12 +221,44 @@ impl<S> Engine<S> {
     }
 
     /// Derive the sheet for a log (the materialized-sheet source of truth).
-    pub fn sheet(&self, log: &[Decision]) -> Result<SheetView, EngineError> {
-        Ok((self.sheet)(&self.fold(log)?))
+    pub fn sheet(
+        &self,
+        log: &[Decision],
+        abilities: &[DmAbility],
+    ) -> Result<SheetView, EngineError> {
+        Ok(self.sheet_of(&self.fold(log)?, abilities))
+    }
+
+    fn sheet_of(&self, state: &S, abilities: &[DmAbility]) -> SheetView {
+        sheet_with(state, abilities, &self.abilities, &*self.sheet)
+    }
+
+    /// The values this build's sheet shows and the DM may adjust.
+    pub fn ability_targets(&self, log: &[Decision]) -> Result<Vec<AbilityTarget>, EngineError> {
+        Ok(self.abilities.offered(&self.sheet(log, &[])?))
+    }
+
+    /// Every value this game lets a DM adjust, on this sheet or not: what
+    /// names a stored modifier wherever it is shown.
+    pub fn adjustable_values(&self) -> Vec<AbilityTarget> {
+        self.abilities
+            .values
+            .iter()
+            .map(|v| v.target.clone())
+            .collect()
+    }
+
+    /// Everything the DM may grant, whatever the build.
+    pub fn grant_options(&self) -> &[GrantOption] {
+        &self.abilities.grants
     }
 
     /// Project the full wizard view from a log.
-    pub fn project(&self, log: &[Decision]) -> Result<ProjectionView, EngineError> {
+    pub fn project(
+        &self,
+        log: &[Decision],
+        abilities: &[DmAbility],
+    ) -> Result<ProjectionView, EngineError> {
         let state = self.fold(log)?;
         let mut checklist: Vec<ChecklistEntry> = Vec::new();
         let mut slot_views: BTreeMap<StepId, Vec<SlotView>> = BTreeMap::new();
@@ -333,7 +375,7 @@ impl<S> Engine<S> {
             })
             .collect();
 
-        let sheet = (self.sheet)(&state);
+        let sheet = self.sheet_of(&state, abilities);
         let can_finalize = checklist.is_empty();
         Ok(ProjectionView {
             steps,
@@ -350,6 +392,7 @@ impl<S> Engine<S> {
         &self,
         log: &[Decision],
         candidate: &DecisionInput,
+        abilities: &[DmAbility],
     ) -> Result<ProjectionView, EngineError> {
         let candidate = Self::compose_roll(log, candidate.clone());
         let mut hypothetical: Vec<Decision> = log
@@ -359,7 +402,7 @@ impl<S> Engine<S> {
             .collect();
         let order = hypothetical.len() as u32;
         hypothetical.push(candidate.into_decision(order));
-        self.project(&hypothetical)
+        self.project(&hypothetical, abilities)
     }
 
     /// A submitted roll means "sets to append": when the slot already holds

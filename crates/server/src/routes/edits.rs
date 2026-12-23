@@ -1,10 +1,9 @@
 //! Revision lifecycle: one locked, validated save per operation. Historical
 //! operations are the receipts, so removal from a working log cannot erase one.
 use super::*;
-use crate::persistence::{Operation, Revision, RevisionEntry};
-use crate::version::sheet_diffs;
+use crate::persistence::{EntryBody, Operation, Revision, RevisionEntry};
 use axum::extract::Query;
-use engine_core::revision;
+use engine_core::{revision, sheet_diffs};
 use serde::Deserialize;
 use types::*;
 
@@ -91,25 +90,71 @@ fn op(
         changes: changes(rs, before, after),
     }
 }
-fn receipt<'a>(loaded: &'a Loaded, id: &str) -> Option<&'a Operation> {
-    loaded
+/// The stored request behind an operation ID, across every kind of change.
+fn receipt<'a>(loaded: &'a Loaded, id: &str) -> Option<&'a str> {
+    let revisions = loaded
         .revision_history
         .iter()
-        .flat_map(|e| e.revision.operations.iter())
-        .chain(loaded.revision.iter().flat_map(|r| r.operations.iter()))
-        .find(|op| op.id == id)
+        .filter_map(RevisionEntry::revision)
+        .chain(&loaded.revision)
+        .flat_map(|r| &r.operations)
+        .map(|op| (&op.id, &op.payload));
+    let abilities = loaded
+        .revision_history
+        .iter()
+        .filter_map(RevisionEntry::ability)
+        .map(|a| (&a.operation_id, &a.payload));
+    revisions
+        .chain(abilities)
+        .find(|(op, _)| *op == id)
+        .map(|(_, payload)| payload.as_str())
 }
-fn blocked(cx: &Ctx, loaded: &Loaded) -> Option<String> {
+/// Whether this exact request already took effect. A retry after an
+/// uncertain save is acknowledged only once the file is known durable.
+pub(super) fn already_applied(
+    store: &Store,
+    l: &Loaded,
+    id: &str,
+    request: &impl serde::Serialize,
+) -> Result<bool, Failure> {
+    if id.trim().is_empty() {
+        return Err(invalid("operation ID is required"));
+    }
+    let Some(stored) = receipt(l, id) else {
+        return Ok(false);
+    };
+    if stored != serde_json::to_string(request).expect("typed request serializes") {
+        return Err(invalid("operation ID already used for a different request"));
+    }
+    store.confirm_durability()?;
+    Ok(true)
+}
+/// Why a finished character's stored sheet cannot be changed right now.
+pub(super) enum Unready {
+    Creation,
+    LevelUp,
+    Rules,
+}
+pub(super) fn unready(cx: &Ctx, loaded: &Loaded) -> Option<Unready> {
     if loaded.state != DocState::Finalized {
-        return Some("Finish character creation before editing".into());
-    }
-    if loaded.has_pending_tail() {
-        return Some("Finish or abandon the pending level-up before editing".into());
-    }
-    if loaded.rules_version != cx.rs.rules_version()
+        Some(Unready::Creation)
+    } else if loaded.has_pending_tail() {
+        Some(Unready::LevelUp)
+    } else if loaded.rules_version != cx.rs.rules_version()
         || status_for(cx.rs.engine(), cx.known, loaded) != VersionStatus::Current
     {
-        return Some("Rules data changed. Cancel any revision, resolve the playable character's version, then start a new revision".into());
+        Some(Unready::Rules)
+    } else {
+        None
+    }
+}
+fn blocked(cx: &Ctx, loaded: &Loaded) -> Option<String> {
+    if let Some(why) = unready(cx, loaded) {
+        return Some(match why {
+            Unready::Creation => "Finish character creation before editing",
+            Unready::LevelUp => "Finish or abandon the pending level-up before editing",
+            Unready::Rules => "Rules data changed. Cancel any revision, resolve the playable character's version, then start a new revision",
+        }.into());
     }
     if let Some(r) = &loaded.revision {
         if let Err(reason) = r.validate_markers(cx.rs) {
@@ -130,12 +175,13 @@ fn view(cx: &Ctx, loaded: &Loaded) -> Result<EditView, Failure> {
                 projection: cx
                     .rs
                     .engine()
-                    .project(&r.log)
+                    .project(&r.log, &loaded.dm_abilities())
                     .map_err(|e| invalid(e.to_string()))?,
                 log: r.log.clone(),
                 rules_version: r.rules_version.clone(),
                 version_status: VersionStatus::Current,
                 level_up: None,
+                abilities: loaded.dm_abilities(),
             })
         })
         .transpose()?
@@ -147,7 +193,7 @@ fn view(cx: &Ctx, loaded: &Loaded) -> Result<EditView, Failure> {
             revision::reopen(cx.rs, loaded.finalized_prefix(), 1).map_err(invalid)?;
         cx.rs
             .engine()
-            .project(&creation)
+            .project(&creation, &loaded.dm_abilities())
             .map_err(|e| invalid(e.to_string()))?
             .steps
             .into_iter()
@@ -205,24 +251,19 @@ fn outcome(
         view: view(cx, l)?,
     }))
 }
+pub(super) const CONFLICT: &str =
+    "This character changed in another tab. Review the current state before trying again";
 fn check_request(
     cx: &Ctx,
     store: &Store,
     l: &Loaded,
     q: &EditRequest,
 ) -> Result<Option<Json<EditOutcome>>, Failure> {
-    if q.operation_id.trim().is_empty() {
-        return Err(invalid("operation ID is required"));
-    }
-    if let Some(old) = receipt(l, &q.operation_id) {
-        if old.payload != serde_json::to_string(q).expect("typed request serializes") {
-            return Err(invalid("operation ID already used for a different request"));
-        }
-        store.confirm_durability()?;
+    if already_applied(store, l, &q.operation_id, q)? {
         return Ok(Some(outcome(cx, l, "already_applied", None)?));
     }
     if q.version != l.draft_version || q.session != l.revision.as_ref().map(|r| r.session.clone()) {
-        return Ok(Some(outcome(cx,l,"conflict",Some("This character changed in another tab. Review the current state before trying again".into()))?));
+        return Ok(Some(outcome(cx, l, "conflict", Some(CONFLICT.into()))?));
     }
     if !matches!(q.action, EditAction::Cancel) {
         if let Some(reason) = blocked(cx, l) {
@@ -254,11 +295,11 @@ fn new_revision(cx: &Ctx, l: &Loaded, session: String) -> Revision {
         operations: Vec::new(),
     }
 }
-fn refresh(cx: &Ctx, r: &mut Revision) -> Result<(), Failure> {
+fn refresh(cx: &Ctx, r: &mut Revision, abilities: &[DmAbility]) -> Result<(), Failure> {
     let p = cx
         .rs
         .engine()
-        .project(&r.log)
+        .project(&r.log, abilities)
         .map_err(|e| invalid(e.to_string()))?;
     r.sheet = p.sheet;
     r.current_level = cx.rs.level_of(&r.log).map_err(|e| invalid(e.to_string()))?;
@@ -290,7 +331,7 @@ fn append(
         )),
     }
 }
-fn save_entry(l: &mut Loaded, r: Revision, outcome: &str, reason: String) {
+pub(super) fn save_entry(l: &mut Loaded, body: EntryBody, outcome: &str, reason: String) {
     let sequence = l
         .revision_history
         .last()
@@ -301,7 +342,7 @@ fn save_entry(l: &mut Loaded, r: Revision, outcome: &str, reason: String) {
         outcome: outcome.into(),
         reason,
         at_millis: clock::now_millis(),
-        revision: r,
+        body,
     });
 }
 
@@ -327,7 +368,7 @@ pub(super) async fn mutate(
             let p = cx
                 .rs
                 .engine()
-                .project(&r.log)
+                .project(&r.log, &l.dm_abilities())
                 .map_err(|e| invalid(e.to_string()))?;
             let kind = p
                 .steps
@@ -369,13 +410,13 @@ pub(super) async fn mutate(
     match &q.action {
         EditAction::Start { level } => {
             guard_idle(&l)?;
-            revision::validate_levels(cx.rs, &l.log).map_err(invalid)?;
+            revision::validate_levels(cx.rs, &l.log, &l.dm_abilities()).map_err(invalid)?;
             let mut r = new_revision(&cx, &l, q.operation_id.clone());
             let before = r.log.clone();
             let (log, boundary) = revision::reopen(cx.rs, &r.log, *level).map_err(invalid)?;
             r.log = log;
             r.boundary = boundary;
-            refresh(&cx, &mut r)?;
+            refresh(&cx, &mut r, &l.dm_abilities())?;
             r.operations.push(op(&q, &before, &r.log, cx.rs));
             l.revision = Some(r);
         }
@@ -394,12 +435,17 @@ pub(super) async fn mutate(
             let log = revision::narrative(cx.rs, &l.log, fields).map_err(invalid)?;
             let mut r = new_revision(&cx, &l, q.operation_id.clone());
             r.log = log;
-            refresh(&cx, &mut r)?;
+            refresh(&cx, &mut r, &l.dm_abilities())?;
             r.operations.push(op(&q, &l.log, &r.log, cx.rs));
             l.log = r.log.clone();
             l.sheet = r.sheet.clone();
             l.finalized_through = l.log.len();
-            save_entry(&mut l, r, "details", String::new());
+            save_entry(
+                &mut l,
+                EntryBody::Revision(Box::new(r)),
+                "details",
+                String::new(),
+            );
         }
         _ => {
             let mut r = l
@@ -416,7 +462,7 @@ pub(super) async fn mutate(
                     if reason.trim().is_empty() {
                         return Err(invalid("give a reason before applying changes"));
                     }
-                    revision::validate_levels(cx.rs, &r.log).map_err(invalid)?;
+                    revision::validate_levels(cx.rs, &r.log, &l.dm_abilities()).map_err(invalid)?;
                     if cx.rs.level_of(&r.log).map_err(|e| invalid(e.to_string()))? != r.target_level
                     {
                         return Err(invalid(
@@ -443,7 +489,7 @@ pub(super) async fn mutate(
                     r.boundary = boundary;
                 }
                 EditAction::Continue => {
-                    revision::validate_levels(cx.rs, &r.log).map_err(invalid)?;
+                    revision::validate_levels(cx.rs, &r.log, &l.dm_abilities()).map_err(invalid)?;
                     if r.current_level >= r.target_level {
                         return Err(invalid(
                             "the original level is complete; review and apply changes",
@@ -550,7 +596,7 @@ pub(super) async fn mutate(
                     let p = cx
                         .rs
                         .engine()
-                        .project(&r.log)
+                        .project(&r.log, &l.dm_abilities())
                         .map_err(|e| invalid(e.to_string()))?;
                     if !p.steps.iter().any(|s| s.id == *step) {
                         return Err(invalid("that step is not open"));
@@ -564,7 +610,7 @@ pub(super) async fn mutate(
                 _ => unreachable!("start and details handled above"),
             }
             if !matches!(q.action, EditAction::Cancel) {
-                refresh(&cx, &mut r)?;
+                refresh(&cx, &mut r, &l.dm_abilities())?;
             }
             if !matches!(q.action, EditAction::Step { .. }) {
                 // Cancellation needs no replay or current-rules descriptions.
@@ -584,7 +630,7 @@ pub(super) async fn mutate(
                 r.operations.push(event);
             }
             if let Some((state, reason)) = terminal {
-                save_entry(&mut l, r, state, reason);
+                save_entry(&mut l, EntryBody::Revision(Box::new(r)), state, reason);
             } else {
                 l.revision = Some(r);
             }
@@ -606,7 +652,11 @@ fn summary(e: &RevisionEntry) -> HistorySummary {
         outcome: e.outcome.clone(),
         reason: e.reason.clone(),
         at_millis: e.at_millis,
-        rules_version: e.revision.rules_version.clone(),
+        rules_version: e.rules_version().to_string(),
+        ability: e
+            .ability()
+            .and_then(|a| a.after.as_ref().or(a.before.as_ref()))
+            .map(|a| a.ability.name.clone()),
     }
 }
 pub(super) async fn history(
@@ -640,13 +690,36 @@ pub(super) async fn history_detail(
     Query(page): Query<Page>,
 ) -> Result<Json<HistoryDetail>, Failure> {
     let store = app.store.lock().await;
+    let cx = app.ctx(&store)?;
     let l = store.load(&CharacterId::new(id))?;
     let e = l
         .revision_history
         .iter()
         .find(|e| e.sequence == sequence)
         .ok_or_else(|| invalid("history entry not found"))?;
-    let r = &e.revision;
+    let r = match &e.body {
+        EntryBody::Revision(r) => r,
+        EntryBody::Ability(a) => {
+            return Ok(Json(HistoryDetail {
+                summary: summary(e),
+                baseline: None,
+                candidate: None,
+                deltas: a.differences.clone(),
+                changes: Vec::new(),
+                operations: Vec::new(),
+                next: None,
+                ability: Some(AbilityHistory {
+                    before: a.before.as_ref().map(super::abilities::view_of),
+                    after: a.after.as_ref().map(super::abilities::view_of),
+                    targets: super::abilities::targets_of(
+                        &cx,
+                        a.before.iter().chain(&a.after).map(|r| &r.ability),
+                    ),
+                    recalculated: a.recalculated.clone(),
+                }),
+            }));
+        }
+    };
     let offset = page.offset.unwrap_or(0);
     let operations = r
         .operations
@@ -664,8 +737,8 @@ pub(super) async fn history_detail(
         .collect();
     Ok(Json(HistoryDetail {
         summary: summary(e),
-        baseline: r.baseline_sheet.clone(),
-        candidate: r.sheet.clone(),
+        baseline: Some(r.baseline_sheet.clone()),
+        candidate: Some(r.sheet.clone()),
         deltas: r.deltas.clone(),
         changes: r.changes.clone(),
         operations,
@@ -674,6 +747,7 @@ pub(super) async fn history_detail(
         } else {
             None
         },
+        ability: None,
     }))
 }
 fn records(r: &Revision) -> Vec<(String, &Decision)> {
@@ -791,7 +865,7 @@ mod tests {
             "../../../../checks/fixtures/ysolde-3.log.json"
         ))
         .unwrap();
-        let doc = serde_json::json!({"schema_version":6,"id":"test","system":"dnd5e","rules_version":rs.rules_version(),"state":"finalized","current_step":"details","draft_version":1,"sheet":rs.engine().sheet(&log).unwrap(),"finalized_through":log.len(),"log":log});
+        let doc = serde_json::json!({"schema_version":6,"id":"test","system":"dnd5e","rules_version":rs.rules_version(),"state":"finalized","current_step":"details","draft_version":1,"sheet":rs.engine().sheet(&log, &[]).unwrap(),"finalized_through":log.len(),"log":log});
         std::fs::write(
             dir.path().join("characters/test.json"),
             serde_json::to_vec(&doc).unwrap(),
@@ -928,6 +1002,51 @@ mod tests {
             let retry = send(app.clone(), q).await.ok().unwrap().0;
             assert_eq!(retry.outcome, "already_applied");
             assert_eq!(retry.view.version, 2);
+        }
+    }
+    #[tokio::test]
+    async fn an_uncertain_ability_save_reconciles_like_a_revision() {
+        use crate::routes::abilities;
+        for mode in [1, 2] {
+            let (_dir, app, _) = setup();
+            let fail = |mode| {
+                let app = app.clone();
+                async move {
+                    let store = app.store.lock().await;
+                    store.sync_failure.store(mode, Ordering::Relaxed);
+                }
+            };
+            let send = |q: AbilityRequest| {
+                abilities::mutate(State(app.clone()), AxumPath("test".into()), Json(q))
+            };
+            let mut q = AbilityRequest {
+                operation_id: "add".into(),
+                version: 1,
+                action: AbilityAction::Add {
+                    ability: AbilityInput {
+                        name: "Scar".into(),
+                        reason: "Survived".into(),
+                        text: String::new(),
+                        modifiers: Vec::new(),
+                        grants: Vec::new(),
+                    },
+                },
+                seen: Vec::new(),
+            };
+            let shown = send(q.clone()).await.ok().unwrap().0;
+            assert_eq!(shown.outcome, "preview_changed");
+            q.seen = shown.differences;
+            fail(mode).await;
+            for _ in 0..2 {
+                assert!(
+                    matches!(send(q.clone()).await, Err(Failure::Internal(m)) if m.contains("uncertain"))
+                );
+            }
+            fail(0).await;
+            let retry = send(q).await.ok().unwrap().0;
+            assert_eq!(retry.outcome, "already_applied");
+            assert_eq!(retry.view.version, 2);
+            assert_eq!(retry.view.abilities.len(), 1);
         }
     }
 }

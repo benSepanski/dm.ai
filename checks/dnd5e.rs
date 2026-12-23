@@ -459,7 +459,7 @@ fn goldens_brannock_1_and_3_and_the_gold_alternative() {
     let engine = engine();
     for (name, build) in golden_names() {
         let log = build(&engine);
-        let projection = engine.project(&log).unwrap();
+        let projection = engine.project(&log, &[]).unwrap();
         assert!(
             projection.can_finalize,
             "{name}: {:#?}",
@@ -478,7 +478,7 @@ fn goldens_brannock_1_and_3_and_the_gold_alternative() {
         )
         .unwrap();
         assert_eq!(
-            engine.sheet(&log).unwrap(),
+            engine.sheet(&log, &[]).unwrap(),
             sheet_on_disk,
             "{name}: sheet drifted"
         );
@@ -486,7 +486,7 @@ fn goldens_brannock_1_and_3_and_the_gold_alternative() {
     // Hand checks (2024 rules): Fighter 10 + Con (+2 after Soldier's +1 on
     // 14 → 15) = 12 HP; chain mail 16 + Defense 1 = 17; Str 17 → +3 + prof
     // 2 = +5; proficiency bonus +2 through level 4; 3 masteries.
-    let brannock = engine.sheet(&brannock_log(&engine)).unwrap();
+    let brannock = engine.sheet(&brannock_log(&engine), &[]).unwrap();
     assert_eq!(value(&brannock, "Combat", "Hit Points"), "12");
     assert_eq!(value(&brannock, "Combat", "Armor Class"), "17");
     assert_eq!(value(&brannock, "Combat", "Proficiency Bonus"), "+2");
@@ -498,7 +498,7 @@ fn goldens_brannock_1_and_3_and_the_gold_alternative() {
         brannock.summary
     );
     // Level 3: +8 per level (6 + Con 2), Champion named, features present.
-    let three = engine.sheet(&brannock_3_log(&engine)).unwrap();
+    let three = engine.sheet(&brannock_3_log(&engine), &[]).unwrap();
     assert_eq!(value(&three, "Combat", "Hit Points"), "28");
     assert!(
         three.summary[0].contains("Fighter 3"),
@@ -523,7 +523,7 @@ fn goldens_brannock_1_and_3_and_the_gold_alternative() {
         assert!(features.contains(&f), "level 3 features: {features:?}");
     }
     // Gold alternative: unarmored AC 10 + Dex (17 → +3) = 13, no attacks.
-    let nell = engine.sheet(&gold_log(&engine)).unwrap();
+    let nell = engine.sheet(&gold_log(&engine), &[]).unwrap();
     assert_eq!(value(&nell, "Combat", "Armor Class"), "13");
     let attacks = nell
         .sections
@@ -553,7 +553,7 @@ fn regen_dnd5e_fixtures() {
         .unwrap();
         std::fs::write(
             dir.join(format!("{name}.sheet.json")),
-            serde_json::to_string_pretty(&engine.sheet(&log).unwrap()).unwrap(),
+            serde_json::to_string_pretty(&engine.sheet(&log, &[]).unwrap()).unwrap(),
         )
         .unwrap();
     }
@@ -568,7 +568,7 @@ fn level_2_is_empty_and_level_3_offers_the_subclass_records() {
     let engine = engine();
     let mut log = brannock_log(&engine);
     advance(&engine, &mut log, 2);
-    let p2 = engine.project(&log).unwrap();
+    let p2 = engine.project(&log, &[]).unwrap();
     assert!(
         p2.checklist.is_empty() && p2.can_finalize,
         "{:#?}",
@@ -591,7 +591,7 @@ fn level_2_is_empty_and_level_3_offers_the_subclass_records() {
     );
 
     advance(&engine, &mut log, 3);
-    let p3 = engine.project(&log).unwrap();
+    let p3 = engine.project(&log, &[]).unwrap();
     let slots: Vec<&types::SlotView> = p3
         .steps
         .iter()
@@ -689,7 +689,7 @@ fn ability_score_machinery_holds_across_a_seed_sweep() {
             "dnd5e.scores.assign",
             many(&picks.iter().map(String::as_str).collect::<Vec<_>>()),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(
             !illegal_on_assign(&p),
             "seed {seed}: a permutation is legal: {:#?}",
@@ -703,7 +703,7 @@ fn ability_score_machinery_holds_across_a_seed_sweep() {
             "dnd5e.scores.assign",
             many(&dup.iter().map(String::as_str).collect::<Vec<_>>()),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(
             illegal_on_assign(&p),
             "seed {seed}: a reused array value is Illegal"
@@ -715,7 +715,7 @@ fn ability_score_machinery_holds_across_a_seed_sweep() {
             "dnd5e.scores.assign",
             many(&picks[..5].iter().map(String::as_str).collect::<Vec<_>>()),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(
             p.checklist
                 .iter()
@@ -744,7 +744,7 @@ fn ability_score_machinery_holds_across_a_seed_sweep() {
             "dnd5e.scores.assign",
             many(&picks.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>()),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert_eq!(
             illegal_on_assign(&p),
             cost > point_buy.budget,
@@ -768,12 +768,12 @@ fn fold_of_a_level_3_log_is_under_5ms() {
     let engine = engine();
     let log = brannock_3_log(&engine);
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(
@@ -1089,7 +1089,7 @@ fn ysolde_golden_keeps_the_history_and_reaches_the_cap() {
         std::fs::read_to_string(checks::workspace_root().join("checks/fixtures/ysolde.log.json"))
             .unwrap();
     assert!(fixture.contains("\"origin\": \"app\"") && fixture.contains("\"origin\": \"entered\""));
-    let sheet = engine.sheet(&log).unwrap();
+    let sheet = engine.sheet(&log, &[]).unwrap();
     assert_eq!(value(&sheet, "Ability Scores", "Strength"), "20 (+5)");
     assert_eq!(value(&sheet, "Ability Scores", "Dexterity"), "12 (+1)");
     assert_eq!(value(&sheet, "Ability Scores", "Constitution"), "13 (+1)");
@@ -1116,7 +1116,7 @@ fn ysolde_golden_keeps_the_history_and_reaches_the_cap() {
         detail("Constitution"),
         "12 (Random Generation: 5, 4, 3, 3 → 12, entered) +1 (Soldier)"
     );
-    let projection = engine.project(&log).unwrap();
+    let projection = engine.project(&log, &[]).unwrap();
     assert!(projection.can_finalize, "{:#?}", projection.checklist);
 }
 
@@ -1182,7 +1182,7 @@ fn rolled_totals_assign_as_often_as_rolled_across_a_seed_sweep() {
             "dnd5e.scores.assign",
             many(&picks.iter().map(String::as_str).collect::<Vec<_>>()),
         );
-        let p = engine.project(&log).unwrap();
+        let p = engine.project(&log, &[]).unwrap();
         assert!(
             !p.checklist.iter().any(|e| e.step.as_str() == "scores"),
             "seed {seed}: {:?}",
@@ -1227,7 +1227,7 @@ fn rolled_totals_assign_as_often_as_rolled_across_a_seed_sweep() {
             let engine_core::AppendOutcome::Appended(over_log) = outcome else {
                 panic!()
             };
-            let p = engine.project(&over_log).unwrap();
+            let p = engine.project(&over_log, &[]).unwrap();
             let entry = p
                 .checklist
                 .iter()
@@ -1287,23 +1287,24 @@ fn fold_with_a_thousand_set_history_is_under_5ms() {
     ];
     history.push(live);
     log[index].selection = Selection::Rolled(history);
-    let before = engine.sheet(&ysolde_log(&engine)).unwrap();
+    let before = engine.sheet(&ysolde_log(&engine), &[]).unwrap();
     let after = engine
         .sheet(
             &log[..log
                 .iter()
                 .position(|d| d.slot.as_str() == "dnd5e.level.2.advance")
                 .unwrap()],
+            &[],
         )
         .unwrap();
     assert_eq!(before, after, "the superseded sets change nothing");
     for _ in 0..10 {
-        let _ = engine.sheet(&log).unwrap();
+        let _ = engine.sheet(&log, &[]).unwrap();
     }
     let runs = 100;
     let start = std::time::Instant::now();
     for _ in 0..runs {
-        std::hint::black_box(engine.sheet(std::hint::black_box(&log)).unwrap());
+        std::hint::black_box(engine.sheet(std::hint::black_box(&log), &[]).unwrap());
     }
     let per_run = start.elapsed() / runs;
     assert!(

@@ -944,3 +944,91 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     }
     out
 }
+
+#[path = "ability_helpers.rs"]
+mod ability_checks;
+#[path = "revision_helpers.rs"]
+mod revision_checks;
+
+/// The differences a browser submits can stop a save, never shape one.
+#[test]
+fn forged_ability_differences_save_nothing() {
+    use ability_checks as a;
+    let dir = tempfile::tempdir().unwrap();
+    let id = revision_checks::fixture(dir.path(), "dnd5e", "ysolde-3");
+    let rs = a::ruleset("dnd5e");
+    let c = reqwest::blocking::Client::new();
+    let s = TestServer::spawn(dir.path());
+    let path = dir.path().join(format!("characters/{id}.json"));
+    let before = std::fs::read(&path).unwrap();
+    let menu = a::menu(&c, &s, &id);
+    let honest = a::request(
+        &rs,
+        &menu,
+        "op",
+        a::add(&a::always("Boon", "armor-class", 1), "Earned"),
+    );
+    let mut forged = Vec::new();
+    let mut value = honest.clone();
+    value["seen"][0]["new"] = json!("99");
+    forged.push(value);
+    let mut missing = honest.clone();
+    missing["seen"] = json!([]);
+    forged.push(missing);
+    let mut extra = honest.clone();
+    let row = json!({"section":"Combat","label":"Hit Points","old":"1","new":"999"});
+    extra["seen"].as_array_mut().unwrap().push(row);
+    forged.push(extra);
+    for q in forged {
+        let (code, answer) = a::post(&c, &s, &id, &q);
+        assert_eq!(code, 200);
+        assert_eq!(answer["outcome"], "preview_changed", "{answer}");
+        assert_eq!(answer["differences"], honest["seen"], "the correct ones");
+        assert_eq!(answer["view"]["abilities"], json!([]));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+    }
+    // The refused operation ID was never used up.
+    assert_eq!(a::post(&c, &s, &id, &honest).1["outcome"], "saved");
+}
+
+/// Reasons are for the DM menu and history. No response a player's screens
+/// use carries them.
+#[test]
+fn ability_reasons_appear_only_in_the_dm_menu_and_history() {
+    use ability_checks as a;
+    const REASON: &str = "zz-secret-reason-zz";
+    let dir = tempfile::tempdir().unwrap();
+    let id = revision_checks::fixture(dir.path(), "pf2e", "torvald");
+    let rs = a::ruleset("pf2e");
+    let c = reqwest::blocking::Client::new();
+    let s = TestServer::spawn(dir.path());
+    let boon = a::always("Boon", "attr.str", 2);
+    a::save(&c, &s, &rs, &id, "op", a::add(&boon, REASON));
+    let get = |path: &str| {
+        c.get(format!("{}/api/{path}", s.url))
+            .send()
+            .unwrap()
+            .text()
+            .unwrap()
+    };
+    let character = format!("characters/{id}");
+    for path in [
+        "roster".to_string(),
+        character.clone(),
+        format!("{character}/edits"),
+        format!("{character}/version-history"),
+    ] {
+        assert!(!get(&path).contains(REASON), "{path} leaks the reason");
+    }
+    for path in ["abilities", "history", "history/1"] {
+        assert!(
+            get(&format!("{character}/{path}")).contains(REASON),
+            "{path}"
+        );
+    }
+    let draft = leveling::start_level(&c, &s.url, &id);
+    assert!(
+        !draft.to_string().contains(REASON),
+        "level-up leaks the reason"
+    );
+}
