@@ -1,7 +1,7 @@
 {
   "version": "dnd5e-srd.0.3.0",
   "system": "dnd5e",
-  "description": "D&D 5.5e (SRD 5.2.1) representative subset for the Champion Fighter, levels 1-3: four species (Human, Dwarf, Goliath, Halfling), the SRD's four backgrounds and four origin feats, the Fighter with its four Fighting Style feats and its level 2-3 advancement, the Champion subclass, every Simple and Martial weapon (all eight mastery properties), the armor list, the starting-equipment packages, and the three ability-score generation methods (Standard Array, Random Generation, Point Cost). Content transcribed from the SRD 5.2.1 PDF (mirrored as Markdown at https://github.com/your5e/5e-srd-markdown, dnd/521).",
+  "description": "D&D 5.5e (SRD 5.2.1) representative subset for the Champion Fighter, levels 1-20: four species (Human, Dwarf, Goliath, Halfling), the SRD's four backgrounds and four origin feats, the Fighter with its four Fighting Style feats its full advancement, and the general and Epic Boon feats it can take, the Champion subclass, every Simple and Martial weapon (all eight mastery properties), the armor list, the starting-equipment packages, and the three ability-score generation methods (Standard Array, Random Generation, Point Cost). Content transcribed from the SRD 5.2.1 PDF (mirrored as Markdown at https://github.com/your5e/5e-srd-markdown, dnd/521).",
   "supersedes": [
     "dnd5e-srd.0.1.0",
     "dnd5e-srd.0.2.0"

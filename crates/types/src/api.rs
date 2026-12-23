@@ -79,6 +79,10 @@ pub enum CharacterView {
         /// while the version flag needs resolving.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         next_level: Option<u32>,
+        /// At the class's cap while other classes go higher: more levels
+        /// are to come. Never set at the top.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        awaiting_levels: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         revision_pending: Option<bool>,
     },

@@ -1,41 +1,7 @@
 // The spec's user stories, driven through the real server and browser.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { serveFixture as serve } from './helpers';
 import { expectSaneLayout } from './layout';
-import { TestServer } from './server';
-
-const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const json = (path: string): unknown => JSON.parse(readFileSync(join(root, path), 'utf8'));
-
-async function serve(system: string, name: string): Promise<TestServer> {
-  const server = new TestServer();
-  const log = json(`checks/fixtures/${name}.log.json`) as unknown[];
-  const manifest = json(`rules-data/${system}/manifest.json`) as { version: string };
-  writeFileSync(
-    join(server.dataDir, 'campaign.json'),
-    JSON.stringify({ schema_version: 1, system }),
-  );
-  mkdirSync(join(server.dataDir, 'characters'));
-  writeFileSync(
-    join(server.dataDir, 'characters/hero.json'),
-    JSON.stringify({
-      schema_version: 6,
-      id: 'hero',
-      system,
-      rules_version: manifest.version,
-      state: 'finalized',
-      current_step: 'details',
-      draft_version: 1,
-      finalized_through: log.length,
-      log,
-      sheet: json(`checks/fixtures/${name}.sheet.json`),
-    }),
-  );
-  await server.start();
-  return server;
-}
 
 function row(page: Page, section: string, label: string) {
   return page
@@ -165,7 +131,7 @@ test('borrowed magic says what is calculated, survives a level-up and adds no ch
     await expect(page.getByRole('region', { name: 'What will change' })).toContainText('already chosen, counts once');
     await page.getByRole('button', { name: 'Cancel' }).click();
     await back(page);
-    expect(await value(page, 'Skills', 'Arcana')).not.toBe(arcana);
+    await expect.poll(() => value(page, 'Skills', 'Arcana')).not.toBe(arcana);
 
     await page.getByRole('button', { name: 'Level up to 2' }).click();
     await expect(page.locator('.wizard')).toBeVisible();

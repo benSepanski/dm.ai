@@ -168,15 +168,19 @@ fn view(cx: &Ctx, loaded: &Loaded) -> Result<EditView, Failure> {
     let r = loaded.revision.as_ref();
     let draft = if blocked.is_none() {
         r.map(|r| -> Result<DraftView, Failure> {
+            let mut projection = cx
+                .rs
+                .engine()
+                .project(&r.log, &loaded.dm_abilities())
+                .map_err(|e| invalid(e.to_string()))?;
+            // Continue and Apply are open whenever they would be accepted,
+            // which includes problems the finished build already had.
+            projection.can_finalize = check_levels(cx, r, &loaded.dm_abilities()).is_ok();
             Ok(DraftView {
                 id: loaded.id.clone(),
                 version: loaded.draft_version,
                 current_step: r.cursor.clone(),
-                projection: cx
-                    .rs
-                    .engine()
-                    .project(&r.log, &loaded.dm_abilities())
-                    .map_err(|e| invalid(e.to_string()))?,
+                projection,
                 log: r.log.clone(),
                 rules_version: r.rules_version.clone(),
                 version_status: VersionStatus::Current,

@@ -30,7 +30,7 @@ import { clearPreview as engineClearPreview, editPreview, initEngine, project as
 import { newDecisionId } from './log';
 import { Sheet } from './Sheet';
 import { ClearConfirmDialog, SlotCard } from './SlotCard';
-import { SheetDiffTable } from './VersionFlag';
+import { KeptNotices, SheetDiffTable } from './VersionFlag';
 
 
 /** How long the Roll button rests after a roll answers (a double tap is one roll). */
@@ -709,6 +709,7 @@ export function Wizard({
                 markers={rollMarkers}
               />
             )}
+            <KeptNotices notices={draft.level_up.notices ?? []} />
           </section>
         )}
         <h2>{step?.title}</h2>
@@ -755,6 +756,7 @@ export function Wizard({
           entries={displayed.checklist}
           onJump={jumpToEntry}
           pendingCount={pendingSlots.length}
+          carried={revision !== undefined && draft.projection.can_finalize}
           completionAction={revision ? (revision.atTarget ? "review changes" : "continue to the next level") : "finalize"}
         />
         {draft.level_up !== undefined &&

@@ -26,6 +26,7 @@ import {
   placeScores,
   sideSheetEntry,
   slot,
+  finishLevel,
 } from './helpers';
 import { expectSaneLayout } from './layout';
 import { TestServer } from './server';
@@ -398,7 +399,7 @@ test("level 2's empty level and the level-3 subclass: abandon, resume mid-level,
   await expect(page.locator('.wizard-steps .step-link')).toHaveText([/Level 2/]);
   await expect(page.getByTestId('checklist').getByText('Everything checks out')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Finalize level 2' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Finalize level 2' }).click();
+  await finishLevel(page, 2, 'sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.sheet-summary').first()).toHaveText('Human Fighter 2');
   await expect(sectionEntry(sheet, 'Combat', 'Hit Points')).toHaveText('20');
@@ -456,11 +457,11 @@ test("level 2's empty level and the level-3 subclass: abandon, resume mid-level,
   await expect(subclass.locator('.slot-confirmed-value')).toHaveText('Champion');
   await expectSaneLayout(page);
 
-  // The deltas list the Champion's features; finalize; the cap note.
+  // The deltas list the Champion's features; finalize; level 4 is offered.
   const deltas = page.locator('.level-deltas');
   await expect(deltas).toContainText('Improved Critical');
   await expect(deltas).toContainText('Remarkable Athlete');
-  await page.getByRole('button', { name: 'Finalize level 3' }).click();
+  await finishLevel(page, 3, 'sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.sheet-summary').first()).toHaveText('Human Fighter 3 (Champion)');
   await expect(sectionEntry(sheet, 'Combat', 'Hit Points')).toHaveText('28');
@@ -468,8 +469,7 @@ test("level 2's empty level and the level-3 subclass: abandon, resume mid-level,
   await expect(sectionEntry(sheet, 'Combat', 'Proficiency Bonus')).toHaveText('+2');
   await expect(sectionEntry(sheet, 'Features', 'Improved Critical')).toHaveText('Champion 3');
   await expect(sectionEntry(sheet, 'Features', 'Remarkable Athlete')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Level up to/ })).toHaveCount(0);
-  await expect(page.locator('.level-cap-note')).toContainText('Higher levels are coming');
+  await expect(page.getByRole('button', { name: 'Level up to 4' })).toBeVisible();
   await expectSaneLayout(page);
 });
 

@@ -8,11 +8,16 @@
 //! slot runs against these files without anyone remembering to.
 
 use checks::TestServer;
+use engine_core::Ruleset;
 use serde_json::{json, Value};
 
 #[path = "leveling_helpers.rs"]
-mod lv;
+mod leveling;
+#[path = "revision_helpers.rs"]
+mod rev;
+use leveling as lv;
 
+const COMPAT: &str = "checks/fixtures/compat";
 const FIXTURE: &str = "checks/fixtures/compat/dnd5e-srd.0.1.0";
 
 fn copy_fixture() -> tempfile::TempDir {
@@ -218,4 +223,200 @@ fn files_from_the_previous_build_open_flag_identical_repin_and_level() {
     drop(server);
     let (code, out) = TestServer::run_verify(dir.path(), &[]);
     assert_eq!(code, 0, "{out}");
+}
+
+/// Fill whatever the reopened level still asks for.
+fn fill_revision(
+    c: &reqwest::blocking::Client,
+    s: &TestServer,
+    id: &str,
+    v: &mut Value,
+    key: &str,
+) {
+    for n in 0.. {
+        assert!(n < 12, "{id} keeps asking");
+        let open = v["draft"]["projection"]["steps"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .flat_map(|s| s["slots"].as_array().unwrap())
+            .find(|sl| sl["decision"].is_null() && sl["required"] == true)
+            .cloned();
+        let Some(slot) = open else { break };
+        let decision = json!({"id": format!("{key}-{n}"), "slot": slot["id"],
+            "selection": lv::first_selection(&slot), "source": "player"});
+        let action = json!({"kind": "confirm", "decision": decision});
+        rev::apply(c, s, id, v, &format!("{key}-op-{n}"), action);
+    }
+}
+
+/// Where the last release kept these answers when a creation feat asked.
+const EARLY_ANSWERS: [&str; 2] = ["pf2e.feats.proficiency-choice", "pf2e.skills.feat-lore"];
+
+fn has_early_answer(b: &Value) -> bool {
+    let log = b["log"].as_array().unwrap();
+    log.iter()
+        .any(|d| EARLY_ANSWERS.contains(&d["slot"].as_str().unwrap()))
+}
+
+/// The last release's characters, picks and all, move to today's rules and
+/// carry on: renamed, corrected at their newest level, and levelled. What
+/// today's rules would not have allowed is named, and blocks none of it.
+#[test]
+fn characters_of_the_last_release_move_on_with_their_picks() {
+    let old = "pf2e-pc.0.4.0";
+    let path = checks::workspace_root().join(format!("{COMPAT}/{old}/builds.json"));
+    let saved: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    // Every hand-made holder, and one ordinary build of each class.
+    let mut cases: Vec<(String, Value, &str)> = saved["builds"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|b| {
+            let name = b["name"].as_str().unwrap();
+            let held = [
+                ("untrained-improvisation", "Untrained Improvisation"),
+                ("additional-lore", "Additional Lore"),
+                ("skill-training", "Skill Training"),
+                ("multilingual", "Multilingual"),
+                ("canny-acumen", "Canny Acumen"),
+            ];
+            let expect = match held.iter().find(|(id, _)| name.contains(id)) {
+                Some((_, feat)) => feat,
+                None if name.ends_with("seed 0") => "",
+                None => return None,
+            };
+            let answered = has_early_answer(b);
+            let name = format!("{name}{}", if answered { " (answered)" } else { "" });
+            Some((name, b.clone(), expect))
+        })
+        .collect();
+    // The app itself never asked: the same holders without their answers.
+    for (name, mut b, expect) in cases.clone() {
+        if let Some(name) = name.strip_suffix(" (answered)") {
+            let log = b["log"].as_array_mut().unwrap();
+            log.retain(|d| !EARLY_ANSWERS.contains(&d["slot"].as_str().unwrap()));
+            for (i, d) in log.iter_mut().enumerate() {
+                d["order"] = json!(i);
+            }
+            cases.push((name.to_string(), b, expect));
+        }
+    }
+    // An answer whose question is gone.
+    let mut stray = cases
+        .iter()
+        .find(|(n, ..)| n == "class.fighter seed 0")
+        .unwrap()
+        .1
+        .clone();
+    let log = stray["log"].as_array_mut().unwrap();
+    let mut extra = log[0].clone();
+    extra["id"] = json!("stray");
+    extra["slot"] = json!("pf2e.skills.heritage-choice");
+    extra["selection"] = json!({"kind": "options", "value": ["skill.arcana"]});
+    let end_of_creation = log
+        .iter()
+        .position(|d| d["slot"] == "pf2e.level.2.advance")
+        .unwrap();
+    log.insert(end_of_creation, extra);
+    for (i, d) in log.iter_mut().enumerate() {
+        d["order"] = json!(i);
+    }
+    cases.push(("an answer with no question".into(), stray, "Unused answer"));
+
+    let dir = tempfile::tempdir().unwrap();
+    checks::declare_campaign(dir.path(), "pf2e");
+    std::fs::create_dir_all(dir.path().join("characters")).unwrap();
+    let write = |id: &str, b: &Value, through: usize| {
+        let doc = json!({"schema_version": 6, "id": id, "system": "pf2e", "rules_version": old,
+            "state": "finalized", "current_step": "details", "draft_version": 1,
+            "sheet": b["sheet"], "finalized_through": through, "log": b["log"]});
+        let path = dir.path().join(format!("characters/{id}.json"));
+        std::fs::write(path, serde_json::to_vec(&doc).unwrap()).unwrap();
+    };
+    for (i, (_, b, _)) in cases.iter().enumerate() {
+        write(&format!("old-{i}"), b, b["log"].as_array().unwrap().len());
+    }
+    // One caught halfway through level 3.
+    let mut half = cases[0].1.clone();
+    let log = half["log"].as_array_mut().unwrap();
+    let third = log
+        .iter()
+        .position(|d| d["slot"] == "pf2e.level.3.advance")
+        .unwrap();
+    log.truncate(third + 2);
+    let picks = log.clone();
+    let rs = ruleset_pf2e::embedded();
+    let before: Vec<types::Decision> =
+        serde_json::from_value(Value::from(log[..third].to_vec())).unwrap();
+    half["sheet"] = json!(rs.engine().sheet(&before, &[]).unwrap());
+    write("half", &half, third);
+
+    let s = TestServer::spawn(dir.path());
+    let c = reqwest::blocking::Client::new();
+    let url = s.url.as_str();
+    let resolve = |id: &str| -> Value {
+        let view = lv::character(&c, url, id);
+        let status = if view["state"] == "flagged_draft" {
+            view["status"].clone()
+        } else {
+            view["version_status"].clone()
+        };
+        assert_eq!(status["status"], "older_known", "{id}: {view}");
+        let kind = status["outcome"]["kind"].as_str().unwrap().to_string();
+        let action = match kind.as_str() {
+            "identical" => "repin",
+            "divergent" => "accept",
+            other => panic!("{id}: {other}: {status}"),
+        };
+        let path = format!("/api/characters/{id}/version/{action}");
+        let (code, out) = lv::post_json(&c, url, &path, json!({"version": view["version"]}));
+        assert_eq!((code, &out["outcome"]), (200, &json!("resolved")), "{out}");
+        status
+    };
+    for (i, (name, b, expect)) in cases.iter().enumerate() {
+        let id = format!("old-{i}");
+        let status = resolve(&id);
+        if !expect.is_empty() {
+            let notices = status["outcome"]["notices"].to_string();
+            let answered = name.ends_with("(answered)");
+            assert_eq!(notices.contains(expect), !answered, "{name}: {status}");
+        }
+        let doc = lv::read_doc(dir.path(), &id);
+        assert_eq!(doc["log"], b["log"], "{name}: a pick changed");
+
+        let mut v = rev::view(&c, &s, &id);
+        let rename = json!({"kind": "details",
+            "changes": [rev::field("pf2e.details.name", "Moved On")]});
+        rev::apply(&c, &s, &id, &mut v, "rename", rename);
+        assert_eq!(v["baseline"]["name"], "Moved On", "{name}");
+
+        let start = json!({"kind": "start", "level": 3});
+        rev::apply(&c, &s, &id, &mut v, "start", start);
+        fill_revision(&c, &s, &id, &mut v, &format!("{id}-fix"));
+        assert_eq!(
+            v["draft"]["projection"]["can_finalize"], true,
+            "{name}: {}",
+            v["draft"]["projection"]["checklist"]
+        );
+        let done = json!({"kind": "apply", "reason": "checked"});
+        rev::apply(&c, &s, &id, &mut v, "apply", done);
+
+        if name.contains("fighter") {
+            let up = lv::complete_level(&c, url, &id);
+            assert_eq!(up["next_level"], 5, "{name}: {up}");
+        }
+    }
+
+    resolve("half");
+    let view = lv::character(&c, url, "half");
+    assert_eq!(view["state"], "leveling", "{view}");
+    assert_eq!(view["draft"]["log"].as_array().unwrap().len(), picks.len());
+    for d in &picks {
+        assert!(
+            view["draft"]["log"].as_array().unwrap().contains(d),
+            "{d} went missing"
+        );
+    }
+    assert_eq!(lv::complete_level(&c, url, "half")["next_level"], 4);
 }

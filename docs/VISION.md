@@ -113,7 +113,9 @@ Two standing decisions (2026-08-30) frame the epoch's back half. **The
 level-3 world:** Epoch 1 commits to character levels 1–3 only; more levels,
 more classes, and content breadth are a standing *growth track* of
 data-mostly slices scheduled between feature work as depth is actually
-needed — growth never blocks features. **One dialog machine:** every
+needed — growth never blocks features. (First growth slice, 2026-12-22:
+**fighters-to-20** takes both Fighters to level 20; the PF2e Wizard stays at
+3 until its own slice.) **One dialog machine:** every
 slot-filling flow — creation, level-up, later retraining — reuses the
 chargen wizard's guided-dialog machinery (checklist, live validation,
 per-confirm durability, resume) rather than growing its own; each new flow

@@ -313,6 +313,19 @@ fn next_level_for(cx: &Ctx, loaded: &Loaded, status: &VersionStatus) -> Option<u
     cx.rs.next_level(loaded.finalized_prefix()).ok()?
 }
 
+/// Whether a finished character has stopped only because its class goes no
+/// further yet.
+fn awaiting_levels(cx: &Ctx, loaded: &Loaded, status: &VersionStatus) -> Option<bool> {
+    if loaded.revision.is_some()
+        || *status != VersionStatus::Current
+        || next_level_for(cx, loaded, status).is_some()
+    {
+        return None;
+    }
+    let level = cx.rs.level_of(loaded.finalized_prefix()).ok()?;
+    (level < cx.rs.top_level()).then_some(true)
+}
+
 /// The full character view, version flag included. A draft with an
 /// unresolved non-current pin gets no projection (that would replay the old
 /// log against new data outside the resolution flow) — its stored sheet and
@@ -334,6 +347,7 @@ fn character_view(cx: &Ctx, loaded: &Loaded) -> Result<CharacterView, Failure> {
             id: loaded.id.clone(),
             sheet: loaded.sheet.clone(),
             next_level: next_level_for(cx, loaded, &status),
+            awaiting_levels: awaiting_levels(cx, loaded, &status),
             version_status: status,
             version: loaded.draft_version,
             revision_pending: loaded.revision.as_ref().map(|_| true),

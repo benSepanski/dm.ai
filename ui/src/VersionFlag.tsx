@@ -72,6 +72,27 @@ export function SheetDiffTable({
   );
 }
 
+/** What a finished build carries that today's rules would refuse or still
+ * ask for, in the server's words. The character keeps all of it. */
+export function KeptNotices({ notices }: { notices: string[] }) {
+  if (notices.length === 0) {
+    return null;
+  }
+  return (
+    <section className="kept-notices" aria-label="Kept as they are">
+      <p>
+        These earlier choices no longer fit today&apos;s rules, or still need an answer. Nothing
+        is removed, and none of them stops you.
+      </p>
+      <ul>
+        {notices.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Small roster badge; renders nothing when the pin is current. */
 export function VersionBadge({ status }: { status: VersionStatus }) {
   if (status.status === 'current') {
@@ -87,7 +108,9 @@ export function VersionBadge({ status }: { status: VersionStatus }) {
     status.outcome.kind === 'identical'
       ? 'Data updated — re-pin available'
       : status.outcome.kind === 'divergent'
-        ? 'Review: values changed'
+        ? status.outcome.differences.length > 0
+          ? 'Review: values changed'
+          : 'Review: choices to check'
         : 'Review: replay failed';
   return <span className="version-badge version-review">{label}</span>;
 }
@@ -165,18 +188,23 @@ export function VersionFlagPanel({
 
       {outcome.kind === 'divergent' && (
         <>
-          <p>
-            Replaying against the current data changes the values below. The stored sheet is
-            untouched until you accept; accepting records the old values in the file.
-          </p>
-          <SheetDiffTable
-            differences={outcome.differences}
-            oldHeading="Stored (old)"
-            newHeading="Current data (new)"
-          />
+          {outcome.differences.length > 0 && (
+            <>
+              <p>
+                Replaying against the current data changes the values below. The stored sheet is
+                untouched until you accept; accepting records the old values in the file.
+              </p>
+              <SheetDiffTable
+                differences={outcome.differences}
+                oldHeading="Stored (old)"
+                newHeading="Current data (new)"
+              />
+            </>
+          )}
+          <KeptNotices notices={outcome.notices ?? []} />
           <div className="version-actions">
             <button type="button" className="confirm" disabled={busy} onClick={() => onResolve('accept')}>
-              Accept new values
+              {outcome.differences.length > 0 ? 'Accept new values' : 'Move to the current rules'}
             </button>
             {!isDraft && (
               <button type="button" disabled={busy} onClick={() => onResolve('keep-old')}>

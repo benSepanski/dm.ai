@@ -172,6 +172,9 @@ pub trait Ruleset: Send + Sync {
     fn level_of(&self, log: &[Decision]) -> Result<u32, EngineError>;
     /// The level a finalized log can advance to next, if any.
     fn next_level(&self, log: &[Decision]) -> Result<Option<u32>, EngineError>;
+    /// The highest level any class reaches so far. A character stopped below
+    /// it is waiting for its class; one at it has reached the top.
+    fn top_level(&self) -> u32;
     /// The step that asks again for choices finished levels missed, when
     /// the ruleset has one.
     fn unfinished_step(&self) -> Option<StepId> {

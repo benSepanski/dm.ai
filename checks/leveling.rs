@@ -1,8 +1,8 @@
 //! Levelling rules that hold at every level in both games.
 
-use engine_core::Sampler;
+use engine_core::{Ruleset, Sampler};
 use serde_json::json;
-use types::OptionId;
+use types::{Decision, OptionId, Selection};
 
 #[path = "ability_helpers.rs"]
 mod ah;
@@ -158,4 +158,336 @@ fn number(value: &str) -> Option<i64> {
         .map(|(_, c)| c)
         .collect();
     digits.parse().ok()
+}
+
+/// A checked-in level-20 character, cut back to the end of `level`.
+fn cut(system: &str, name: &str, level: u32) -> (std::sync::Arc<dyn Ruleset>, Vec<Decision>) {
+    let rs = ah::ruleset(system);
+    let path = checks::workspace_root().join(format!("checks/fixtures/{name}.log.json"));
+    let log: Vec<Decision> = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let next = rs.advance_slot(level + 1);
+    let end = log.iter().position(|d| d.slot == next).unwrap_or(log.len());
+    (rs, log[..end].to_vec())
+}
+
+fn slot_at(rs: &dyn Ruleset, log: &[Decision], slot: &str) -> Option<types::SlotView> {
+    let p = rs.engine().project(log, &[]).unwrap();
+    p.steps
+        .into_iter()
+        .flat_map(|s| s.slots)
+        .find(|s| s.id.as_str() == slot)
+}
+
+/// Replace a confirmed choice, as the change dialog does: what hung on it
+/// goes with it.
+fn change(rs: &dyn Ruleset, log: &[Decision], slot: &str, to: &[&str]) -> Vec<Decision> {
+    let id = types::SlotId::new(slot);
+    let log = match log.iter().any(|d| d.slot == id) {
+        true => rs.engine().clear(log, &id).unwrap(),
+        false => log.to_vec(),
+    };
+    take(rs, &log, slot, to).unwrap_or_else(|e| panic!("{slot} {to:?}: {e}"))
+}
+
+fn take(
+    rs: &dyn Ruleset,
+    log: &[Decision],
+    slot: &str,
+    ids: &[&str],
+) -> Result<Vec<Decision>, String> {
+    let many = matches!(
+        slot_at(rs, log, slot).ok_or("the choice is not open")?.kind,
+        types::SlotViewKind::Multi { .. }
+    );
+    let selection = match many {
+        true => Selection::Options(ids.iter().map(|i| OptionId::new(*i)).collect()),
+        false => Selection::Option(OptionId::new(ids[0])),
+    };
+    build::append(rs, log, &types::SlotId::new(slot), selection)
+}
+
+fn entry(rs: &dyn Ruleset, log: &[Decision], label: &str) -> String {
+    let sheet = rs.engine().sheet(log, &[]).unwrap();
+    let found = sheet
+        .sections
+        .iter()
+        .flat_map(|s| &s.entries)
+        .find(|e| e.label == label)
+        .unwrap_or_else(|| panic!("no {label}"));
+    format!(
+        "{} | {}",
+        found.value,
+        found.detail.clone().unwrap_or_default()
+    )
+}
+
+fn open_problems(rs: &dyn Ruleset, log: &[Decision]) -> Vec<String> {
+    let entries = rs.engine().revalidate(log).unwrap();
+    entries.into_iter().map(|e| e.slot.to_string()).collect()
+}
+
+/// Whatever a card shows as unavailable is refused when asked for anyway,
+/// at every level of both Fighters.
+#[test]
+fn nothing_shown_as_unavailable_can_be_taken() {
+    let mut refused = 0;
+    for (system, name) in [("pf2e", "torvald-20"), ("dnd5e", "brannock-20")] {
+        for level in 1..=20 {
+            let (rs, log) = cut(system, name, level);
+            let rs = rs.as_ref();
+            // Each card in turn, emptied with everything that hangs on it.
+            let p = rs.engine().project(&log, &[]).unwrap();
+            for slot in p.steps.iter().flat_map(|s| &s.slots) {
+                if slot.decision.is_none() || !matches!(slot.kind, types::SlotViewKind::Single) {
+                    continue;
+                }
+                let bare = rs.engine().clear(&log, &slot.id).unwrap();
+                let Some(card) = slot_at(rs, &bare, slot.id.as_str()) else {
+                    continue;
+                };
+                for o in card.options.iter().filter(|o| !o.available).take(12) {
+                    assert!(o.unavailable_reason.is_some(), "{}: no reason", o.id);
+                    let got = take(rs, &bare, slot.id.as_str(), &[o.id.as_str()]);
+                    assert!(got.is_err(), "level {level} {} took {}", slot.id, o.id);
+                    refused += 1;
+                }
+            }
+        }
+    }
+    assert!(refused > 200, "only {refused} refusals were tried");
+}
+
+#[test]
+fn a_boost_past_four_takes_two_and_can_be_moved() {
+    let (rs, log) = cut("pf2e", "torvald-20", 5);
+    let rs = rs.as_ref();
+    let strength = entry(rs, &log, "Strength");
+    assert!(
+        strength.starts_with("+4") && strength.contains("halfway to +5"),
+        "{strength}"
+    );
+    let (_, ten) = cut("pf2e", "torvald-20", 10);
+    let strength = entry(rs, &ten, "Strength");
+    assert!(
+        strength.starts_with("+5") && !strength.contains("halfway"),
+        "{strength}"
+    );
+    // Moved off Strength at 10, the half stays a half.
+    let boosts = "pf2e.level.10.boosts";
+    let moved = change(
+        rs,
+        &ten,
+        boosts,
+        &["attr.cha", "attr.dex", "attr.con", "attr.wis"],
+    );
+    assert!(entry(rs, &moved, "Strength").contains("halfway to +5"));
+    // The same attribute twice at one level is against the rules.
+    let twice = rs
+        .engine()
+        .clear(&ten, &types::SlotId::new(boosts))
+        .unwrap();
+    let twice = take(
+        rs,
+        &twice,
+        boosts,
+        &["attr.str", "attr.str", "attr.dex", "attr.con"],
+    );
+    assert!(twice.is_err() || !open_problems(rs, &twice.unwrap()).is_empty());
+}
+
+#[test]
+fn more_intelligence_asks_for_a_skill_and_a_language_at_that_level() {
+    let (rs, log) = cut("pf2e", "torvald-20", 5);
+    let rs = rs.as_ref();
+    let boosts = "pf2e.level.5.boosts";
+    let (skill, language) = ("pf2e.level.5.skills", "pf2e.level.5.languages");
+    assert!(slot_at(rs, &log, skill).is_none() && slot_at(rs, &log, language).is_none());
+    let smart = change(
+        rs,
+        &log,
+        boosts,
+        &["attr.int", "attr.dex", "attr.con", "attr.wis"],
+    );
+    let open = open_problems(rs, &smart);
+    assert!(
+        open.contains(&skill.to_string()) && open.contains(&language.to_string()),
+        "{open:?}"
+    );
+    let done = take(rs, &smart, skill, &["skill.arcana"]).unwrap();
+    assert!(entry(rs, &done, "Arcana").contains("trained"));
+    // Taking the boost back leaves the answer flagged, never silently
+    // dropped; removing it finishes the level.
+    let old = ["attr.str", "attr.dex", "attr.con", "attr.wis"];
+    let back = change(rs, &done, boosts, &old);
+    assert_eq!(open_problems(rs, &back), [skill]);
+    let clean = rs.engine().clear(&back, &types::SlotId::new(skill));
+    assert!(open_problems(rs, &clean.unwrap()).is_empty());
+}
+
+#[test]
+fn skill_ranks_open_at_seven_and_fifteen() {
+    // Athletics is expert from 3 and master from 7.
+    for (level, may) in [(5, false), (7, true), (13, false), (15, true)] {
+        let (rs, log) = cut("pf2e", "torvald-20", level);
+        let slot = format!("pf2e.level.{level}.skill-increase");
+        let bare = rs.engine().clear(&log, &types::SlotId::new(&slot)).unwrap();
+        let card = slot_at(rs.as_ref(), &bare, &slot).unwrap();
+        let athletics = card
+            .options
+            .iter()
+            .find(|o| o.id.as_str() == "skill.athletics")
+            .unwrap();
+        assert_eq!(athletics.available, may, "level {level}: {athletics:?}");
+        assert_eq!(
+            take(rs.as_ref(), &bare, &slot, &["skill.athletics"]).is_ok(),
+            may
+        );
+    }
+}
+
+#[test]
+fn the_weapon_group_is_chosen_twice_and_may_differ() {
+    let (rs, log) = cut("pf2e", "torvald-20", 13);
+    let rs = rs.as_ref();
+    let slot = "pf2e.level.13.features.choice.1";
+    let sword = entry(rs, &log, "Longsword");
+    let dagger = entry(rs, &log, "Dagger");
+    let knives = change(rs, &log, slot, &["group:Knife"]);
+    let (worse, better) = (
+        entry(rs, &knives, "Longsword"),
+        entry(rs, &knives, "Dagger"),
+    );
+    assert!(
+        sword.contains("legendary") && !worse.contains("legendary"),
+        "{worse}"
+    );
+    assert!(
+        !dagger.contains("legendary") && better.contains("legendary"),
+        "{better}"
+    );
+}
+
+#[test]
+fn a_feats_question_clears_with_the_feat_and_copies_never_share_it() {
+    let (rs, log) = cut("pf2e", "torvald-20", 4);
+    let rs = rs.as_ref();
+    let (two, four) = ("pf2e.level.2.skill-feat", "pf2e.level.4.skill-feat");
+    let assurance = "feat.skill.assurance";
+    let four_only = change(rs, &log, four, &[assurance]);
+    let ask = format!("{four}.choice.1");
+    let first = slot_at(rs, &four_only, &ask).unwrap().options[0].id.clone();
+    let answered = take(rs, &four_only, &ask, &[first.as_str()]).unwrap();
+    assert!(open_problems(rs, &answered).is_empty());
+    let preview = rs
+        .engine()
+        .clear_preview(&answered, &types::SlotId::new(four))
+        .unwrap();
+    assert!(preview.cleared.iter().any(|c| c.slot.as_str() == ask));
+    // The same feat at 2 asks separately, never sharing the answer.
+    let early = &answered[..answered
+        .iter()
+        .position(|d| d.slot.as_str() == two)
+        .unwrap()];
+    let both = change(rs, early, two, &[assurance]);
+    let card = slot_at(rs, &both, &format!("{two}.choice.1")).unwrap();
+    assert!(card.decision.is_none() && card.options.iter().all(|o| o.available));
+}
+
+/// The app never stands in for the table: a prerequisite it cannot judge
+/// leaves the feat open, and both the card and the sheet say so.
+#[test]
+fn feats_the_table_must_judge_can_be_taken_and_say_so() {
+    let rs = ah::ruleset("pf2e");
+    let rs = rs.as_ref();
+    let plans: [(&str, &[(&str, &str)]); 4] = [
+        (
+            "elf",
+            &[(
+                "pf2e.ancestry.feat",
+                "feat.ancestry.elf.ancestral-longevity",
+            )],
+        ),
+        (
+            "gnome",
+            &[
+                (
+                    "pf2e.level.5.ancestry-feat",
+                    "feat.ancestry.gnome.energized-font",
+                ),
+                (
+                    "pf2e.level.9.ancestry-feat",
+                    "feat.ancestry.gnome.cautious-curiosity",
+                ),
+                (
+                    "pf2e.level.13.ancestry-feat",
+                    "feat.ancestry.gnome.instinctive-obfuscation",
+                ),
+            ],
+        ),
+        (
+            "gnome",
+            &[(
+                "pf2e.level.9.ancestry-feat",
+                "feat.ancestry.gnome.fey-world-adept",
+            )],
+        ),
+        (
+            "orc",
+            &[
+                ("pf2e.ancestry.feat", "feat.ancestry.orc.orc-ferocity"),
+                (
+                    "pf2e.level.13.ancestry-feat",
+                    "feat.ancestry.orc.ferocious-beasts",
+                ),
+            ],
+        ),
+    ];
+    let mut seen = std::collections::BTreeSet::new();
+    for (n, (ancestry, picks)) in plans.iter().enumerate() {
+        let forced = |ctx: &engine_core::SuggestionContext| -> Option<OptionId> {
+            match ctx.slot.as_str() {
+                "pf2e.class" => Some(OptionId::new("class.fighter")),
+                "pf2e.ancestry" => Some(OptionId::new(format!("ancestry.{ancestry}"))),
+                slot => (picks.iter().find(|(s, _)| *s == slot)).map(|(_, id)| OptionId::new(*id)),
+            }
+        };
+        let mut sampler = Sampler::new(40 + n as u64);
+        let mut log = build::fill(rs, &[], &mut sampler, &forced);
+        let last = picks.last().unwrap().0;
+        while !log.iter().any(|d| d.slot.as_str() == last) {
+            let level = rs.next_level(&log).unwrap().unwrap();
+            let advance = Selection::Option(rs.advance_option(level));
+            log = build::append(rs, &log, &rs.advance_slot(level), advance).unwrap();
+            log = build::fill(rs, &log, &mut sampler, &forced);
+        }
+        let sheet = serde_json::to_value(rs.engine().sheet(&log, &[]).unwrap()).unwrap();
+        for (_, id) in picks.iter().filter(|(_, id)| !id.ends_with("orc-ferocity")) {
+            let name = id.rsplit('.').next().unwrap().replace('-', " ");
+            let said = sheet["sections"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|s| s["entries"].as_array().unwrap())
+                .any(|e| {
+                    let label = e["label"].as_str().unwrap().to_lowercase();
+                    let detail = e["detail"].as_str().unwrap_or("");
+                    label.starts_with(&name) && detail.contains("not checked by the app")
+                });
+            assert!(said, "{id} does not say it was not checked");
+            seen.insert(id.to_string());
+        }
+    }
+    // Every shipped feat of the kind was tried.
+    let mut shipped = std::collections::BTreeSet::new();
+    for file in ["class-feats", "ancestry-feats", "general-feats"] {
+        let path = checks::workspace_root().join(format!("rules-data/pf2e/{file}.json"));
+        let feats: Vec<serde_json::Value> =
+            serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        for f in feats {
+            if f["prerequisites"].to_string().contains("ask_table") {
+                shipped.insert(f["id"].as_str().unwrap().to_string());
+            }
+        }
+    }
+    assert_eq!(seen, shipped);
 }
