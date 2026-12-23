@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
+  AbilityTarget,
+  AbilityView,
   ChoiceChange,
   EditAction,
   EditOutcome,
@@ -7,6 +9,7 @@ import type {
   EditView,
   HistoryDetail,
   HistoryPage,
+  HistorySummary,
   SavedRollPage,
 } from "./engine";
 import {
@@ -18,9 +21,9 @@ import {
   fetchSavedRolls,
   fetchVersionHistory,
 } from "./api";
-import { newDecisionId } from "./log";
+import { newDecisionId, signed } from "./log";
 import { Sheet } from "./Sheet";
-import { SheetDiffTable } from "./VersionFlag";
+import { SheetDiffTable, withoutWhy } from "./VersionFlag";
 import { Wizard } from "./Wizard";
 
 function message(e: unknown): string {
@@ -496,6 +499,48 @@ export function Revision({
   );
 }
 
+const ABILITY_OUTCOMES: Record<string, string> = {
+  ability_added: "DM ability added",
+  ability_edited: "DM ability edited",
+  ability_removed: "DM ability removed",
+};
+function titleOf(e: HistorySummary): string {
+  const what = ABILITY_OUTCOMES[e.outcome] ?? e.outcome;
+  return e.ability ? `${what}: ${e.ability}` : what;
+}
+function RecordedAbility({
+  heading,
+  view,
+  targets,
+}: {
+  heading: string;
+  view: AbilityView;
+  targets: AbilityTarget[];
+}) {
+  const { ability, reason } = view;
+  return (
+    <section>
+      <h4>
+        {heading}: {ability.name}
+      </h4>
+      <p>Reason: {reason}</p>
+      {ability.text !== "" && <p className="dm-text">{ability.text}</p>}
+      <ul>
+        {ability.modifiers.map((m, i) => (
+          <li key={i}>
+            {signed(m.amount)}{" "}
+            {targets.find((t) => t.id === m.target)?.label ?? m.target}{" "}
+            {m.situation}
+          </li>
+        ))}
+        {ability.grants.map((g) => (
+          <li key={g.content}>{g.name}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function RevisionHistory({ id }: { id: string }) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<HistoryPage | null>(null);
@@ -532,7 +577,7 @@ export function RevisionHistory({ id }: { id: string }) {
             </p>
           )}
           {page?.entries.length === 0 && (
-            <p>No revisions or narrative saves yet.</p>
+            <p>No changes recorded yet.</p>
           )}
           <ul>
             {page?.entries.map((e) => (
@@ -542,7 +587,7 @@ export function RevisionHistory({ id }: { id: string }) {
                     run(fetchHistoryDetail(id, e.sequence).then(setDetail))
                   }
                 >
-                  {e.outcome} · {new Date(e.at_millis).toLocaleString()}
+                  {titleOf(e)} · {new Date(e.at_millis).toLocaleString()}
                   {e.reason ? ` · ${e.reason}` : ""}
                 </button>
               </li>
@@ -560,22 +605,48 @@ export function RevisionHistory({ id }: { id: string }) {
           {detail && (
             <article>
               <h3>
-                {detail.summary.outcome}:{" "}
+                {titleOf(detail.summary)}
+                {" · "}
                 {detail.summary.reason || "Saved character changes"}
               </h3>
               <p>Rules version: {detail.summary.rules_version}</p>
+              {detail.ability?.before && (
+                <RecordedAbility heading="Before" view={detail.ability.before} targets={detail.ability.targets} />
+              )}
+              {detail.ability?.after && (
+                <RecordedAbility heading="After" view={detail.ability.after} targets={detail.ability.targets} />
+              )}
               <ChoiceChanges changes={detail.changes} />
               <SheetDiffTable
-                differences={detail.deltas}
+                differences={
+                  detail.ability ? withoutWhy(detail.deltas) : detail.deltas
+                }
                 oldHeading="Before"
-                newHeading="Candidate"
+                newHeading={detail.ability ? "After" : "Candidate"}
               />
-              <details>
-                <summary>Saved sheets</summary>
-                <Sheet sheet={detail.baseline} />
-                <Sheet sheet={detail.candidate} />
-              </details>
-              <h4>Confirmed operations</h4>
+              {detail.ability && detail.ability.recalculated.length > 0 && (
+                <>
+                  <p>
+                    Already out of date before this change, and recalculated
+                    with it:
+                  </p>
+                  <SheetDiffTable
+                    differences={withoutWhy(detail.ability.recalculated)}
+                    oldHeading="Saved"
+                    newHeading="Recalculated"
+                  />
+                </>
+              )}
+              {detail.baseline && detail.candidate && (
+                <>
+                  <details>
+                    <summary>Saved sheets</summary>
+                    <Sheet sheet={detail.baseline} />
+                    <Sheet sheet={detail.candidate} />
+                  </details>
+                  <h4>Confirmed operations</h4>
+                </>
+              )}
               {detail.operations.map((o) => (
                 <details key={o.id}>
                   <summary>

@@ -22,3 +22,8 @@ export function newDecisionId(): string {
   }
   return `d-${Date.now().toString(16)}-${Math.floor(Math.random() * 1e9).toString(16)}`;
 }
+
+/** A stored amount with its sign, spelled like the engine's own. */
+export function signed(amount: number): string {
+  return amount < 0 ? `−${-amount}` : `+${amount}`;
+}

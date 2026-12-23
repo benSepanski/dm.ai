@@ -6,6 +6,13 @@ import { useState } from 'react';
 import type { VersionAction } from './api';
 import type { SheetDiff, VersionStatus } from './engine';
 
+/** For changes a DM ability made: the engine's explanation is the rules
+ * breakdown, which leaves the ability's own part out and so would not add up
+ * to the new value. */
+export function withoutWhy(differences: SheetDiff[]): SheetDiff[] {
+  return differences.map(({ section, label, old, new: now }) => ({ section, label, old, new: now }));
+}
+
 /** Before/after sheet values, rendered verbatim from the server's diff —
  * the one component for every "what changed" table (version review, the
  * level-up gains and deltas). */

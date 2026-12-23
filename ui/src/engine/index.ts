@@ -7,9 +7,11 @@ import type {
   ClearPreview,
   Decision,
   DecisionInput,
+  DmAbility,
   EngineRequest,
   EngineResponse,
   ProjectionView,
+  SheetDiff,
   SlotId,
 } from './pkg/wasm';
 
@@ -46,14 +48,32 @@ function expectProjection(response: EngineResponse): ProjectionView {
   throw new Error(response.response === 'error' ? response.message : 'unexpected engine response');
 }
 
-/** Project the wizard from a decision log; throws on an engine error. */
-export function project(log: Decision[]): ProjectionView {
-  return expectProjection(engineRequest({ request: 'project', log }));
+/** Project the wizard from a decision log; throws on an engine error. The
+ * character's DM abilities only ever reach the sheet. */
+export function project(log: Decision[], abilities: DmAbility[]): ProjectionView {
+  return expectProjection(engineRequest({ request: 'project', log, abilities }));
 }
 
 /** Live preview: the wizard as if `candidate` were confirmed. */
-export function preview(log: Decision[], candidate: DecisionInput): ProjectionView {
-  return expectProjection(engineRequest({ request: 'preview', log, candidate }));
+export function preview(
+  log: Decision[],
+  candidate: DecisionInput,
+  abilities: DmAbility[],
+): ProjectionView {
+  return expectProjection(engineRequest({ request: 'preview', log, candidate, abilities }));
+}
+
+/** What moving from one list of DM abilities to another does to the sheet. */
+export function abilityPreview(
+  log: Decision[],
+  before: DmAbility[],
+  after: DmAbility[],
+): SheetDiff[] {
+  const response = engineRequest({ request: 'ability_preview', log, before, after });
+  if (response.response === 'differences') {
+    return response.differences;
+  }
+  throw new Error(response.response === 'error' ? response.message : 'unexpected engine response');
 }
 
 /** What changing a confirmed slot would clear. */
@@ -66,6 +86,10 @@ export function clearPreview(log: Decision[], slot: SlotId): ClearPreview {
 }
 
 /** Revision preview follows exactly the same cascade/amend plan as a save. */
-export function editPreview(log: Decision[], candidates: DecisionInput[]): ProjectionView {
-  return expectProjection(engineRequest({ request: 'edit_preview', log, candidates }));
+export function editPreview(
+  log: Decision[],
+  candidates: DecisionInput[],
+  abilities: DmAbility[],
+): ProjectionView {
+  return expectProjection(engineRequest({ request: 'edit_preview', log, candidates, abilities }));
 }

@@ -222,7 +222,7 @@ export function Wizard({
     }
     try {
       if (revision) {
-        return editPreview(serverLog, entries.map(([slot, selection]) => ({id:`preview-${slot}`,slot,selection,source:'player'})));
+        return editPreview(serverLog, entries.map(([slot, selection]) => ({id:`preview-${slot}`,slot,selection,source:'player'})), draft.abilities);
       }
       // A tentative selection REPLACES the slot's confirmed decision in the
       // hypothetical (amend semantics) — keeping both would double-count a
@@ -239,7 +239,7 @@ export function Wizard({
           order: hypothetical.length,
         });
       }
-      return engineProject(hypothetical);
+      return engineProject(hypothetical, draft.abilities);
     } catch (error) {
       // A dead engine is loud, never a silently inert preview: say so once
       // at the top of the step; confirms still work through the server.

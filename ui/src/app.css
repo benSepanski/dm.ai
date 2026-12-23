@@ -1259,18 +1259,96 @@ li.option-group-heading {
 /* Long correction explanations remain readable on a phone. Preserve the
    value labels while giving each revision value a full line. */
 @media (max-width: 600px) {
+  .dm-menu .version-diff,
   .revision-review .version-diff,
   .revision-history .version-diff,
+  .dm-menu .version-diff tbody,
   .revision-review .version-diff tbody,
   .revision-history .version-diff tbody { display: block; }
+  .dm-menu .version-diff thead,
   .revision-review .version-diff thead,
   .revision-history .version-diff thead { display: none; }
+  .dm-menu .version-diff tr,
   .revision-review .version-diff tr,
   .revision-history .version-diff tr { display: block; margin-bottom: .8rem; }
+  .dm-menu .version-diff th,
   .revision-review .version-diff th,
   .revision-history .version-diff th,
+  .dm-menu .version-diff td,
   .revision-review .version-diff td,
   .revision-history .version-diff td { display: block; width: auto; max-width: none; overflow-wrap: break-word; }
+  .dm-menu .version-diff td::before,
   .revision-review .version-diff td::before,
   .revision-history .version-diff td::before { content: attr(data-heading) ": "; font-weight: 600; color: var(--ink); }
 }
+
+/* ---- DM abilities ---- */
+/* The mark is a word, not only a color: it has to read in print and at a
+   glance across the table. */
+.sheet-dm-mark {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.sheet-adjustment, .sheet-situation {
+  display: block;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.sheet-adjustment { color: var(--accent); }
+/* Beside the value, never part of it. */
+.sheet-situation { font-style: italic; color: var(--ink-soft); }
+.sheet-value, .sheet-detail, .sheet-entry dt { overflow-wrap: anywhere; }
+
+.dm-menu h1 { font-size: 1.5rem; margin: 0.2rem 0; overflow-wrap: anywhere; }
+.dm-intro, .dm-kind { color: var(--ink-soft); }
+.dm-kind, .dm-reason { font-size: 0.9rem; margin: 0.25rem 0; }
+.dm-text { white-space: pre-line; }
+.dm-list { list-style: none; margin: 0.6rem 0; padding: 0; }
+.dm-card, .dm-form, .dm-modifier {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  overflow-wrap: anywhere;
+}
+.dm-card { padding: 0.6rem 0.8rem; margin: 0.5rem 0; }
+.dm-card h3 { margin: 0; }
+.dm-card p { margin: 0.3rem 0; }
+.dm-form { padding: 0.8rem 1rem; margin: 1rem 0; }
+.dm-form h2 { margin-top: 0; }
+.dm-form label { display: grid; gap: 0.3rem; margin: 0.75rem 0; min-width: 0; }
+.dm-form input, .dm-form select, .dm-form textarea {
+  font: inherit;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.dm-form [aria-invalid='true'] { border-color: var(--bad); }
+.dm-problem { color: var(--bad); font-size: 0.9rem; }
+.dm-modifier {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0 0.8rem;
+  align-items: start;
+  margin: 0.6rem 0;
+  min-width: 0;
+}
+.dm-modifier > button { align-self: end; margin-bottom: 0.75rem; }
+.dm-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0.6rem 0; }
+.dm-preview { border-top: 1px solid var(--line); margin-top: 1rem; }
+
+/* Prose, not a number: it reads from the left at full width. */
+.sheet-abilities .sheet-entry { display: block; }
+.sheet-abilities .sheet-entry dt { color: var(--ink); font-weight: 700; }
+.sheet-abilities .sheet-entry dd { max-width: none; text-align: left; }
+.sheet-abilities .sheet-value { font-weight: 400; }

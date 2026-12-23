@@ -13,10 +13,14 @@ import {
   selectSystem,
   editPreview,
   clearPreview,
+  abilityPreview,
 } from "./index";
 import { TestServer } from "../../e2e/server";
 import type {
+  AbilityMenuView,
+  AbilityOutcome,
   DecisionInput,
+  DmAbility,
   EditView,
   EditOutcome,
   Decision,
@@ -64,7 +68,7 @@ describe("wasm/native parity", () => {
       const expected = JSON.parse(
         readFileSync(join(fixtures, `${name}.sheet.json`), "utf8"),
       ) as SheetView;
-      const projection = project(log);
+      const projection = project(log, []);
       expect(normalize(projection.sheet)).toEqual(normalize(expected));
       expect(projection.can_finalize).toBe(true);
     });
@@ -94,7 +98,7 @@ describe("revision WASM contract", () => {
         selection: { kind: "text", value: "New name" },
         source: "player",
       },
-    ]);
+    ], []);
     expect(changed.sheet.name).toBe("New name");
     const incomplete = cut.log
       .filter((d) => d.slot !== "dnd5e.details.name")
@@ -167,7 +171,58 @@ describe("revision server/WASM parity", () => {
           expect(response.status, JSON.stringify(result)).toBe(200);
           view = result.view;
         };
+        // Every sheet from here on carries DM abilities, and the browser
+        // must have shown exactly the differences the server calculated.
+        const door = `${server.url}/api/characters/parity/abilities`;
+        let menu = (await (await fetch(door)).json()) as AbilityMenuView;
+        for (const [n, target] of menu.targets.entries()) {
+          if (n % 6 !== 0) continue;
+          const grant = menu.grants[(n * 5) % menu.grants.length]!;
+          const ability = {
+            name: `Gift ${n}`,
+            reason: "parity",
+            text: "",
+            modifiers: [
+              { target: target.id, amount: 2, situation: undefined },
+              { target: target.id, amount: -1, situation: "at night" },
+            ],
+            grants: [grant.content],
+          };
+          const before = menu.abilities.map((a) => a.ability);
+          const after: DmAbility[] = [
+            ...before,
+            {
+              id: "preview",
+              name: ability.name,
+              text: ability.text,
+              modifiers: ability.modifiers,
+              grants: [
+                { content: grant.content, name: grant.name, text: grant.text },
+              ],
+            },
+          ];
+          const response = await fetch(door, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              operation_id: `gift-${n}`,
+              version: menu.version,
+              action: { kind: "add", ability },
+              seen: abilityPreview(menu.log, before, after),
+            }),
+          });
+          const saved = (await response.json()) as AbilityOutcome;
+          expect(saved.outcome, JSON.stringify(saved.message)).toBe("saved");
+          menu = saved.view;
+        }
+        const abilities = menu.abilities.map((a) => a.ability);
+        expect(abilities.length).toBeGreaterThan(4);
+        expect(normalize(project(menu.log, abilities).sheet)).toEqual(
+          normalize(menu.sheet),
+        );
+        view = (await (await fetch(url)).json()) as EditView;
         await send("start", { kind: "start", level: 1 });
+        expect(normalize(view.draft!.abilities)).toEqual(normalize(abilities));
         const working = view.draft!.log;
         const preview = clearPreview(working, slot);
         expect(preview.cleared.length).toBeGreaterThan(0);
@@ -177,7 +232,7 @@ describe("revision server/WASM parity", () => {
           selection: { kind: "option", value: option },
           source: "player",
         };
-        const expected = editPreview(working, [candidate]);
+        const expected = editPreview(working, [candidate], abilities);
         await send(candidate.id, { kind: "confirm", decision: candidate });
         expect(normalize(view.draft!.projection)).toEqual(normalize(expected));
         expect(normalize(view.candidate)).toEqual(normalize(expected.sheet));
@@ -189,7 +244,7 @@ describe("revision server/WASM parity", () => {
             false,
           );
         expect(view.draft!.log.some((d) => d.slot === slot)).toBe(false);
-        expect(normalize(project(view.draft!.log))).toEqual(
+        expect(normalize(project(view.draft!.log, abilities))).toEqual(
           normalize(view.draft!.projection),
         );
       } finally {
