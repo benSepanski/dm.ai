@@ -934,8 +934,8 @@ mod ability_checks;
 mod revision_checks;
 
 /// A finished character holding abilities, with the server stopped.
-fn with_ability(dir: &std::path::Path, ability: &types::DmAbility) -> String {
-    let id = revision_checks::fixture(dir, "pf2e", "torvald");
+fn with_ability(dir: &std::path::Path, hero: &str, ability: &types::DmAbility) -> String {
+    let id = revision_checks::fixture(dir, "pf2e", hero);
     let c = reqwest::blocking::Client::new();
     let s = TestServer::spawn(dir);
     let rs = ability_checks::ruleset("pf2e");
@@ -961,9 +961,13 @@ fn flagged_server(dir: &std::path::Path) -> TestServer {
 fn version_resolutions_include_and_preserve_abilities() {
     use ability_checks as a;
     let c = reqwest::blocking::Client::new();
-    for (action, diverge) in [("repin", false), ("accept", true), ("keep-old", true)] {
+    let ways = [("repin", false), ("accept", true), ("keep-old", true)];
+    let cases = ["torvald", "torvald-20"]
+        .iter()
+        .flat_map(|hero| ways.map(|(action, diverge)| (*hero, action, diverge)));
+    for (hero, action, diverge) in cases {
         let dir = tempfile::tempdir().unwrap();
-        let id = with_ability(dir.path(), &a::always("Boon", "attr.str", 2));
+        let id = with_ability(dir.path(), hero, &a::always("Boon", "attr.str", 2));
         pin_to_test_version(dir.path(), &id, true);
         edit_doc(dir.path(), &id, |doc| {
             let entries = &mut doc["sheet"]["sections"][0]["entries"];
@@ -1032,6 +1036,7 @@ fn a_grant_that_stops_being_calculated_is_a_rules_difference() {
     // A text-only feat: granting it moves no value.
     let id = with_ability(
         dir.path(),
+        "torvald",
         &a::granting("Gift", &["feat.class.fighter.double-slice"]),
     );
     pin_to_test_version(dir.path(), &id, true);

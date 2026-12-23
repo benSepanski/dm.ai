@@ -20,5 +20,5 @@ UI change means rebuilding `ui/src/engine/pkg` and `ui/dist`.
 - [x] 8. Pathfinder feats, level by level.
 - [x] 9. Next-level offer; list order; browser walkthroughs.
 - [x] 10. Hand-checked characters at 5, 10, 15, 20; budgets; parity; crash, clone, DM abilities.
-- [ ] 11. VISION and feature map; rebuild WASM and dist; full checks.
-- [ ] 12. Independent code review, fixes, report.
+- [x] 11. VISION and feature map; rebuild WASM and dist; full checks.
+- [x] 12. Independent code review, fixes, report.
