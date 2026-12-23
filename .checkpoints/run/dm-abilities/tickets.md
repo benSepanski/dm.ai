@@ -17,7 +17,7 @@ stored `AbilityRecord`, the DM-menu view and history.
 - [x] 3. Both rulesets: adjustable values, grants, overlay on a private state copy, floors.
 - [x] 4. Schema v8: ability list, tagged history bodies, receipts across both kinds.
 - [x] 5. Ability routes; clone, verify, level-up, revision and version flow include them.
-- [ ] 6. DM menu page, sheet marks, history rendering.
-- [ ] 7. Checks for every constraint row, crash rows, budgets, parity, browser stories.
-- [ ] 8. VISION and feature map; rebuild WASM and ui/dist.
-- [ ] 9. Independent code review, fixes, report.
+- [x] 6. DM menu page, sheet marks, history rendering.
+- [x] 7. Checks for every constraint row, crash rows, budgets, parity, browser stories.
+- [x] 8. VISION and feature map; rebuild WASM and ui/dist.
+- [x] 9. Independent code review, fixes, report.
