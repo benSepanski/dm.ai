@@ -1,0 +1,3080 @@
+{
+  "schema_version": 7,
+  "id": "recorded",
+  "system": "pf2e",
+  "rules_version": "pf2e-pc.0.4.0",
+  "state": "finalized",
+  "current_step": "details",
+  "draft_version": 4,
+  "sheet": {
+    "name": "Torvald",
+    "summary": [
+      "Dwarf (Rock Dwarf) Fighter 1",
+      "Medium · Speed 20 feet · darkvision"
+    ],
+    "sections": [
+      {
+        "title": "Attributes",
+        "entries": [
+          {
+            "label": "Strength",
+            "value": "+4",
+            "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+          },
+          {
+            "label": "Dexterity",
+            "value": "+1",
+            "detail": "+1 free boost"
+          },
+          {
+            "label": "Constitution",
+            "value": "+3",
+            "detail": "+1 ancestry, +1 background, +1 free boost"
+          },
+          {
+            "label": "Intelligence",
+            "value": "+0",
+            "detail": null
+          },
+          {
+            "label": "Wisdom",
+            "value": "+2",
+            "detail": "+1 ancestry, +1 free boost"
+          },
+          {
+            "label": "Charisma",
+            "value": "-1",
+            "detail": "-1 ancestry flaw"
+          }
+        ]
+      },
+      {
+        "title": "Defense",
+        "entries": [
+          {
+            "label": "Hit Points",
+            "value": "23",
+            "detail": "10 ancestry + 10 class + 3 Con"
+          },
+          {
+            "label": "Armor Class",
+            "value": "17",
+            "detail": "10 + 1 Dex (cap +2) + 3 Scale Mail + 3 trained armor prof"
+          },
+          {
+            "label": "Fortitude",
+            "value": "+8",
+            "detail": "5 expert + 3 Con"
+          },
+          {
+            "label": "Reflex",
+            "value": "+6",
+            "detail": "5 expert + 1 Dex"
+          },
+          {
+            "label": "Will",
+            "value": "+5",
+            "detail": "3 trained + 2 Wis"
+          },
+          {
+            "label": "Perception",
+            "value": "+7",
+            "detail": "5 expert + 2 Wis (initiative)"
+          },
+          {
+            "label": "Class DC",
+            "value": "17",
+            "detail": "10 + 3 trained + 4 Str"
+          }
+        ]
+      },
+      {
+        "title": "Attacks",
+        "entries": [
+          {
+            "label": "Fist",
+            "value": "+9 · 1d4+4 B",
+            "detail": "5 expert + 4 Str · agile, finesse, nonlethal, unarmed"
+          },
+          {
+            "label": "Dagger",
+            "value": "+9 · 1d4 P+4",
+            "detail": "5 expert (simple) + 4 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S"
+          },
+          {
+            "label": "Longsword",
+            "value": "+9 · 1d8 S+4",
+            "detail": "5 expert (martial) + 4 Str · versatile P"
+          }
+        ]
+      },
+      {
+        "title": "Skills",
+        "entries": [
+          {
+            "label": "Acrobatics",
+            "value": "+1",
+            "detail": "0 untrained + 1 Dex"
+          },
+          {
+            "label": "Arcana",
+            "value": "+0",
+            "detail": "0 untrained + 0 Int"
+          },
+          {
+            "label": "Athletics",
+            "value": "+7",
+            "detail": "3 trained + 4 Str · from Fighter"
+          },
+          {
+            "label": "Crafting",
+            "value": "+3",
+            "detail": "3 trained + 0 Int · from Fighter"
+          },
+          {
+            "label": "Deception",
+            "value": "-1",
+            "detail": "0 untrained + -1 Cha"
+          },
+          {
+            "label": "Diplomacy",
+            "value": "-1",
+            "detail": "0 untrained + -1 Cha"
+          },
+          {
+            "label": "Intimidation",
+            "value": "+2",
+            "detail": "3 trained + -1 Cha · from Background: Warrior"
+          },
+          {
+            "label": "Medicine",
+            "value": "+2",
+            "detail": "0 untrained + 2 Wis"
+          },
+          {
+            "label": "Nature",
+            "value": "+2",
+            "detail": "0 untrained + 2 Wis"
+          },
+          {
+            "label": "Occultism",
+            "value": "+0",
+            "detail": "0 untrained + 0 Int"
+          },
+          {
+            "label": "Performance",
+            "value": "-1",
+            "detail": "0 untrained + -1 Cha"
+          },
+          {
+            "label": "Religion",
+            "value": "+5",
+            "detail": "3 trained + 2 Wis · from Fighter"
+          },
+          {
+            "label": "Society",
+            "value": "+0",
+            "detail": "0 untrained + 0 Int"
+          },
+          {
+            "label": "Stealth",
+            "value": "+1",
+            "detail": "0 untrained + 1 Dex"
+          },
+          {
+            "label": "Survival",
+            "value": "+5",
+            "detail": "3 trained + 2 Wis · from Fighter"
+          },
+          {
+            "label": "Thievery",
+            "value": "+1",
+            "detail": "0 untrained + 1 Dex"
+          }
+        ]
+      },
+      {
+        "title": "Features",
+        "entries": [
+          {
+            "label": "Darkvision",
+            "value": "Dwarf ancestry",
+            "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+          },
+          {
+            "label": "Clan Dagger",
+            "value": "Dwarf ancestry",
+            "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+          },
+          {
+            "label": "Rock Dwarf",
+            "value": "heritage",
+            "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+          },
+          {
+            "label": "Rock Runner",
+            "value": "ancestry feat",
+            "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+          },
+          {
+            "label": "Reactive Strike",
+            "value": "Fighter feature",
+            "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+          },
+          {
+            "label": "Shield Block",
+            "value": "Fighter feature",
+            "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+          },
+          {
+            "label": "Sudden Charge",
+            "value": "class feat",
+            "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+          },
+          {
+            "label": "Intimidating Glare",
+            "value": "skill feat — Warrior",
+            "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+          }
+        ]
+      },
+      {
+        "title": "Equipment",
+        "entries": [
+          {
+            "label": "Scale Mail",
+            "value": "2 Bulk",
+            "detail": "Fighter Kit; worn"
+          },
+          {
+            "label": "Dagger",
+            "value": "1 L",
+            "detail": "Fighter Kit"
+          },
+          {
+            "label": "Adventurer's Pack",
+            "value": "1 Bulk",
+            "detail": "Fighter Kit"
+          },
+          {
+            "label": "Grappling Hook",
+            "value": "1 L",
+            "detail": "Fighter Kit"
+          },
+          {
+            "label": "Longsword",
+            "value": "1 Bulk",
+            "detail": "Fighter Kit"
+          },
+          {
+            "label": "Steel Shield",
+            "value": "1 Bulk",
+            "detail": "Fighter Kit"
+          },
+          {
+            "label": "Coins",
+            "value": "6 gp, 2 sp",
+            "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+          },
+          {
+            "label": "Bulk",
+            "value": "5 Bulk, 2 L",
+            "detail": "encumbered above 9 Bulk, maximum 14 Bulk"
+          }
+        ]
+      },
+      {
+        "title": "Languages & Lore",
+        "entries": [
+          {
+            "label": "Languages",
+            "value": "Common, Dwarven",
+            "detail": null
+          },
+          {
+            "label": "Warfare Lore",
+            "value": "trained",
+            "detail": "Background: Warrior"
+          }
+        ]
+      }
+    ]
+  },
+  "log": [
+    {
+      "id": "golden-1",
+      "slot": "pf2e.ancestry",
+      "selection": {
+        "kind": "option",
+        "value": "ancestry.dwarf"
+      },
+      "source": "player",
+      "order": 0
+    },
+    {
+      "id": "golden-2",
+      "slot": "pf2e.ancestry.heritage",
+      "selection": {
+        "kind": "option",
+        "value": "heritage.dwarf.rock"
+      },
+      "source": "player",
+      "order": 1
+    },
+    {
+      "id": "golden-3",
+      "slot": "pf2e.ancestry.feat",
+      "selection": {
+        "kind": "option",
+        "value": "feat.ancestry.dwarf.rock-runner"
+      },
+      "source": "player",
+      "order": 2
+    },
+    {
+      "id": "golden-4",
+      "slot": "pf2e.boosts.ancestry-free",
+      "selection": {
+        "kind": "options",
+        "value": [
+          "attr.str"
+        ]
+      },
+      "source": "player",
+      "order": 3
+    },
+    {
+      "id": "golden-5",
+      "slot": "pf2e.background",
+      "selection": {
+        "kind": "option",
+        "value": "background.warrior"
+      },
+      "source": "player",
+      "order": 4
+    },
+    {
+      "id": "golden-6",
+      "slot": "pf2e.boosts.background-choice",
+      "selection": {
+        "kind": "option",
+        "value": "attr.str"
+      },
+      "source": "player",
+      "order": 5
+    },
+    {
+      "id": "golden-7",
+      "slot": "pf2e.boosts.background-free",
+      "selection": {
+        "kind": "option",
+        "value": "attr.con"
+      },
+      "source": "player",
+      "order": 6
+    },
+    {
+      "id": "golden-8",
+      "slot": "pf2e.class",
+      "selection": {
+        "kind": "option",
+        "value": "class.fighter"
+      },
+      "source": "player",
+      "order": 7
+    },
+    {
+      "id": "golden-9",
+      "slot": "pf2e.class.key-attribute",
+      "selection": {
+        "kind": "option",
+        "value": "attr.str"
+      },
+      "source": "player",
+      "order": 8
+    },
+    {
+      "id": "golden-10",
+      "slot": "pf2e.class.feat",
+      "selection": {
+        "kind": "option",
+        "value": "feat.class.fighter.sudden-charge"
+      },
+      "source": "player",
+      "order": 9
+    },
+    {
+      "id": "golden-11",
+      "slot": "pf2e.skills.class-choice",
+      "selection": {
+        "kind": "option",
+        "value": "skill.athletics"
+      },
+      "source": "player",
+      "order": 10
+    },
+    {
+      "id": "golden-12",
+      "slot": "pf2e.skills.trained",
+      "selection": {
+        "kind": "options",
+        "value": [
+          "skill.survival",
+          "skill.religion",
+          "skill.crafting"
+        ]
+      },
+      "source": "player",
+      "order": 11
+    },
+    {
+      "id": "golden-13",
+      "slot": "pf2e.boosts.free",
+      "selection": {
+        "kind": "options",
+        "value": [
+          "attr.str",
+          "attr.dex",
+          "attr.con",
+          "attr.wis"
+        ]
+      },
+      "source": "player",
+      "order": 12
+    },
+    {
+      "id": "golden-14",
+      "slot": "pf2e.equipment.kit",
+      "selection": {
+        "kind": "option",
+        "value": "kit.fighter.sword-and-board"
+      },
+      "source": "player",
+      "order": 13
+    },
+    {
+      "id": "golden-15",
+      "slot": "pf2e.details.name",
+      "selection": {
+        "kind": "text",
+        "value": "Torvald"
+      },
+      "source": "player",
+      "order": 14
+    },
+    {
+      "id": "details-1-0",
+      "slot": "pf2e.details.description",
+      "selection": {
+        "kind": "text",
+        "value": "Scar over one eye."
+      },
+      "source": "player",
+      "order": 15
+    }
+  ],
+  "finalized_through": 16,
+  "revision_history": [
+    {
+      "sequence": 1,
+      "outcome": "details",
+      "reason": "",
+      "at_millis": 1797984758789,
+      "revision": {
+        "session": "details-1",
+        "baseline_version": 1,
+        "target_level": 1,
+        "current_level": 1,
+        "boundary": 0,
+        "cursor": "details",
+        "baseline_log": [
+          {
+            "id": "golden-1",
+            "slot": "pf2e.ancestry",
+            "selection": {
+              "kind": "option",
+              "value": "ancestry.dwarf"
+            },
+            "source": "player",
+            "order": 0
+          },
+          {
+            "id": "golden-2",
+            "slot": "pf2e.ancestry.heritage",
+            "selection": {
+              "kind": "option",
+              "value": "heritage.dwarf.rock"
+            },
+            "source": "player",
+            "order": 1
+          },
+          {
+            "id": "golden-3",
+            "slot": "pf2e.ancestry.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.ancestry.dwarf.rock-runner"
+            },
+            "source": "player",
+            "order": 2
+          },
+          {
+            "id": "golden-4",
+            "slot": "pf2e.boosts.ancestry-free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str"
+              ]
+            },
+            "source": "player",
+            "order": 3
+          },
+          {
+            "id": "golden-5",
+            "slot": "pf2e.background",
+            "selection": {
+              "kind": "option",
+              "value": "background.warrior"
+            },
+            "source": "player",
+            "order": 4
+          },
+          {
+            "id": "golden-6",
+            "slot": "pf2e.boosts.background-choice",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 5
+          },
+          {
+            "id": "golden-7",
+            "slot": "pf2e.boosts.background-free",
+            "selection": {
+              "kind": "option",
+              "value": "attr.con"
+            },
+            "source": "player",
+            "order": 6
+          },
+          {
+            "id": "golden-8",
+            "slot": "pf2e.class",
+            "selection": {
+              "kind": "option",
+              "value": "class.fighter"
+            },
+            "source": "player",
+            "order": 7
+          },
+          {
+            "id": "golden-9",
+            "slot": "pf2e.class.key-attribute",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 8
+          },
+          {
+            "id": "golden-10",
+            "slot": "pf2e.class.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.class.fighter.sudden-charge"
+            },
+            "source": "player",
+            "order": 9
+          },
+          {
+            "id": "golden-11",
+            "slot": "pf2e.skills.class-choice",
+            "selection": {
+              "kind": "option",
+              "value": "skill.athletics"
+            },
+            "source": "player",
+            "order": 10
+          },
+          {
+            "id": "golden-12",
+            "slot": "pf2e.skills.trained",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "skill.survival",
+                "skill.religion",
+                "skill.crafting"
+              ]
+            },
+            "source": "player",
+            "order": 11
+          },
+          {
+            "id": "golden-13",
+            "slot": "pf2e.boosts.free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str",
+                "attr.dex",
+                "attr.con",
+                "attr.wis"
+              ]
+            },
+            "source": "player",
+            "order": 12
+          },
+          {
+            "id": "golden-14",
+            "slot": "pf2e.equipment.kit",
+            "selection": {
+              "kind": "option",
+              "value": "kit.fighter.sword-and-board"
+            },
+            "source": "player",
+            "order": 13
+          },
+          {
+            "id": "golden-15",
+            "slot": "pf2e.details.name",
+            "selection": {
+              "kind": "text",
+              "value": "Torvald"
+            },
+            "source": "player",
+            "order": 14
+          }
+        ],
+        "baseline_levels": [
+          {
+            "level": 1,
+            "choices": [
+              {
+                "slot": "pf2e.ancestry",
+                "slot_label": "Ancestry",
+                "selection_label": "Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "ancestry.dwarf"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.heritage",
+                "slot_label": "Heritage",
+                "selection_label": "Rock Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "heritage.dwarf.rock"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.feat",
+                "slot_label": "Ancestry feat",
+                "selection_label": "Rock Runner",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.ancestry.dwarf.rock-runner"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.ancestry-free",
+                "slot_label": "Ancestry free boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.background",
+                "slot_label": "Background",
+                "selection_label": "Warrior",
+                "selection": {
+                  "kind": "option",
+                  "value": "background.warrior"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-choice",
+                "slot_label": "Background boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-free",
+                "slot_label": "Background free boost",
+                "selection_label": "Constitution",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.con"
+                }
+              },
+              {
+                "slot": "pf2e.class",
+                "slot_label": "Class",
+                "selection_label": "Fighter",
+                "selection": {
+                  "kind": "option",
+                  "value": "class.fighter"
+                }
+              },
+              {
+                "slot": "pf2e.class.key-attribute",
+                "slot_label": "Key attribute",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.class.feat",
+                "slot_label": "Class feat",
+                "selection_label": "Sudden Charge",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.class.fighter.sudden-charge"
+                }
+              },
+              {
+                "slot": "pf2e.skills.class-choice",
+                "slot_label": "Class skill",
+                "selection_label": "Athletics",
+                "selection": {
+                  "kind": "option",
+                  "value": "skill.athletics"
+                }
+              },
+              {
+                "slot": "pf2e.skills.trained",
+                "slot_label": "Trained skills",
+                "selection_label": "Survival, Religion, Crafting",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "skill.survival",
+                    "skill.religion",
+                    "skill.crafting"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.boosts.free",
+                "slot_label": "Free attribute boosts",
+                "selection_label": "Strength, Dexterity, Constitution, Wisdom",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str",
+                    "attr.dex",
+                    "attr.con",
+                    "attr.wis"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.equipment.kit",
+                "slot_label": "Class kit",
+                "selection_label": "Fighter Kit — add a longsword and steel shield",
+                "selection": {
+                  "kind": "option",
+                  "value": "kit.fighter.sword-and-board"
+                }
+              },
+              {
+                "slot": "pf2e.details.name",
+                "slot_label": "Name",
+                "selection_label": "\"Torvald\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Torvald"
+                }
+              }
+            ]
+          }
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "choices": [
+              {
+                "slot": "pf2e.ancestry",
+                "slot_label": "Ancestry",
+                "selection_label": "Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "ancestry.dwarf"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.heritage",
+                "slot_label": "Heritage",
+                "selection_label": "Rock Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "heritage.dwarf.rock"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.feat",
+                "slot_label": "Ancestry feat",
+                "selection_label": "Rock Runner",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.ancestry.dwarf.rock-runner"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.ancestry-free",
+                "slot_label": "Ancestry free boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.background",
+                "slot_label": "Background",
+                "selection_label": "Warrior",
+                "selection": {
+                  "kind": "option",
+                  "value": "background.warrior"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-choice",
+                "slot_label": "Background boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-free",
+                "slot_label": "Background free boost",
+                "selection_label": "Constitution",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.con"
+                }
+              },
+              {
+                "slot": "pf2e.class",
+                "slot_label": "Class",
+                "selection_label": "Fighter",
+                "selection": {
+                  "kind": "option",
+                  "value": "class.fighter"
+                }
+              },
+              {
+                "slot": "pf2e.class.key-attribute",
+                "slot_label": "Key attribute",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.class.feat",
+                "slot_label": "Class feat",
+                "selection_label": "Sudden Charge",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.class.fighter.sudden-charge"
+                }
+              },
+              {
+                "slot": "pf2e.skills.class-choice",
+                "slot_label": "Class skill",
+                "selection_label": "Athletics",
+                "selection": {
+                  "kind": "option",
+                  "value": "skill.athletics"
+                }
+              },
+              {
+                "slot": "pf2e.skills.trained",
+                "slot_label": "Trained skills",
+                "selection_label": "Survival, Religion, Crafting",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "skill.survival",
+                    "skill.religion",
+                    "skill.crafting"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.boosts.free",
+                "slot_label": "Free attribute boosts",
+                "selection_label": "Strength, Dexterity, Constitution, Wisdom",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str",
+                    "attr.dex",
+                    "attr.con",
+                    "attr.wis"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.equipment.kit",
+                "slot_label": "Class kit",
+                "selection_label": "Fighter Kit — add a longsword and steel shield",
+                "selection": {
+                  "kind": "option",
+                  "value": "kit.fighter.sword-and-board"
+                }
+              },
+              {
+                "slot": "pf2e.details.name",
+                "slot_label": "Name",
+                "selection_label": "\"Torvald\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Torvald"
+                }
+              },
+              {
+                "slot": "pf2e.details.description",
+                "slot_label": "Appearance & notes",
+                "selection_label": "\"Scar over one eye.\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Scar over one eye."
+                }
+              }
+            ]
+          }
+        ],
+        "baseline_sheet": {
+          "name": "Torvald",
+          "summary": [
+            "Dwarf (Rock Dwarf) Fighter 1",
+            "Medium · Speed 20 feet · darkvision"
+          ],
+          "sections": [
+            {
+              "title": "Attributes",
+              "entries": [
+                {
+                  "label": "Strength",
+                  "value": "+4",
+                  "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+                },
+                {
+                  "label": "Dexterity",
+                  "value": "+1",
+                  "detail": "+1 free boost"
+                },
+                {
+                  "label": "Constitution",
+                  "value": "+3",
+                  "detail": "+1 ancestry, +1 background, +1 free boost"
+                },
+                {
+                  "label": "Intelligence",
+                  "value": "+0",
+                  "detail": null
+                },
+                {
+                  "label": "Wisdom",
+                  "value": "+2",
+                  "detail": "+1 ancestry, +1 free boost"
+                },
+                {
+                  "label": "Charisma",
+                  "value": "-1",
+                  "detail": "-1 ancestry flaw"
+                }
+              ]
+            },
+            {
+              "title": "Defense",
+              "entries": [
+                {
+                  "label": "Hit Points",
+                  "value": "23",
+                  "detail": "10 ancestry + 10 class + 3 Con"
+                },
+                {
+                  "label": "Armor Class",
+                  "value": "17",
+                  "detail": "10 + 1 Dex (cap +2) + 3 Scale Mail + 3 trained armor prof"
+                },
+                {
+                  "label": "Fortitude",
+                  "value": "+8",
+                  "detail": "5 expert + 3 Con"
+                },
+                {
+                  "label": "Reflex",
+                  "value": "+6",
+                  "detail": "5 expert + 1 Dex"
+                },
+                {
+                  "label": "Will",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis"
+                },
+                {
+                  "label": "Perception",
+                  "value": "+7",
+                  "detail": "5 expert + 2 Wis (initiative)"
+                },
+                {
+                  "label": "Class DC",
+                  "value": "17",
+                  "detail": "10 + 3 trained + 4 Str"
+                }
+              ]
+            },
+            {
+              "title": "Attacks",
+              "entries": [
+                {
+                  "label": "Fist",
+                  "value": "+9 · 1d4+4 B",
+                  "detail": "5 expert + 4 Str · agile, finesse, nonlethal, unarmed"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "+9 · 1d4 P+4",
+                  "detail": "5 expert (simple) + 4 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "+9 · 1d8 S+4",
+                  "detail": "5 expert (martial) + 4 Str · versatile P"
+                }
+              ]
+            },
+            {
+              "title": "Skills",
+              "entries": [
+                {
+                  "label": "Acrobatics",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Arcana",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Athletics",
+                  "value": "+7",
+                  "detail": "3 trained + 4 Str · from Fighter"
+                },
+                {
+                  "label": "Crafting",
+                  "value": "+3",
+                  "detail": "3 trained + 0 Int · from Fighter"
+                },
+                {
+                  "label": "Deception",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Diplomacy",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Intimidation",
+                  "value": "+2",
+                  "detail": "3 trained + -1 Cha · from Background: Warrior"
+                },
+                {
+                  "label": "Medicine",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Nature",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Occultism",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Performance",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Religion",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Society",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Stealth",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Survival",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Thievery",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                }
+              ]
+            },
+            {
+              "title": "Features",
+              "entries": [
+                {
+                  "label": "Darkvision",
+                  "value": "Dwarf ancestry",
+                  "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+                },
+                {
+                  "label": "Clan Dagger",
+                  "value": "Dwarf ancestry",
+                  "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+                },
+                {
+                  "label": "Rock Dwarf",
+                  "value": "heritage",
+                  "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+                },
+                {
+                  "label": "Rock Runner",
+                  "value": "ancestry feat",
+                  "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+                },
+                {
+                  "label": "Reactive Strike",
+                  "value": "Fighter feature",
+                  "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+                },
+                {
+                  "label": "Shield Block",
+                  "value": "Fighter feature",
+                  "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+                },
+                {
+                  "label": "Sudden Charge",
+                  "value": "class feat",
+                  "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+                },
+                {
+                  "label": "Intimidating Glare",
+                  "value": "skill feat — Warrior",
+                  "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+                }
+              ]
+            },
+            {
+              "title": "Equipment",
+              "entries": [
+                {
+                  "label": "Scale Mail",
+                  "value": "2 Bulk",
+                  "detail": "Fighter Kit; worn"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Adventurer's Pack",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Grappling Hook",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Steel Shield",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Coins",
+                  "value": "6 gp, 2 sp",
+                  "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+                },
+                {
+                  "label": "Bulk",
+                  "value": "5 Bulk, 2 L",
+                  "detail": "encumbered above 9 Bulk, maximum 14 Bulk"
+                }
+              ]
+            },
+            {
+              "title": "Languages & Lore",
+              "entries": [
+                {
+                  "label": "Languages",
+                  "value": "Common, Dwarven",
+                  "detail": null
+                },
+                {
+                  "label": "Warfare Lore",
+                  "value": "trained",
+                  "detail": "Background: Warrior"
+                }
+              ]
+            }
+          ]
+        },
+        "log": [
+          {
+            "id": "golden-1",
+            "slot": "pf2e.ancestry",
+            "selection": {
+              "kind": "option",
+              "value": "ancestry.dwarf"
+            },
+            "source": "player",
+            "order": 0
+          },
+          {
+            "id": "golden-2",
+            "slot": "pf2e.ancestry.heritage",
+            "selection": {
+              "kind": "option",
+              "value": "heritage.dwarf.rock"
+            },
+            "source": "player",
+            "order": 1
+          },
+          {
+            "id": "golden-3",
+            "slot": "pf2e.ancestry.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.ancestry.dwarf.rock-runner"
+            },
+            "source": "player",
+            "order": 2
+          },
+          {
+            "id": "golden-4",
+            "slot": "pf2e.boosts.ancestry-free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str"
+              ]
+            },
+            "source": "player",
+            "order": 3
+          },
+          {
+            "id": "golden-5",
+            "slot": "pf2e.background",
+            "selection": {
+              "kind": "option",
+              "value": "background.warrior"
+            },
+            "source": "player",
+            "order": 4
+          },
+          {
+            "id": "golden-6",
+            "slot": "pf2e.boosts.background-choice",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 5
+          },
+          {
+            "id": "golden-7",
+            "slot": "pf2e.boosts.background-free",
+            "selection": {
+              "kind": "option",
+              "value": "attr.con"
+            },
+            "source": "player",
+            "order": 6
+          },
+          {
+            "id": "golden-8",
+            "slot": "pf2e.class",
+            "selection": {
+              "kind": "option",
+              "value": "class.fighter"
+            },
+            "source": "player",
+            "order": 7
+          },
+          {
+            "id": "golden-9",
+            "slot": "pf2e.class.key-attribute",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 8
+          },
+          {
+            "id": "golden-10",
+            "slot": "pf2e.class.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.class.fighter.sudden-charge"
+            },
+            "source": "player",
+            "order": 9
+          },
+          {
+            "id": "golden-11",
+            "slot": "pf2e.skills.class-choice",
+            "selection": {
+              "kind": "option",
+              "value": "skill.athletics"
+            },
+            "source": "player",
+            "order": 10
+          },
+          {
+            "id": "golden-12",
+            "slot": "pf2e.skills.trained",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "skill.survival",
+                "skill.religion",
+                "skill.crafting"
+              ]
+            },
+            "source": "player",
+            "order": 11
+          },
+          {
+            "id": "golden-13",
+            "slot": "pf2e.boosts.free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str",
+                "attr.dex",
+                "attr.con",
+                "attr.wis"
+              ]
+            },
+            "source": "player",
+            "order": 12
+          },
+          {
+            "id": "golden-14",
+            "slot": "pf2e.equipment.kit",
+            "selection": {
+              "kind": "option",
+              "value": "kit.fighter.sword-and-board"
+            },
+            "source": "player",
+            "order": 13
+          },
+          {
+            "id": "golden-15",
+            "slot": "pf2e.details.name",
+            "selection": {
+              "kind": "text",
+              "value": "Torvald"
+            },
+            "source": "player",
+            "order": 14
+          },
+          {
+            "id": "details-1-0",
+            "slot": "pf2e.details.description",
+            "selection": {
+              "kind": "text",
+              "value": "Scar over one eye."
+            },
+            "source": "player",
+            "order": 15
+          }
+        ],
+        "sheet": {
+          "name": "Torvald",
+          "summary": [
+            "Dwarf (Rock Dwarf) Fighter 1",
+            "Medium · Speed 20 feet · darkvision"
+          ],
+          "sections": [
+            {
+              "title": "Attributes",
+              "entries": [
+                {
+                  "label": "Strength",
+                  "value": "+4",
+                  "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+                },
+                {
+                  "label": "Dexterity",
+                  "value": "+1",
+                  "detail": "+1 free boost"
+                },
+                {
+                  "label": "Constitution",
+                  "value": "+3",
+                  "detail": "+1 ancestry, +1 background, +1 free boost"
+                },
+                {
+                  "label": "Intelligence",
+                  "value": "+0",
+                  "detail": null
+                },
+                {
+                  "label": "Wisdom",
+                  "value": "+2",
+                  "detail": "+1 ancestry, +1 free boost"
+                },
+                {
+                  "label": "Charisma",
+                  "value": "-1",
+                  "detail": "-1 ancestry flaw"
+                }
+              ]
+            },
+            {
+              "title": "Defense",
+              "entries": [
+                {
+                  "label": "Hit Points",
+                  "value": "23",
+                  "detail": "10 ancestry + 10 class + 3 Con"
+                },
+                {
+                  "label": "Armor Class",
+                  "value": "17",
+                  "detail": "10 + 1 Dex (cap +2) + 3 Scale Mail + 3 trained armor prof"
+                },
+                {
+                  "label": "Fortitude",
+                  "value": "+8",
+                  "detail": "5 expert + 3 Con"
+                },
+                {
+                  "label": "Reflex",
+                  "value": "+6",
+                  "detail": "5 expert + 1 Dex"
+                },
+                {
+                  "label": "Will",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis"
+                },
+                {
+                  "label": "Perception",
+                  "value": "+7",
+                  "detail": "5 expert + 2 Wis (initiative)"
+                },
+                {
+                  "label": "Class DC",
+                  "value": "17",
+                  "detail": "10 + 3 trained + 4 Str"
+                }
+              ]
+            },
+            {
+              "title": "Attacks",
+              "entries": [
+                {
+                  "label": "Fist",
+                  "value": "+9 · 1d4+4 B",
+                  "detail": "5 expert + 4 Str · agile, finesse, nonlethal, unarmed"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "+9 · 1d4 P+4",
+                  "detail": "5 expert (simple) + 4 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "+9 · 1d8 S+4",
+                  "detail": "5 expert (martial) + 4 Str · versatile P"
+                }
+              ]
+            },
+            {
+              "title": "Skills",
+              "entries": [
+                {
+                  "label": "Acrobatics",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Arcana",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Athletics",
+                  "value": "+7",
+                  "detail": "3 trained + 4 Str · from Fighter"
+                },
+                {
+                  "label": "Crafting",
+                  "value": "+3",
+                  "detail": "3 trained + 0 Int · from Fighter"
+                },
+                {
+                  "label": "Deception",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Diplomacy",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Intimidation",
+                  "value": "+2",
+                  "detail": "3 trained + -1 Cha · from Background: Warrior"
+                },
+                {
+                  "label": "Medicine",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Nature",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Occultism",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Performance",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Religion",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Society",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Stealth",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Survival",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Thievery",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                }
+              ]
+            },
+            {
+              "title": "Features",
+              "entries": [
+                {
+                  "label": "Darkvision",
+                  "value": "Dwarf ancestry",
+                  "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+                },
+                {
+                  "label": "Clan Dagger",
+                  "value": "Dwarf ancestry",
+                  "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+                },
+                {
+                  "label": "Rock Dwarf",
+                  "value": "heritage",
+                  "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+                },
+                {
+                  "label": "Rock Runner",
+                  "value": "ancestry feat",
+                  "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+                },
+                {
+                  "label": "Reactive Strike",
+                  "value": "Fighter feature",
+                  "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+                },
+                {
+                  "label": "Shield Block",
+                  "value": "Fighter feature",
+                  "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+                },
+                {
+                  "label": "Sudden Charge",
+                  "value": "class feat",
+                  "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+                },
+                {
+                  "label": "Intimidating Glare",
+                  "value": "skill feat — Warrior",
+                  "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+                }
+              ]
+            },
+            {
+              "title": "Equipment",
+              "entries": [
+                {
+                  "label": "Scale Mail",
+                  "value": "2 Bulk",
+                  "detail": "Fighter Kit; worn"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Adventurer's Pack",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Grappling Hook",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Steel Shield",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Coins",
+                  "value": "6 gp, 2 sp",
+                  "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+                },
+                {
+                  "label": "Bulk",
+                  "value": "5 Bulk, 2 L",
+                  "detail": "encumbered above 9 Bulk, maximum 14 Bulk"
+                }
+              ]
+            },
+            {
+              "title": "Languages & Lore",
+              "entries": [
+                {
+                  "label": "Languages",
+                  "value": "Common, Dwarven",
+                  "detail": null
+                },
+                {
+                  "label": "Warfare Lore",
+                  "value": "trained",
+                  "detail": "Background: Warrior"
+                }
+              ]
+            }
+          ]
+        },
+        "deltas": [],
+        "changes": [
+          {
+            "before": null,
+            "after": {
+              "slot": "pf2e.details.description",
+              "slot_label": "Appearance & notes",
+              "selection_label": "\"Scar over one eye.\"",
+              "selection": {
+                "kind": "text",
+                "value": "Scar over one eye."
+              }
+            }
+          }
+        ],
+        "rules_version": "pf2e-pc.0.4.0",
+        "started_at": 1797984758788,
+        "operations": [
+          {
+            "id": "details-1",
+            "payload": "{\"operation_id\":\"details-1\",\"version\":1,\"session\":null,\"action\":{\"kind\":\"details\",\"changes\":[{\"id\":\"x\",\"slot\":\"pf2e.details.description\",\"selection\":{\"kind\":\"text\",\"value\":\"Scar over one eye.\"},\"source\":\"player\"}]}}",
+            "action": "details",
+            "at_millis": 1797984758789,
+            "removed": [],
+            "added": [
+              {
+                "id": "details-1-0",
+                "slot": "pf2e.details.description",
+                "selection": {
+                  "kind": "text",
+                  "value": "Scar over one eye."
+                },
+                "source": "player",
+                "order": 15
+              }
+            ],
+            "changes": [
+              {
+                "before": null,
+                "after": {
+                  "slot": "pf2e.details.description",
+                  "slot_label": "Appearance & notes",
+                  "selection_label": "\"Scar over one eye.\"",
+                  "selection": {
+                    "kind": "text",
+                    "value": "Scar over one eye."
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "sequence": 2,
+      "outcome": "canceled",
+      "reason": "",
+      "at_millis": 1797984758837,
+      "revision": {
+        "session": "start-1",
+        "baseline_version": 2,
+        "target_level": 1,
+        "current_level": 1,
+        "boundary": 0,
+        "cursor": "details",
+        "baseline_log": [
+          {
+            "id": "golden-1",
+            "slot": "pf2e.ancestry",
+            "selection": {
+              "kind": "option",
+              "value": "ancestry.dwarf"
+            },
+            "source": "player",
+            "order": 0
+          },
+          {
+            "id": "golden-2",
+            "slot": "pf2e.ancestry.heritage",
+            "selection": {
+              "kind": "option",
+              "value": "heritage.dwarf.rock"
+            },
+            "source": "player",
+            "order": 1
+          },
+          {
+            "id": "golden-3",
+            "slot": "pf2e.ancestry.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.ancestry.dwarf.rock-runner"
+            },
+            "source": "player",
+            "order": 2
+          },
+          {
+            "id": "golden-4",
+            "slot": "pf2e.boosts.ancestry-free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str"
+              ]
+            },
+            "source": "player",
+            "order": 3
+          },
+          {
+            "id": "golden-5",
+            "slot": "pf2e.background",
+            "selection": {
+              "kind": "option",
+              "value": "background.warrior"
+            },
+            "source": "player",
+            "order": 4
+          },
+          {
+            "id": "golden-6",
+            "slot": "pf2e.boosts.background-choice",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 5
+          },
+          {
+            "id": "golden-7",
+            "slot": "pf2e.boosts.background-free",
+            "selection": {
+              "kind": "option",
+              "value": "attr.con"
+            },
+            "source": "player",
+            "order": 6
+          },
+          {
+            "id": "golden-8",
+            "slot": "pf2e.class",
+            "selection": {
+              "kind": "option",
+              "value": "class.fighter"
+            },
+            "source": "player",
+            "order": 7
+          },
+          {
+            "id": "golden-9",
+            "slot": "pf2e.class.key-attribute",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 8
+          },
+          {
+            "id": "golden-10",
+            "slot": "pf2e.class.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.class.fighter.sudden-charge"
+            },
+            "source": "player",
+            "order": 9
+          },
+          {
+            "id": "golden-11",
+            "slot": "pf2e.skills.class-choice",
+            "selection": {
+              "kind": "option",
+              "value": "skill.athletics"
+            },
+            "source": "player",
+            "order": 10
+          },
+          {
+            "id": "golden-12",
+            "slot": "pf2e.skills.trained",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "skill.survival",
+                "skill.religion",
+                "skill.crafting"
+              ]
+            },
+            "source": "player",
+            "order": 11
+          },
+          {
+            "id": "golden-13",
+            "slot": "pf2e.boosts.free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str",
+                "attr.dex",
+                "attr.con",
+                "attr.wis"
+              ]
+            },
+            "source": "player",
+            "order": 12
+          },
+          {
+            "id": "golden-14",
+            "slot": "pf2e.equipment.kit",
+            "selection": {
+              "kind": "option",
+              "value": "kit.fighter.sword-and-board"
+            },
+            "source": "player",
+            "order": 13
+          },
+          {
+            "id": "golden-15",
+            "slot": "pf2e.details.name",
+            "selection": {
+              "kind": "text",
+              "value": "Torvald"
+            },
+            "source": "player",
+            "order": 14
+          },
+          {
+            "id": "details-1-0",
+            "slot": "pf2e.details.description",
+            "selection": {
+              "kind": "text",
+              "value": "Scar over one eye."
+            },
+            "source": "player",
+            "order": 15
+          }
+        ],
+        "baseline_levels": [
+          {
+            "level": 1,
+            "choices": [
+              {
+                "slot": "pf2e.ancestry",
+                "slot_label": "Ancestry",
+                "selection_label": "Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "ancestry.dwarf"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.heritage",
+                "slot_label": "Heritage",
+                "selection_label": "Rock Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "heritage.dwarf.rock"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.feat",
+                "slot_label": "Ancestry feat",
+                "selection_label": "Rock Runner",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.ancestry.dwarf.rock-runner"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.ancestry-free",
+                "slot_label": "Ancestry free boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.background",
+                "slot_label": "Background",
+                "selection_label": "Warrior",
+                "selection": {
+                  "kind": "option",
+                  "value": "background.warrior"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-choice",
+                "slot_label": "Background boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-free",
+                "slot_label": "Background free boost",
+                "selection_label": "Constitution",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.con"
+                }
+              },
+              {
+                "slot": "pf2e.class",
+                "slot_label": "Class",
+                "selection_label": "Fighter",
+                "selection": {
+                  "kind": "option",
+                  "value": "class.fighter"
+                }
+              },
+              {
+                "slot": "pf2e.class.key-attribute",
+                "slot_label": "Key attribute",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.class.feat",
+                "slot_label": "Class feat",
+                "selection_label": "Sudden Charge",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.class.fighter.sudden-charge"
+                }
+              },
+              {
+                "slot": "pf2e.skills.class-choice",
+                "slot_label": "Class skill",
+                "selection_label": "Athletics",
+                "selection": {
+                  "kind": "option",
+                  "value": "skill.athletics"
+                }
+              },
+              {
+                "slot": "pf2e.skills.trained",
+                "slot_label": "Trained skills",
+                "selection_label": "Survival, Religion, Crafting",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "skill.survival",
+                    "skill.religion",
+                    "skill.crafting"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.boosts.free",
+                "slot_label": "Free attribute boosts",
+                "selection_label": "Strength, Dexterity, Constitution, Wisdom",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str",
+                    "attr.dex",
+                    "attr.con",
+                    "attr.wis"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.equipment.kit",
+                "slot_label": "Class kit",
+                "selection_label": "Fighter Kit — add a longsword and steel shield",
+                "selection": {
+                  "kind": "option",
+                  "value": "kit.fighter.sword-and-board"
+                }
+              },
+              {
+                "slot": "pf2e.details.name",
+                "slot_label": "Name",
+                "selection_label": "\"Torvald\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Torvald"
+                }
+              },
+              {
+                "slot": "pf2e.details.description",
+                "slot_label": "Appearance & notes",
+                "selection_label": "\"Scar over one eye.\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Scar over one eye."
+                }
+              }
+            ]
+          }
+        ],
+        "levels": [
+          {
+            "level": 1,
+            "choices": [
+              {
+                "slot": "pf2e.ancestry",
+                "slot_label": "Ancestry",
+                "selection_label": "Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "ancestry.dwarf"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.heritage",
+                "slot_label": "Heritage",
+                "selection_label": "Rock Dwarf",
+                "selection": {
+                  "kind": "option",
+                  "value": "heritage.dwarf.rock"
+                }
+              },
+              {
+                "slot": "pf2e.ancestry.feat",
+                "slot_label": "Ancestry feat",
+                "selection_label": "Rock Runner",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.ancestry.dwarf.rock-runner"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.ancestry-free",
+                "slot_label": "Ancestry free boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.background",
+                "slot_label": "Background",
+                "selection_label": "Warrior",
+                "selection": {
+                  "kind": "option",
+                  "value": "background.warrior"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-choice",
+                "slot_label": "Background boost",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.boosts.background-free",
+                "slot_label": "Background free boost",
+                "selection_label": "Constitution",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.con"
+                }
+              },
+              {
+                "slot": "pf2e.class",
+                "slot_label": "Class",
+                "selection_label": "Fighter",
+                "selection": {
+                  "kind": "option",
+                  "value": "class.fighter"
+                }
+              },
+              {
+                "slot": "pf2e.class.key-attribute",
+                "slot_label": "Key attribute",
+                "selection_label": "Strength",
+                "selection": {
+                  "kind": "option",
+                  "value": "attr.str"
+                }
+              },
+              {
+                "slot": "pf2e.class.feat",
+                "slot_label": "Class feat",
+                "selection_label": "Sudden Charge",
+                "selection": {
+                  "kind": "option",
+                  "value": "feat.class.fighter.sudden-charge"
+                }
+              },
+              {
+                "slot": "pf2e.skills.class-choice",
+                "slot_label": "Class skill",
+                "selection_label": "Athletics",
+                "selection": {
+                  "kind": "option",
+                  "value": "skill.athletics"
+                }
+              },
+              {
+                "slot": "pf2e.skills.trained",
+                "slot_label": "Trained skills",
+                "selection_label": "Survival, Religion, Crafting",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "skill.survival",
+                    "skill.religion",
+                    "skill.crafting"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.boosts.free",
+                "slot_label": "Free attribute boosts",
+                "selection_label": "Strength, Dexterity, Constitution, Wisdom",
+                "selection": {
+                  "kind": "options",
+                  "value": [
+                    "attr.str",
+                    "attr.dex",
+                    "attr.con",
+                    "attr.wis"
+                  ]
+                }
+              },
+              {
+                "slot": "pf2e.equipment.kit",
+                "slot_label": "Class kit",
+                "selection_label": "Fighter Kit — add a longsword and steel shield",
+                "selection": {
+                  "kind": "option",
+                  "value": "kit.fighter.sword-and-board"
+                }
+              },
+              {
+                "slot": "pf2e.details.name",
+                "slot_label": "Name",
+                "selection_label": "\"Torvald\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Torvald"
+                }
+              },
+              {
+                "slot": "pf2e.details.description",
+                "slot_label": "Appearance & notes",
+                "selection_label": "\"Scar over one eye.\"",
+                "selection": {
+                  "kind": "text",
+                  "value": "Scar over one eye."
+                }
+              }
+            ]
+          }
+        ],
+        "baseline_sheet": {
+          "name": "Torvald",
+          "summary": [
+            "Dwarf (Rock Dwarf) Fighter 1",
+            "Medium · Speed 20 feet · darkvision"
+          ],
+          "sections": [
+            {
+              "title": "Attributes",
+              "entries": [
+                {
+                  "label": "Strength",
+                  "value": "+4",
+                  "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+                },
+                {
+                  "label": "Dexterity",
+                  "value": "+1",
+                  "detail": "+1 free boost"
+                },
+                {
+                  "label": "Constitution",
+                  "value": "+3",
+                  "detail": "+1 ancestry, +1 background, +1 free boost"
+                },
+                {
+                  "label": "Intelligence",
+                  "value": "+0",
+                  "detail": null
+                },
+                {
+                  "label": "Wisdom",
+                  "value": "+2",
+                  "detail": "+1 ancestry, +1 free boost"
+                },
+                {
+                  "label": "Charisma",
+                  "value": "-1",
+                  "detail": "-1 ancestry flaw"
+                }
+              ]
+            },
+            {
+              "title": "Defense",
+              "entries": [
+                {
+                  "label": "Hit Points",
+                  "value": "23",
+                  "detail": "10 ancestry + 10 class + 3 Con"
+                },
+                {
+                  "label": "Armor Class",
+                  "value": "17",
+                  "detail": "10 + 1 Dex (cap +2) + 3 Scale Mail + 3 trained armor prof"
+                },
+                {
+                  "label": "Fortitude",
+                  "value": "+8",
+                  "detail": "5 expert + 3 Con"
+                },
+                {
+                  "label": "Reflex",
+                  "value": "+6",
+                  "detail": "5 expert + 1 Dex"
+                },
+                {
+                  "label": "Will",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis"
+                },
+                {
+                  "label": "Perception",
+                  "value": "+7",
+                  "detail": "5 expert + 2 Wis (initiative)"
+                },
+                {
+                  "label": "Class DC",
+                  "value": "17",
+                  "detail": "10 + 3 trained + 4 Str"
+                }
+              ]
+            },
+            {
+              "title": "Attacks",
+              "entries": [
+                {
+                  "label": "Fist",
+                  "value": "+9 · 1d4+4 B",
+                  "detail": "5 expert + 4 Str · agile, finesse, nonlethal, unarmed"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "+9 · 1d4 P+4",
+                  "detail": "5 expert (simple) + 4 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "+9 · 1d8 S+4",
+                  "detail": "5 expert (martial) + 4 Str · versatile P"
+                }
+              ]
+            },
+            {
+              "title": "Skills",
+              "entries": [
+                {
+                  "label": "Acrobatics",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Arcana",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Athletics",
+                  "value": "+7",
+                  "detail": "3 trained + 4 Str · from Fighter"
+                },
+                {
+                  "label": "Crafting",
+                  "value": "+3",
+                  "detail": "3 trained + 0 Int · from Fighter"
+                },
+                {
+                  "label": "Deception",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Diplomacy",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Intimidation",
+                  "value": "+2",
+                  "detail": "3 trained + -1 Cha · from Background: Warrior"
+                },
+                {
+                  "label": "Medicine",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Nature",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Occultism",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Performance",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Religion",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Society",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Stealth",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Survival",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Thievery",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                }
+              ]
+            },
+            {
+              "title": "Features",
+              "entries": [
+                {
+                  "label": "Darkvision",
+                  "value": "Dwarf ancestry",
+                  "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+                },
+                {
+                  "label": "Clan Dagger",
+                  "value": "Dwarf ancestry",
+                  "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+                },
+                {
+                  "label": "Rock Dwarf",
+                  "value": "heritage",
+                  "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+                },
+                {
+                  "label": "Rock Runner",
+                  "value": "ancestry feat",
+                  "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+                },
+                {
+                  "label": "Reactive Strike",
+                  "value": "Fighter feature",
+                  "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+                },
+                {
+                  "label": "Shield Block",
+                  "value": "Fighter feature",
+                  "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+                },
+                {
+                  "label": "Sudden Charge",
+                  "value": "class feat",
+                  "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+                },
+                {
+                  "label": "Intimidating Glare",
+                  "value": "skill feat — Warrior",
+                  "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+                }
+              ]
+            },
+            {
+              "title": "Equipment",
+              "entries": [
+                {
+                  "label": "Scale Mail",
+                  "value": "2 Bulk",
+                  "detail": "Fighter Kit; worn"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Adventurer's Pack",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Grappling Hook",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Steel Shield",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Coins",
+                  "value": "6 gp, 2 sp",
+                  "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+                },
+                {
+                  "label": "Bulk",
+                  "value": "5 Bulk, 2 L",
+                  "detail": "encumbered above 9 Bulk, maximum 14 Bulk"
+                }
+              ]
+            },
+            {
+              "title": "Languages & Lore",
+              "entries": [
+                {
+                  "label": "Languages",
+                  "value": "Common, Dwarven",
+                  "detail": null
+                },
+                {
+                  "label": "Warfare Lore",
+                  "value": "trained",
+                  "detail": "Background: Warrior"
+                }
+              ]
+            }
+          ]
+        },
+        "log": [
+          {
+            "id": "golden-1",
+            "slot": "pf2e.ancestry",
+            "selection": {
+              "kind": "option",
+              "value": "ancestry.dwarf"
+            },
+            "source": "player",
+            "order": 0
+          },
+          {
+            "id": "golden-2",
+            "slot": "pf2e.ancestry.heritage",
+            "selection": {
+              "kind": "option",
+              "value": "heritage.dwarf.rock"
+            },
+            "source": "player",
+            "order": 1
+          },
+          {
+            "id": "golden-3",
+            "slot": "pf2e.ancestry.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.ancestry.dwarf.rock-runner"
+            },
+            "source": "player",
+            "order": 2
+          },
+          {
+            "id": "golden-4",
+            "slot": "pf2e.boosts.ancestry-free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str"
+              ]
+            },
+            "source": "player",
+            "order": 3
+          },
+          {
+            "id": "golden-5",
+            "slot": "pf2e.background",
+            "selection": {
+              "kind": "option",
+              "value": "background.warrior"
+            },
+            "source": "player",
+            "order": 4
+          },
+          {
+            "id": "golden-6",
+            "slot": "pf2e.boosts.background-choice",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 5
+          },
+          {
+            "id": "golden-7",
+            "slot": "pf2e.boosts.background-free",
+            "selection": {
+              "kind": "option",
+              "value": "attr.con"
+            },
+            "source": "player",
+            "order": 6
+          },
+          {
+            "id": "golden-8",
+            "slot": "pf2e.class",
+            "selection": {
+              "kind": "option",
+              "value": "class.fighter"
+            },
+            "source": "player",
+            "order": 7
+          },
+          {
+            "id": "golden-9",
+            "slot": "pf2e.class.key-attribute",
+            "selection": {
+              "kind": "option",
+              "value": "attr.str"
+            },
+            "source": "player",
+            "order": 8
+          },
+          {
+            "id": "golden-10",
+            "slot": "pf2e.class.feat",
+            "selection": {
+              "kind": "option",
+              "value": "feat.class.fighter.sudden-charge"
+            },
+            "source": "player",
+            "order": 9
+          },
+          {
+            "id": "golden-11",
+            "slot": "pf2e.skills.class-choice",
+            "selection": {
+              "kind": "option",
+              "value": "skill.athletics"
+            },
+            "source": "player",
+            "order": 10
+          },
+          {
+            "id": "golden-12",
+            "slot": "pf2e.skills.trained",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "skill.survival",
+                "skill.religion",
+                "skill.crafting"
+              ]
+            },
+            "source": "player",
+            "order": 11
+          },
+          {
+            "id": "golden-13",
+            "slot": "pf2e.boosts.free",
+            "selection": {
+              "kind": "options",
+              "value": [
+                "attr.str",
+                "attr.dex",
+                "attr.con",
+                "attr.wis"
+              ]
+            },
+            "source": "player",
+            "order": 12
+          },
+          {
+            "id": "golden-14",
+            "slot": "pf2e.equipment.kit",
+            "selection": {
+              "kind": "option",
+              "value": "kit.fighter.sword-and-board"
+            },
+            "source": "player",
+            "order": 13
+          },
+          {
+            "id": "golden-15",
+            "slot": "pf2e.details.name",
+            "selection": {
+              "kind": "text",
+              "value": "Torvald"
+            },
+            "source": "player",
+            "order": 14
+          },
+          {
+            "id": "details-1-0",
+            "slot": "pf2e.details.description",
+            "selection": {
+              "kind": "text",
+              "value": "Scar over one eye."
+            },
+            "source": "player",
+            "order": 15
+          }
+        ],
+        "sheet": {
+          "name": "Torvald",
+          "summary": [
+            "Dwarf (Rock Dwarf) Fighter 1",
+            "Medium · Speed 20 feet · darkvision"
+          ],
+          "sections": [
+            {
+              "title": "Attributes",
+              "entries": [
+                {
+                  "label": "Strength",
+                  "value": "+4",
+                  "detail": "+1 ancestry, +1 background, +1 class key attribute, +1 free boost"
+                },
+                {
+                  "label": "Dexterity",
+                  "value": "+1",
+                  "detail": "+1 free boost"
+                },
+                {
+                  "label": "Constitution",
+                  "value": "+3",
+                  "detail": "+1 ancestry, +1 background, +1 free boost"
+                },
+                {
+                  "label": "Intelligence",
+                  "value": "+0",
+                  "detail": null
+                },
+                {
+                  "label": "Wisdom",
+                  "value": "+2",
+                  "detail": "+1 ancestry, +1 free boost"
+                },
+                {
+                  "label": "Charisma",
+                  "value": "-1",
+                  "detail": "-1 ancestry flaw"
+                }
+              ]
+            },
+            {
+              "title": "Defense",
+              "entries": [
+                {
+                  "label": "Hit Points",
+                  "value": "23",
+                  "detail": "10 ancestry + 10 class + 3 Con"
+                },
+                {
+                  "label": "Armor Class",
+                  "value": "17",
+                  "detail": "10 + 1 Dex (cap +2) + 3 Scale Mail + 3 trained armor prof"
+                },
+                {
+                  "label": "Fortitude",
+                  "value": "+8",
+                  "detail": "5 expert + 3 Con"
+                },
+                {
+                  "label": "Reflex",
+                  "value": "+6",
+                  "detail": "5 expert + 1 Dex"
+                },
+                {
+                  "label": "Will",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis"
+                },
+                {
+                  "label": "Perception",
+                  "value": "+7",
+                  "detail": "5 expert + 2 Wis (initiative)"
+                },
+                {
+                  "label": "Class DC",
+                  "value": "17",
+                  "detail": "10 + 3 trained + 4 Str"
+                }
+              ]
+            },
+            {
+              "title": "Attacks",
+              "entries": [
+                {
+                  "label": "Fist",
+                  "value": "+9 · 1d4+4 B",
+                  "detail": "5 expert + 4 Str · agile, finesse, nonlethal, unarmed"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "+9 · 1d4 P+4",
+                  "detail": "5 expert (simple) + 4 Str · thrown 10 ft. · agile, finesse, thrown 10 ft., versatile S"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "+9 · 1d8 S+4",
+                  "detail": "5 expert (martial) + 4 Str · versatile P"
+                }
+              ]
+            },
+            {
+              "title": "Skills",
+              "entries": [
+                {
+                  "label": "Acrobatics",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Arcana",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Athletics",
+                  "value": "+7",
+                  "detail": "3 trained + 4 Str · from Fighter"
+                },
+                {
+                  "label": "Crafting",
+                  "value": "+3",
+                  "detail": "3 trained + 0 Int · from Fighter"
+                },
+                {
+                  "label": "Deception",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Diplomacy",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Intimidation",
+                  "value": "+2",
+                  "detail": "3 trained + -1 Cha · from Background: Warrior"
+                },
+                {
+                  "label": "Medicine",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Nature",
+                  "value": "+2",
+                  "detail": "0 untrained + 2 Wis"
+                },
+                {
+                  "label": "Occultism",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Performance",
+                  "value": "-1",
+                  "detail": "0 untrained + -1 Cha"
+                },
+                {
+                  "label": "Religion",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Society",
+                  "value": "+0",
+                  "detail": "0 untrained + 0 Int"
+                },
+                {
+                  "label": "Stealth",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                },
+                {
+                  "label": "Survival",
+                  "value": "+5",
+                  "detail": "3 trained + 2 Wis · from Fighter"
+                },
+                {
+                  "label": "Thievery",
+                  "value": "+1",
+                  "detail": "0 untrained + 1 Dex"
+                }
+              ]
+            },
+            {
+              "title": "Features",
+              "entries": [
+                {
+                  "label": "Darkvision",
+                  "value": "Dwarf ancestry",
+                  "detail": "You can see in darkness and dim light just as well as you can see in bright light, though your vision in darkness is in black and white."
+                },
+                {
+                  "label": "Clan Dagger",
+                  "value": "Dwarf ancestry",
+                  "detail": "You get one clan dagger of your clan for free, as it was given to you at birth. Selling this dagger is considered a terrible taboo."
+                },
+                {
+                  "label": "Rock Dwarf",
+                  "value": "heritage",
+                  "detail": "Your feet are firmly planted. You gain a +2 circumstance bonus to your Fortitude or Reflex DC against attempts to Reposition, Shove, or Trip you, and to saving throws against spells or effects that would force you to move or knock you prone. If any effect would force you to move 10 feet or more, you are moved only half the distance."
+                },
+                {
+                  "label": "Rock Runner",
+                  "value": "ancestry feat",
+                  "detail": "Your feet are sure on stone. You ignore difficult terrain caused by rubble and uneven ground made of stone and earth. You aren't off-guard while Balancing on narrow surfaces of stone and earth, and successes on Acrobatics checks to Balance there become critical successes."
+                },
+                {
+                  "label": "Reactive Strike",
+                  "value": "Fighter feature",
+                  "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
+                },
+                {
+                  "label": "Shield Block",
+                  "value": "Fighter feature",
+                  "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
+                },
+                {
+                  "label": "Sudden Charge",
+                  "value": "class feat",
+                  "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
+                },
+                {
+                  "label": "Intimidating Glare",
+                  "value": "skill feat — Warrior",
+                  "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+                }
+              ]
+            },
+            {
+              "title": "Equipment",
+              "entries": [
+                {
+                  "label": "Scale Mail",
+                  "value": "2 Bulk",
+                  "detail": "Fighter Kit; worn"
+                },
+                {
+                  "label": "Dagger",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Adventurer's Pack",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Grappling Hook",
+                  "value": "1 L",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Longsword",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Steel Shield",
+                  "value": "1 Bulk",
+                  "detail": "Fighter Kit"
+                },
+                {
+                  "label": "Coins",
+                  "value": "6 gp, 2 sp",
+                  "detail": "15 gp starting wealth - 8 gp, 8 sp spent"
+                },
+                {
+                  "label": "Bulk",
+                  "value": "5 Bulk, 2 L",
+                  "detail": "encumbered above 9 Bulk, maximum 14 Bulk"
+                }
+              ]
+            },
+            {
+              "title": "Languages & Lore",
+              "entries": [
+                {
+                  "label": "Languages",
+                  "value": "Common, Dwarven",
+                  "detail": null
+                },
+                {
+                  "label": "Warfare Lore",
+                  "value": "trained",
+                  "detail": "Background: Warrior"
+                }
+              ]
+            }
+          ]
+        },
+        "deltas": [],
+        "changes": [],
+        "rules_version": "pf2e-pc.0.4.0",
+        "started_at": 1797984758810,
+        "operations": [
+          {
+            "id": "start-1",
+            "payload": "{\"operation_id\":\"start-1\",\"version\":2,\"session\":null,\"action\":{\"kind\":\"start\",\"level\":1}}",
+            "action": "start",
+            "at_millis": 1797984758810,
+            "removed": [],
+            "added": [],
+            "changes": []
+          },
+          {
+            "id": "cancel-1",
+            "payload": "{\"operation_id\":\"cancel-1\",\"version\":3,\"session\":\"start-1\",\"action\":{\"kind\":\"cancel\"}}",
+            "action": "cancel",
+            "at_millis": 1797984758837,
+            "removed": [],
+            "added": [],
+            "changes": []
+          }
+        ]
+      }
+    }
+  ]
+}

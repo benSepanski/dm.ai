@@ -60,10 +60,21 @@ pub(crate) fn overlay(
         effects: effects.clone(),
         ..DmOverlay::default()
     };
-    for id in effects.grants().filter(|id| !held(state, data, id)) {
+    for ability in Ability::ALL {
+        let amount = effects.amount(&score_target(ability));
+        if amount != 0 {
+            dm.scores.insert(ability, amount);
+        }
+    }
+    // What the build holds is worked out once, not once per grant.
+    let proficient = state.skill_proficiencies(data);
+    let feats = state.feats(data);
+    for id in effects.grants() {
         if data.skill(id).is_some() {
-            dm.trained.push(id.to_string());
-        } else if data.feat(id).is_some() {
+            if !proficient.iter().any(|p| p.id == id) {
+                dm.trained.push(id.to_string());
+            }
+        } else if data.feat(id).is_some() && !feats.iter().any(|(feat, _, _)| feat == id) {
             dm.feats.push(id.to_string());
         }
     }

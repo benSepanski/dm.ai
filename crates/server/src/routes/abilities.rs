@@ -19,6 +19,33 @@ pub(super) fn view_of(record: &AbilityRecord) -> AbilityView {
     }
 }
 
+/// Names for the values these abilities adjust. An ID this game no longer
+/// knows is its own name.
+pub(super) fn targets_of<'a>(
+    cx: &Ctx,
+    abilities: impl IntoIterator<Item = &'a DmAbility>,
+) -> Vec<AbilityTarget> {
+    let known = cx.rs.engine().adjustable_values();
+    let mut out: Vec<AbilityTarget> = Vec::new();
+    for m in abilities.into_iter().flat_map(|a| &a.modifiers) {
+        if out.iter().any(|t| t.id == m.target) {
+            continue;
+        }
+        out.push(
+            known
+                .iter()
+                .find(|t| t.id == m.target)
+                .cloned()
+                .unwrap_or_else(|| AbilityTarget {
+                    id: m.target.clone(),
+                    label: m.target.clone(),
+                    group: String::new(),
+                }),
+        );
+    }
+    out
+}
+
 fn blocked(cx: &Ctx, l: &Loaded) -> Option<&'static str> {
     if l.revision.is_some() {
         return Some("A build revision is open. Apply or cancel it, then come back.");
@@ -48,6 +75,7 @@ fn view(cx: &Ctx, l: &Loaded) -> Result<AbilityMenuView, Failure> {
         abilities: l.abilities.iter().map(view_of).collect(),
         log: Vec::new(),
         targets: Vec::new(),
+        missing_targets: Vec::new(),
         grants: Vec::new(),
         recalculated: Vec::new(),
         blocked: blocked.map(str::to_string),
@@ -58,6 +86,9 @@ fn view(cx: &Ctx, l: &Loaded) -> Result<AbilityMenuView, Failure> {
         out.targets = engine
             .ability_targets(l.finalized_prefix())
             .map_err(|e| invalid(e.to_string()))?;
+        out.missing_targets = targets_of(cx, l.abilities.iter().map(|a| &a.ability));
+        out.missing_targets
+            .retain(|t| !out.targets.iter().any(|x| x.id == t.id));
         out.grants = engine.grant_options().to_vec();
         out.recalculated = sheet_diffs(&l.sheet, &sheet(cx, l, &l.dm_abilities())?);
     }

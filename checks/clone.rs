@@ -333,8 +333,6 @@ fn clone_retries_return_the_first_write_and_ignore_new_names() {
 /// source byte-identical.
 #[test]
 fn cloned_leveling_character_keeps_its_pending_level_independently() {
-    #[path = "leveling_helpers.rs"]
-    mod leveling;
     let dir = tempfile::tempdir().unwrap();
     let server = TestServer::spawn(dir.path());
     let client = client();
@@ -413,4 +411,48 @@ fn cloned_leveling_character_keeps_its_pending_level_independently() {
     );
     let (code, output) = TestServer::run_verify(dir.path(), &[]);
     assert_eq!(code, 0, "{output}");
+}
+
+#[path = "ability_helpers.rs"]
+mod ability_checks;
+#[path = "leveling_helpers.rs"]
+pub(crate) mod leveling;
+#[path = "revision_helpers.rs"]
+mod revision_checks;
+
+/// A clone carries the abilities, starts its own history, and from then on
+/// neither character can change the other's.
+#[test]
+fn clones_copy_abilities_and_start_their_own_history() {
+    use ability_checks as a;
+    let dir = tempfile::tempdir().unwrap();
+    let id = revision_checks::fixture(dir.path(), "pf2e", "torvald");
+    let rs = a::ruleset("pf2e");
+    let c = client();
+    let server = TestServer::spawn(dir.path());
+    let boon = a::always("Boon", "attr.str", 2);
+    a::save(&c, &server, &rs, &id, "op", a::add(&boon, "Earned"));
+    let (status, clone) = clone_request(&c, &server.url, "with-boon", &id, "Twin");
+    assert_eq!(status, 200, "{clone}");
+    let twin = clone["id"].as_str().unwrap().to_string();
+    let source = read_doc(dir.path(), &id);
+    let copied = read_doc(dir.path(), &twin);
+    assert_eq!(copied["abilities"], source["abilities"]);
+    assert_eq!(copied["sheet"]["sections"], source["sheet"]["sections"]);
+    assert_eq!(
+        copied["sheet"]["adjustments"],
+        source["sheet"]["adjustments"]
+    );
+    assert!(copied.get("revision_history").is_none());
+
+    let remove = json!({"kind":"remove","id":"op","change_reason":"lifted"});
+    a::save(&c, &server, &rs, &twin, "op-twin", remove);
+    assert!(read_doc(dir.path(), &twin).get("abilities").is_none());
+    assert_eq!(
+        read_doc(dir.path(), &id),
+        source,
+        "the original is untouched"
+    );
+    let (code, out) = TestServer::run_verify(dir.path(), &[]);
+    assert_eq!(code, 0, "{out}");
 }

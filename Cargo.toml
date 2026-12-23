@@ -51,5 +51,19 @@ disallowed_methods = "deny"
 disallowed_types = "deny"
 dbg_macro = "deny"
 
+# The calculation crates run thousands of times across the suite and carry
+# the time budgets in checks/perf.rs. Light optimization keeps those honest
+# on slow CI machines; overflow checks and debug assertions stay on.
+[profile.dev.package.engine-core]
+opt-level = 1
+[profile.dev.package.ruleset-pf2e]
+opt-level = 1
+[profile.dev.package.ruleset-dnd5e]
+opt-level = 1
+
+# The save budgets are dominated by reading and writing one large document.
+[profile.dev.package.serde_json]
+opt-level = 1
+
 [profile.release]
 lto = "thin"

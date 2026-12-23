@@ -748,3 +748,54 @@ fn revision_schema_roundtrip_and_invalid_archive_are_not_silently_repaired() {
         .flatten()
         .any(|e| std::fs::read(e.path()).unwrap() == corrupt));
 }
+
+/// Files the 8a build wrote (schema v7): an archive with a finished and a
+/// canceled entry, and a character with a revision still open. Opening them
+/// changes no byte; the next write moves to v8 and leaves every old history
+/// entry as it was stored.
+#[test]
+fn v7_histories_load_untouched_and_keep_their_stored_form() {
+    use revision_storage as r;
+    let fixture = checks::workspace_root().join("checks/fixtures/compat/schema-7");
+    let dir = tempfile::tempdir().unwrap();
+    checks::declare_campaign(dir.path(), "pf2e");
+    std::fs::create_dir_all(dir.path().join("characters")).unwrap();
+    let path = |id: &str| dir.path().join(format!("characters/{id}.json"));
+    let ids = ["recorded", "revising"];
+    for id in ids {
+        std::fs::copy(fixture.join(format!("{id}.json")), path(id)).unwrap();
+    }
+    let before = ids.map(|id| std::fs::read(path(id)).unwrap());
+    let c = client();
+    let s = TestServer::spawn(dir.path());
+    let roster = r::lv::get_json(&c, &s.url, "/api/roster");
+    assert_eq!(roster["problems"], json!([]));
+    let history = r::history(&c, &s, "recorded");
+    assert_eq!(history["entries"][0]["outcome"], "canceled");
+    assert_eq!(history["entries"][1]["outcome"], "details");
+    assert!(r::view(&c, &s, "revising")["session"].is_string());
+    for id in ids {
+        r::lv::get_json(&c, &s.url, &format!("/api/characters/{id}/abilities"));
+    }
+    assert_eq!(before, ids.map(|id| std::fs::read(path(id)).unwrap()));
+    let (code, out) = TestServer::run_verify(dir.path(), &[]);
+    assert_eq!(code, 0, "{out}");
+
+    let mut v = r::view(&c, &s, "recorded");
+    r::apply(
+        &c,
+        &s,
+        "recorded",
+        &mut v,
+        "rename",
+        json!({"kind":"details","changes":[r::field("pf2e.details.name","Renamed")]}),
+    );
+    let old: Value = serde_json::from_slice(&before[0]).unwrap();
+    let new = read_doc(dir.path(), "recorded");
+    assert_eq!(old["schema_version"], 7);
+    assert_eq!(new["schema_version"], 8);
+    assert_eq!(
+        new["revision_history"].as_array().unwrap()[..2],
+        old["revision_history"].as_array().unwrap()[..]
+    );
+}

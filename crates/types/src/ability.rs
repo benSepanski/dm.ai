@@ -104,6 +104,8 @@ pub struct AbilityMenuView {
     /// What the browser engine needs to preview; empty while blocked.
     pub log: Vec<Decision>,
     pub targets: Vec<AbilityTarget>,
+    /// Values the abilities adjust that this sheet does not show.
+    pub missing_targets: Vec<AbilityTarget>,
     pub grants: Vec<GrantOption>,
     /// Stored values a fresh calculation already disagrees with. They move
     /// on the next save and are never credited to the ability.
@@ -170,6 +172,8 @@ pub struct AbilityOutcome {
 pub struct AbilityHistory {
     pub before: Option<AbilityView>,
     pub after: Option<AbilityView>,
+    /// Names for the values either version adjusts.
+    pub targets: Vec<AbilityTarget>,
     /// Values that had already drifted before this change.
     pub recalculated: Vec<SheetDiff>,
 }

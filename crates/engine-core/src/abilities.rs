@@ -161,6 +161,19 @@ impl<S> AbilityRules<S> {
         out
     }
 
+    /// Whether a contribution could change a value at all. Unknown content,
+    /// text-only content and content the build already holds cannot, so
+    /// marking never derives a sheet for them.
+    fn can_move(&self, state: &S, source: &Source) -> bool {
+        match source {
+            Source::Amount(id) => self.values.iter().any(|v| v.target.id == *id),
+            Source::Grant(id) => {
+                self.grants.iter().any(|o| o.content == *id && o.calculated)
+                    && !(self.held)(state, id)
+            }
+        }
+    }
+
     /// The values this sheet actually shows.
     pub(crate) fn offered(&self, sheet: &SheetView) -> Vec<AbilityTarget> {
         self.values
@@ -203,6 +216,42 @@ fn shown(sheet: &SheetView) -> Shown<'_> {
     out
 }
 
+fn same_shape(a: &SheetView, b: &SheetView) -> bool {
+    a.summary.len() == b.summary.len()
+        && a.sections.len() == b.sections.len()
+        && a.sections.iter().zip(&b.sections).all(|(x, y)| {
+            x.title == y.title
+                && x.entries.len() == y.entries.len()
+                && x.entries
+                    .iter()
+                    .zip(&y.entries)
+                    .all(|(e, f)| e.label == f.label)
+        })
+}
+
+/// Every (section, label) the two sheets show differently. Contributions
+/// rarely add or remove entries, so sheets are normally compared in place;
+/// this runs twice per contribution.
+fn moved<'a>(a: &'a SheetView, b: &'a SheetView) -> BTreeSet<(&'a str, &'a str)> {
+    let mut out = BTreeSet::new();
+    if same_shape(a, b) {
+        if a.summary != b.summary {
+            out.insert((IDENTITY, SUMMARY));
+        }
+        for (x, y) in a.sections.iter().zip(&b.sections) {
+            for (e, f) in x.entries.iter().zip(&y.entries) {
+                if e.value != f.value || e.detail != f.detail {
+                    out.insert((x.title.as_str(), e.label.as_str()));
+                }
+            }
+        }
+        return out;
+    }
+    let (a, b) = (shown(a), shown(b));
+    out.extend(a.keys().chain(b.keys()).filter(|k| a.get(*k) != b.get(*k)));
+    out
+}
+
 /// The sheet with abilities applied, marked, and listed.
 pub(crate) fn sheet_with<S>(
     state: &S,
@@ -219,7 +268,7 @@ pub(crate) fn sheet_with<S>(
     let names = display_names(abilities);
     let mut sheet = derive(state, &effects);
     let adjustments = {
-        let mut out = adjustments(state, abilities, &effects, &base, &sheet, derive);
+        let mut out = adjustments(state, abilities, rules, &effects, &base, &sheet, derive);
         out.extend(situational_notes(abilities, rules, &sheet));
         for a in &mut out {
             if !a.situational {
@@ -264,34 +313,34 @@ fn display_names(abilities: &[DmAbility]) -> Vec<String> {
 fn adjustments<S>(
     state: &S,
     abilities: &[DmAbility],
+    rules: &AbilityRules<S>,
     effects: &AbilityEffects,
     base: &SheetView,
     full: &SheetView,
     derive: &dyn Fn(&S, &AbilityEffects) -> SheetView,
 ) -> Vec<SheetAdjustment> {
-    let base_shown = shown(base);
     let full_shown = shown(full);
     let mut out = Vec::new();
     let mut explained: BTreeSet<(&str, &str)> = BTreeSet::new();
-    let sources = effects.sources();
+    let mut sources = effects.sources();
+    sources.retain(|source| rules.can_move(state, source));
     for source in &sources {
         // Two tests, because either alone can miss a contribution that a
         // cap or a rounded-down modifier hides.
         let without = derive(state, &effects.without(source));
         let only = derive(state, &effects.only(source));
-        let (without, only) = (shown(&without), shown(&only));
-        for (key, value) in &full_shown {
-            if without.get(key) != Some(value) || only.get(key) != base_shown.get(key) {
-                explained.insert(*key);
-                mark(&mut out, *key, source, abilities);
-            }
+        let mut keys = moved(full, &without);
+        keys.extend(moved(base, &only));
+        for key in full_shown.keys().filter(|k| keys.contains(*k)) {
+            explained.insert(*key);
+            mark(&mut out, *key, source, abilities);
         }
     }
     // A value moved only by several contributions together: name them all.
-    for (key, value) in &full_shown {
-        if base_shown.get(key) != Some(value) && !explained.contains(key) {
+    for key in moved(full, base) {
+        if full_shown.contains_key(&key) && !explained.contains(&key) {
             for source in &sources {
-                mark(&mut out, *key, source, abilities);
+                mark(&mut out, key, source, abilities);
             }
         }
     }

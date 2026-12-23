@@ -690,6 +690,7 @@ pub(super) async fn history_detail(
     Query(page): Query<Page>,
 ) -> Result<Json<HistoryDetail>, Failure> {
     let store = app.store.lock().await;
+    let cx = app.ctx(&store)?;
     let l = store.load(&CharacterId::new(id))?;
     let e = l
         .revision_history
@@ -710,6 +711,10 @@ pub(super) async fn history_detail(
                 ability: Some(AbilityHistory {
                     before: a.before.as_ref().map(super::abilities::view_of),
                     after: a.after.as_ref().map(super::abilities::view_of),
+                    targets: super::abilities::targets_of(
+                        &cx,
+                        a.before.iter().chain(&a.after).map(|r| &r.ability),
+                    ),
                     recalculated: a.recalculated.clone(),
                 }),
             }));
@@ -997,6 +1002,51 @@ mod tests {
             let retry = send(app.clone(), q).await.ok().unwrap().0;
             assert_eq!(retry.outcome, "already_applied");
             assert_eq!(retry.view.version, 2);
+        }
+    }
+    #[tokio::test]
+    async fn an_uncertain_ability_save_reconciles_like_a_revision() {
+        use crate::routes::abilities;
+        for mode in [1, 2] {
+            let (_dir, app, _) = setup();
+            let fail = |mode| {
+                let app = app.clone();
+                async move {
+                    let store = app.store.lock().await;
+                    store.sync_failure.store(mode, Ordering::Relaxed);
+                }
+            };
+            let send = |q: AbilityRequest| {
+                abilities::mutate(State(app.clone()), AxumPath("test".into()), Json(q))
+            };
+            let mut q = AbilityRequest {
+                operation_id: "add".into(),
+                version: 1,
+                action: AbilityAction::Add {
+                    ability: AbilityInput {
+                        name: "Scar".into(),
+                        reason: "Survived".into(),
+                        text: String::new(),
+                        modifiers: Vec::new(),
+                        grants: Vec::new(),
+                    },
+                },
+                seen: Vec::new(),
+            };
+            let shown = send(q.clone()).await.ok().unwrap().0;
+            assert_eq!(shown.outcome, "preview_changed");
+            q.seen = shown.differences;
+            fail(mode).await;
+            for _ in 0..2 {
+                assert!(
+                    matches!(send(q.clone()).await, Err(Failure::Internal(m)) if m.contains("uncertain"))
+                );
+            }
+            fail(0).await;
+            let retry = send(q).await.ok().unwrap().0;
+            assert_eq!(retry.outcome, "already_applied");
+            assert_eq!(retry.view.version, 2);
+            assert_eq!(retry.view.abilities.len(), 1);
         }
     }
 }

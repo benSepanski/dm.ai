@@ -238,6 +238,16 @@ impl<S> Engine<S> {
         Ok(self.abilities.offered(&self.sheet(log, &[])?))
     }
 
+    /// Every value this game lets a DM adjust, on this sheet or not: what
+    /// names a stored modifier wherever it is shown.
+    pub fn adjustable_values(&self) -> Vec<AbilityTarget> {
+        self.abilities
+            .values
+            .iter()
+            .map(|v| v.target.clone())
+            .collect()
+    }
+
     /// Everything the DM may grant, whatever the build.
     pub fn grant_options(&self) -> &[GrantOption] {
         &self.abilities.grants

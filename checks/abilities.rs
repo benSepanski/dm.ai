@@ -443,7 +443,7 @@ fn abilities_with_one_name_stay_distinguishable() {
     let one = always("Boon", "speed", 5);
     let mut two = always("Boon", "armor-class", 1);
     two.id = "second".into();
-    let before = rs.engine().sheet(&log, &[one.clone()]).unwrap();
+    let before = rs.engine().sheet(&log, std::slice::from_ref(&one)).unwrap();
     let after = rs.engine().sheet(&log, &[one, two]).unwrap();
     assert!(sheet_diffs(&before, &after)
         .iter()

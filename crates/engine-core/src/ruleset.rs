@@ -36,6 +36,7 @@ pub trait EngineOps: Send + Sync {
         abilities: &[DmAbility],
     ) -> Result<ProjectionView, EngineError>;
     fn ability_targets(&self, log: &[Decision]) -> Result<Vec<AbilityTarget>, EngineError>;
+    fn adjustable_values(&self) -> Vec<AbilityTarget>;
     fn grant_options(&self) -> &[GrantOption];
     fn preview(
         &self,
@@ -83,6 +84,9 @@ impl<S: Send + Sync + 'static> EngineOps for Engine<S> {
     }
     fn ability_targets(&self, log: &[Decision]) -> Result<Vec<AbilityTarget>, EngineError> {
         Engine::ability_targets(self, log)
+    }
+    fn adjustable_values(&self) -> Vec<AbilityTarget> {
+        Engine::adjustable_values(self)
     }
     fn grant_options(&self) -> &[GrantOption] {
         Engine::grant_options(self)
