@@ -172,7 +172,7 @@ pub fn status_for(rs: &dyn Ruleset, known: &KnownVersions, loaded: &Loaded) -> V
                 DocState::Finalized => {
                     revision::notices(rs, loaded.finalized_prefix()).unwrap_or_default()
                 }
-                DocState::Draft => Vec::new(),
+                DocState::Draft => types::Notices::default(),
             };
             if differences.is_empty() && notices.is_empty() {
                 ReplayOutcome::Identical

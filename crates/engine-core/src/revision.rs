@@ -2,7 +2,10 @@
 //! decisions, never inferred from slot names or presentation strings.
 use crate::{AppendOutcome, Ruleset};
 use std::collections::BTreeSet;
-use types::{ChecklistEntry, ChecklistSeverity, Decision, DecisionInput, DmAbility, SlotId};
+use types::{
+    ChecklistEntry, ChecklistSeverity, Decision, DecisionId, DecisionInput, DecisionSource,
+    DmAbility, Notices, Selection, SlotId,
+};
 
 pub fn stage_ranges(rs: &dyn Ruleset, log: &[Decision]) -> Vec<(usize, usize)> {
     let mut starts = vec![0];
@@ -49,29 +52,78 @@ pub fn problems(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<(u32, Checklis
 }
 
 /// What a finished build carries that today's rules would not let it
-/// finish with, in words for the review: missing choices, refused picks,
-/// answers nothing asks for. A choice missing since an earlier level is
-/// said once, and not at all when a later level answered it.
-pub fn notices(rs: &dyn Ruleset, log: &[Decision]) -> Result<Vec<String>, String> {
-    let mut seen = BTreeSet::new();
+/// finish with, in words for the player: choices still to make, by where
+/// they can be made, and picks kept from older rules. A choice missing
+/// since an earlier level is said once, and not at all when a later level
+/// answered it.
+pub fn notices(rs: &dyn Ruleset, log: &[Decision]) -> Result<Notices, String> {
+    let found = problems(rs, log)?;
+    let mut out = Notices::default();
+    if found.is_empty() {
+        return Ok(out);
+    }
     let ranges = stage_ranges(rs, log);
-    Ok(problems(rs, log)?
-        .into_iter()
-        .filter(|(level, e)| {
-            let again = rs.asked_again_in(&e.slot);
-            let missing = e.severity == ChecklistSeverity::Incomplete;
-            let later = &log[ranges[*level as usize - 1].1..];
-            let answers = |d: &Decision| d.slot == e.slot || Some(&d.slot) == again.as_ref();
-            if missing && later.iter().any(answers) {
-                return false;
-            }
-            if let Some(again) = again {
-                seen.insert((again, e.message.clone()));
-            }
-            seen.insert((e.slot.clone(), e.message.clone()))
-        })
-        .map(|(level, e)| format!("Level {level} · {}: {}", e.rule, e.message))
-        .collect())
+    let next = asked_at_next_level(rs, log)?;
+    let mut seen = BTreeSet::new();
+    for (level, e) in found {
+        let again = rs.asked_again_in(&e.slot);
+        let missing = e.severity == ChecklistSeverity::Incomplete;
+        let later = &log[ranges[level as usize - 1].1..];
+        let answers = |d: &Decision| d.slot == e.slot || Some(&d.slot) == again.as_ref();
+        if missing && later.iter().any(answers) {
+            continue;
+        }
+        if let Some(again) = &again {
+            seen.insert((again.clone(), e.message.clone()));
+        }
+        if !seen.insert((e.slot.clone(), e.message.clone())) {
+            continue;
+        }
+        if !missing {
+            out.kept
+                .push(format!("Level {level}, {}: {}", e.rule, e.message));
+        } else if again.is_some_and(|slot| next.contains(&slot)) {
+            out.asked_next.push(to_choose(level, &e));
+        } else {
+            out.reopen.push(to_choose(level, &e));
+        }
+    }
+    Ok(out)
+}
+
+/// The missed choices the next level-up would ask for, if there is one.
+fn asked_at_next_level(rs: &dyn Ruleset, log: &[Decision]) -> Result<BTreeSet<SlotId>, String> {
+    let next = rs.next_level(log).map_err(|e| e.to_string())?;
+    let (Some(level), Some(step)) = (next, rs.unfinished_step()) else {
+        return Ok(BTreeSet::new());
+    };
+    let advance = DecisionInput {
+        id: DecisionId::new("next-level-probe"),
+        slot: rs.advance_slot(level),
+        selection: Selection::Option(rs.advance_option(level)),
+        source: DecisionSource::Player,
+    };
+    let mut log = log.to_vec();
+    log.push(advance.into_decision(log.len() as u32));
+    let entries = rs.engine().revalidate(&log).map_err(|e| e.to_string())?;
+    let asked = entries.into_iter().filter(|e| e.step == step);
+    Ok(asked.map(|e| e.slot).collect())
+}
+
+/// "Level 2, Skill Training: choose 1 skill". The checklist counts what is
+/// left on a card in view; here the player needs the whole request.
+fn to_choose(level: u32, e: &ChecklistEntry) -> String {
+    let counted = e.message.strip_suffix(" choice(s) left");
+    let counted = counted.and_then(|c| c.split_once(' '));
+    if let Some((count, what)) = counted {
+        let source = e.source.strip_prefix("from ").unwrap_or(&e.source);
+        let plural = if count == "1" { "" } else { "s" };
+        return format!("Level {level}, {source}: choose {count} {what}{plural}");
+    }
+    let mut message = e.message.chars();
+    let first = message.next().map(|c| c.to_ascii_lowercase());
+    let message: String = first.into_iter().chain(message).collect();
+    format!("Level {level}, {}: {message}", e.rule)
 }
 
 /// Problems a corrected build may keep, because the finished build it

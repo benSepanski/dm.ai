@@ -36,6 +36,26 @@ pub enum VersionStatus {
     Unknown { pinned: String, current: String },
 }
 
+/// What a finished character carries that today's rules would not let it
+/// finish with, in words. Nothing here is ever removed.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(tsify::Tsify))]
+pub struct Notices {
+    /// Missed choices the next level-up asks for, and must have answered.
+    pub asked_next: Vec<String>,
+    /// Missed choices no level-up will ask for: only reopening their own
+    /// level does.
+    pub reopen: Vec<String>,
+    /// Picks today's rules would refuse, and answers nothing asks for.
+    pub kept: Vec<String>,
+}
+
+impl Notices {
+    pub fn is_empty(&self) -> bool {
+        self.asked_next.is_empty() && self.reopen.is_empty() && self.kept.is_empty()
+    }
+}
+
 /// The result of replaying an older-known character's log against current
 /// rules data.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,10 +69,9 @@ pub enum ReplayOutcome {
     /// The stored sheet is untouched until an explicit accept.
     Divergent {
         differences: Vec<SheetDiff>,
-        /// Missing choices, picks today's rules would refuse and answers
-        /// nothing asks for. The character keeps them all; none blocks.
+        /// What else the review should name; none of it blocks accepting.
         #[serde(default)]
-        notices: Vec<String>,
+        notices: Notices,
     },
     /// The log no longer replays — a decision is invalid under current
     /// data. Accept is unavailable; the failing decision is named.

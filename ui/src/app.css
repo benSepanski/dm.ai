@@ -1090,8 +1090,14 @@ li.option-group-heading {
   padding: 0.6rem 0.8rem;
   border-left: 3px solid var(--accent);
 }
+.kept-notices h3 {
+  margin: 0 0 0.3rem;
+}
 .kept-notices p {
-  margin: 0 0 0.4rem;
+  margin: 0.4rem 0 0;
+}
+.kept-notices p + ul {
+  margin-top: 0.6rem;
 }
 .kept-notices ul {
   margin: 0;

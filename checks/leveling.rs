@@ -719,9 +719,8 @@ fn notices_name_each_missed_choice_once_and_drop_it_when_answered() {
     let rs = rs.as_ref();
     let lore = |log: &[Decision]| -> Vec<String> {
         let all = notices(rs, log).unwrap();
-        all.into_iter()
-            .filter(|n| n.contains("Name the Lore"))
-            .collect()
+        let missing = all.asked_next.into_iter().chain(all.reopen);
+        missing.filter(|n| n.contains("name the Lore")).collect()
     };
     assert_eq!(lore(&log).len(), 1, "{:?}", lore(&log));
     // The same feat missed at two levels is two gaps.
@@ -735,6 +734,39 @@ fn notices_name_each_missed_choice_once_and_drop_it_when_answered() {
     let ask = types::SlotId::new("pf2e.level.2.skill-feat.choice.1.late");
     let four = build::append(rs, &four, &ask, Selection::Text("Sailing".into())).unwrap();
     assert!(lore(&four).is_empty(), "{:?}", lore(&four));
+}
+
+/// The notice tells the player where to answer, so it must be right about
+/// which choices the next level-up really asks for.
+#[test]
+fn notices_say_where_a_missed_choice_can_be_made() {
+    use engine_core::revision::notices;
+    let slot = "pf2e.level.2.skill-feat";
+    let held = |level, slot: &str, feat: &str| {
+        let (rs, log) = cut("pf2e", "torvald-20", level);
+        let log = forged(&log, slot, Selection::Option(OptionId::new(feat)));
+        let found = notices(rs.as_ref(), &log).unwrap();
+        (rs, log, found)
+    };
+    let words = vec!["Level 2, Skill Training: choose 1 skill".to_string()];
+
+    let (rs, log, found) = held(3, slot, "feat.skill.skill-training");
+    assert_eq!(found.asked_next, words);
+    assert!(found.reopen.is_empty(), "{found:?}");
+    let next = build::advance(rs.as_ref(), &log, 4);
+    let ask = format!("{slot}.choice.1.late");
+    let entries = rs.engine().revalidate(&next).unwrap();
+    assert!(entries.iter().any(|e| e.slot.as_str() == ask));
+
+    // At the top there is no next level-up: only reopening helps.
+    let (_, _, found) = held(20, slot, "feat.skill.skill-training");
+    assert_eq!(found.reopen, words);
+    assert!(found.asked_next.is_empty(), "{found:?}");
+
+    // A refused pick is kept, and is not a choice to make.
+    let (_, _, found) = held(3, "pf2e.level.3.general-feat", "feat.skill.legendary-medic");
+    assert!(found.asked_next.is_empty() && found.reopen.is_empty());
+    assert!(found.kept[0].contains("Legendary Medic"), "{found:?}");
 }
 
 #[test]

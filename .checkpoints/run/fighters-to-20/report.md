@@ -45,7 +45,7 @@ real campaigns, and you can change anything in them.
    for 12)". Can you find a good feat? Does the app explain the ones you can't take?
 5. **The last levels (D&D).** Take "Brannock (ready for 19)" to 20. Did the pace hold up? Is the
    level-20 sheet usable at a table?
-6. **An old character (Pathfinder).** Open "Old Friend", saved by the last release with a feat
+6. **An old character (Pathfinder).** Open "Old Friend (fresh copy)", saved by the last release with a feat
    that never asked its question. Move it to the new rules, then level up. Is it clear that
    nothing was lost and what it still needs?
 7. **Correct an early choice.** On "Torvald (20)", use **Edit character** to reopen level 2. Is
@@ -114,6 +114,7 @@ All of these run in the repo's own test and lint commands, which CI uses.
 | Half boosts, skill limits, weapon groups, languages, repeatable feats | `checks/leveling.rs`, D&D unit tests |
 | Grants, clones, corrections, crashes and rules updates at level 20 | `abilities.rs`, `clone.rs`, `edits.rs`, `crash_harness.rs`, `version_guard.rs` |
 | Browser and server agree at level 20 | `ui/src/engine/parity.test.ts` |
+| A notice says correctly whether the next level-up asks for a missed choice | `checks/leveling.rs`, `ui/src/KeptNotices.test.tsx` |
 | Next-level offer, long lists, phone widths and keyboard | `ui/e2e/level-up.spec.ts` |
 | Speed and size limits | `checks/perf.rs`, CI size step |
 
@@ -127,6 +128,15 @@ All of these run in the repo's own test and lint commands, which CI uses.
   limit. That uses one small build script, with one documented lint exception.
 - **"Higher levels are coming" shows only below the top level,** never at 20.
 - **Before-and-after tables stack on phones.** The old layout broke words letter by letter.
+
+## Feedback from your review
+
+- **The notice on Old Friend was misleading.** It said a missed choice doesn't stop you, but you
+  must make it to finish the next level, and it didn't say where. It is now two notices. "Still
+  to choose" says what to choose and where. "Kept from older rules" covers old picks you can
+  leave alone. No rules or saved characters changed.
+- The Pathfinder sample has a new "Old Friend (fresh copy)", still on the old rules, so you can
+  see the first notice again. Your own changes in the samples are untouched.
 
 ## Independent review
 
@@ -155,16 +165,16 @@ These fixes have not had a second independent review.
 
 ## Agent evidence
 
-- Rust: 337 passed, 0 failed, three runs in a row, 16 to 18 s each once built, with test programs
-  run in parallel. Formatting, clippy and `cargo deny` are clean.
+- Rust: 338 passed, 0 failed, after the notice change. Formatting, clippy and `cargo deny` are
+  clean.
 - One earlier run failed two crash tests because my parallel runner let cargo replace the server
-  program mid-test. The three clean runs use a fixed copy, through the setting CI already uses.
-- UI: 94 unit tests, type check and lint pass. All 70 browser walkthroughs pass.
+  program mid-test. Every run since uses a fixed copy, through the setting CI already uses.
+- UI: 98 unit tests, type check and lint pass. All 70 browser walkthroughs pass.
 - Reference checks: no unexplained mismatches in either game.
-- Level 20, unoptimized build: replay 1.8 ms (limit 10), show 2.2 ms (limit 20), check a
-  correction 18 ms (limit 100), sheet with 50 DM abilities 10.4 ms (limit 30).
-- Saving with the largest test archive: 253 ms, or 435 ms for a DM ability (limit 500).
-- Browser engine: 2,544,233 bytes (limit 2,621,440). About 3% is left, so the Wizard checkpoint
+- Level 20, unoptimized build: replay 1.4 ms (limit 10), show 1.7 ms (limit 20), check a
+  correction 14 ms (limit 100), sheet with 50 DM abilities 8.1 ms (limit 30).
+- Saving with the largest test archive: 200 ms, or 341 ms for a DM ability (limit 500).
+- Browser engine: 2,543,163 bytes (limit 2,621,440). About 3% is left, so the Wizard checkpoint
   will need a plan for size.
 - Hosted CI has not run; nothing has been pushed.
 

@@ -2,9 +2,9 @@
 // panel showing old vs new values with the explicit resolution actions
 // (re-pin / accept / keep-old / resolve-errors). Nothing here computes game
 // values — every difference and label arrives from the server's flag.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { VersionAction } from './api';
-import type { SheetDiff, VersionStatus } from './engine';
+import type { Notices, SheetDiff, VersionStatus } from './engine';
 
 /** Before/after sheet values, rendered verbatim from the server's diff —
  * the one component for every "what changed" table (version review, the
@@ -72,24 +72,67 @@ export function SheetDiffTable({
   );
 }
 
-/** What a finished build carries that today's rules would refuse or still
- * ask for, in the server's words. The character keeps all of it. */
-export function KeptNotices({ notices }: { notices: string[] }) {
-  if (notices.length === 0) {
+function NoticeList({ items, children }: { items: string[]; children: ReactNode }) {
+  if (items.length === 0) {
     return null;
   }
   return (
-    <section className="kept-notices" aria-label="Kept as they are">
-      <p>
-        These earlier choices no longer fit today&apos;s rules, or still need an answer. Nothing
-        is removed, and none of them stops you.
-      </p>
+    <>
       <ul>
-        {notices.map((n) => (
-          <li key={n}>{n}</li>
+        {items.map((n, i) => (
+          <li key={i}>{n}</li>
         ))}
       </ul>
-    </section>
+      <p>{children}</p>
+    </>
+  );
+}
+
+/** What a finished build still lacks and what it keeps from older rules,
+ * in the server's words, with where to act on it. `leveling` is the
+ * level-up itself, where the missed choices are being asked. */
+export function KeptNotices({
+  notices,
+  leveling = false,
+}: {
+  notices: Notices | undefined;
+  leveling?: boolean;
+}) {
+  const { asked_next = [], reopen = [], kept = [] } = notices ?? {};
+  return (
+    <>
+      {asked_next.length + reopen.length > 0 && (
+        <section className="kept-notices" aria-label="Still to choose">
+          <h3>Still to choose</h3>
+          <NoticeList items={asked_next}>
+            {leveling ? (
+              <>
+                Choose in the <strong>Unfinished from earlier levels</strong> step. You need to
+                answer to finish this level.
+              </>
+            ) : (
+              <>
+                You&apos;ll be asked at your next level-up, and you&apos;ll need to answer to
+                finish that level.
+              </>
+            )}
+          </NoticeList>
+          <NoticeList items={reopen}>
+            {leveling ? 'You can finish this level first. Then use ' : 'To choose, use '}
+            <strong>Edit character</strong> on the sheet and reopen that level.
+          </NoticeList>
+        </section>
+      )}
+      {kept.length > 0 && (
+        <section className="kept-notices" aria-label="Kept from older rules">
+          <h3>Kept from older rules</h3>
+          <NoticeList items={kept}>
+            Today&apos;s rules wouldn&apos;t allow these picks, but your character keeps them. You
+            don&apos;t need to do anything.
+          </NoticeList>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -201,7 +244,7 @@ export function VersionFlagPanel({
               />
             </>
           )}
-          <KeptNotices notices={outcome.notices ?? []} />
+          <KeptNotices notices={outcome.notices} />
           <div className="version-actions">
             <button type="button" className="confirm" disabled={busy} onClick={() => onResolve('accept')}>
               {outcome.differences.length > 0 ? 'Accept new values' : 'Move to the current rules'}

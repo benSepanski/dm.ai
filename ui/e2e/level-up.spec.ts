@@ -268,11 +268,15 @@ test('an old friend: the review names what is missing, and the next level asks f
   const asks = await held('fighter with feat.skill.skill-training in pf2e.level.2');
   try {
     await page.goto(`${asks.url}/#/c/hero`);
-    await expect(page.locator('.kept-notices')).toContainText('Skill Training');
+    const missing = page.getByRole('region', { name: 'Still to choose' });
+    await expect(missing).toContainText('Level 2, Skill Training: choose 1 skill');
+    await expect(missing).toContainText('at your next level-up');
+    await expect(page.getByRole('region', { name: 'Kept from older rules' })).toHaveCount(0);
     await expectSaneLayout(page);
     await page.locator('.version-actions .confirm').click();
     await page.getByRole('button', { name: 'Level up to 4' }).click();
-    await expect(page.locator('.level-gains .kept-notices')).toContainText('Skill Training');
+    await expect(missing).toContainText('Level 2, Skill Training: choose 1 skill');
+    await expect(missing).toContainText('Unfinished from earlier levels');
     await gotoStep(page, 'Unfinished from earlier levels');
     await expect(page.locator('.wizard-main [data-slot]')).toHaveCount(1);
     await fillLevel(page);
@@ -283,7 +287,9 @@ test('an old friend: the review names what is missing, and the next level asks f
   const kept = await held('fighter with feat.general.untrained-improvisation');
   try {
     await page.goto(`${kept.url}/#/c/hero`);
-    await expect(page.locator('.kept-notices')).toContainText('Untrained Improvisation');
+    const refused = page.getByRole('region', { name: 'Kept from older rules' });
+    await expect(refused).toContainText('Untrained Improvisation');
+    await expect(page.getByRole('region', { name: 'Still to choose' })).toHaveCount(0);
     await page.locator('.version-actions .confirm').click();
     await page.getByRole('button', { name: 'Edit character' }).click();
     await page.getByRole('button', { name: 'Edit creation' }).click();

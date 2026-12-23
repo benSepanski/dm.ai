@@ -709,7 +709,7 @@ export function Wizard({
                 markers={rollMarkers}
               />
             )}
-            <KeptNotices notices={draft.level_up.notices ?? []} />
+            <KeptNotices notices={draft.level_up.notices} leveling />
           </section>
         )}
         <h2>{step?.title}</h2>
