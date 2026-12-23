@@ -108,3 +108,7 @@ path = "edits.rs"
 [[test]]
 name = "abilities"
 path = "abilities.rs"
+
+[[test]]
+name = "leveling"
+path = "leveling.rs"
