@@ -298,6 +298,104 @@
         "reason": "The SRD 5.2.1 names this score-generation method 'Point Cost' (SRD p. 21); the spec (chargen-dnd req 3) calls it Point Buy and the record's name is that display label, so the record is matched to the source by its kind rather than its name. The budget and the score-to-cost table agree.",
         "state_hash": "3dd2b319abb3a7585906f635dd0d7a71a79aecb73f05a5eb8d427cb56376b2f1"
       }
-    ]
+    ],
+    "effect_reviews": {
+      "feat.origin.alert": {
+        "calculated": [
+          "initiative_proficiency"
+        ],
+        "reason": "The Initiative bonus is permanent and on the sheet. The swap happens in play."
+      },
+      "feat.origin.magic-initiate": {
+        "calculated": [
+          "spell_choices_unsupported"
+        ],
+        "reason": "The app ships no D&D spells, so the sheet says the choices are not handled."
+      },
+      "feat.origin.savage-attacker": {
+        "calculated": [],
+        "reason": "Rerolling damage dice happens in play and changes no sheet value."
+      },
+      "feat.origin.skilled": {
+        "calculated": [
+          "choose_skills_or_tools"
+        ],
+        "reason": "Its whole benefit is the proficiencies it asks for."
+      },
+      "feat.style.archery": {
+        "calculated": [
+          "ranged_attack_bonus"
+        ],
+        "reason": "The attack bonus is permanent for ranged weapons."
+      },
+      "feat.style.defense": {
+        "calculated": [
+          "armor_class_bonus_armored"
+        ],
+        "reason": "The Armor Class bonus applies whenever armor is worn, which the sheet knows."
+      },
+      "feat.style.great-weapon-fighting": {
+        "calculated": [],
+        "reason": "Replacing low damage dice happens in play; the printed damage dice do not change."
+      },
+      "feat.style.two-weapon-fighting": {
+        "calculated": [],
+        "reason": "Applies only to the extra attack of the Light property, which the sheet does not list separately."
+      },
+      "feat.general.ability-score-improvement": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "Its whole benefit is the score increase."
+      },
+      "feat.general.grappler": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.combat-prowess": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.dimensional-travel": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.fate": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.irresistible-offense": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.spell-recall": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.night-spirit": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Invisibility and resistance depend on the light."
+      },
+      "feat.boon.truesight": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Truesight is shown as text because the sheet has no senses value to change."
+      }
+    }
   }
 }

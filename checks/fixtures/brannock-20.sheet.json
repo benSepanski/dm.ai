@@ -1,0 +1,464 @@
+{
+  "name": "Brannock",
+  "summary": [
+    "Human Fighter 20 (Champion)",
+    "Medium · Speed 30 ft."
+  ],
+  "sections": [
+    {
+      "title": "Ability Scores",
+      "entries": [
+        {
+          "label": "Strength",
+          "value": "21 (+5)",
+          "detail": "15 (Standard Array) +2 (Soldier) +1 (Ability Score Improvement, level 4) +2 (Ability Score Improvement, level 6) +1 (Boon of Combat Prowess, level 19)"
+        },
+        {
+          "label": "Dexterity",
+          "value": "15 (+2)",
+          "detail": "13 (Standard Array) +2 (Ability Score Improvement, level 16)"
+        },
+        {
+          "label": "Constitution",
+          "value": "20 (+5)",
+          "detail": "14 (Standard Array) +1 (Soldier) +1 (Ability Score Improvement, level 4) +2 (Ability Score Improvement, level 8) +2 (Ability Score Improvement, level 14)"
+        },
+        {
+          "label": "Intelligence",
+          "value": "8 (-1)",
+          "detail": "8 (Standard Array)"
+        },
+        {
+          "label": "Wisdom",
+          "value": "12 (+1)",
+          "detail": "12 (Standard Array)"
+        },
+        {
+          "label": "Charisma",
+          "value": "10 (+0)",
+          "detail": "10 (Standard Array)"
+        }
+      ]
+    },
+    {
+      "title": "Combat",
+      "entries": [
+        {
+          "label": "Hit Points",
+          "value": "224",
+          "detail": "Fighter: 10 hit points at level 1, then each level adds a d10 roll (or the fixed value 6) plus your Constitution modifier (+5).\n• Level 1: 10 + 5 = 15\n• Level 2: fixed value 6 + 5 = 11\n• Level 3: fixed value 6 + 5 = 11\n• Level 4: fixed value 6 + 5 = 11\n• Level 5: fixed value 6 + 5 = 11\n• Level 6: fixed value 6 + 5 = 11\n• Level 7: fixed value 6 + 5 = 11\n• Level 8: fixed value 6 + 5 = 11\n• Level 9: fixed value 6 + 5 = 11\n• Level 10: fixed value 6 + 5 = 11\n• Level 11: fixed value 6 + 5 = 11\n• Level 12: fixed value 6 + 5 = 11\n• Level 13: fixed value 6 + 5 = 11\n• Level 14: fixed value 6 + 5 = 11\n• Level 15: fixed value 6 + 5 = 11\n• Level 16: fixed value 6 + 5 = 11\n• Level 17: fixed value 6 + 5 = 11\n• Level 18: fixed value 6 + 5 = 11\n• Level 19: fixed value 6 + 5 = 11\n• Level 20: fixed value 6 + 5 = 11"
+        },
+        {
+          "label": "Armor Class",
+          "value": "17",
+          "detail": "16 (Chain Mail) +1 (Defense)"
+        },
+        {
+          "label": "Initiative",
+          "value": "+8",
+          "detail": "2 Dex, +6 proficiency (Alert)"
+        },
+        {
+          "label": "Speed",
+          "value": "30 ft.",
+          "detail": "Human"
+        },
+        {
+          "label": "Proficiency Bonus",
+          "value": "+6",
+          "detail": "level 20"
+        },
+        {
+          "label": "Hit Dice",
+          "value": "20d10",
+          "detail": "d10 per Fighter level"
+        },
+        {
+          "label": "Passive Perception",
+          "value": "17",
+          "detail": "10 + 1 Wis + 6 proficiency (from Human)"
+        }
+      ]
+    },
+    {
+      "title": "Saving Throws",
+      "entries": [
+        {
+          "label": "Strength",
+          "value": "+11",
+          "detail": "5 Str + 6 proficiency (from Fighter)"
+        },
+        {
+          "label": "Dexterity",
+          "value": "+2",
+          "detail": "2 Dex"
+        },
+        {
+          "label": "Constitution",
+          "value": "+11",
+          "detail": "5 Con + 6 proficiency (from Fighter)"
+        },
+        {
+          "label": "Intelligence",
+          "value": "-1",
+          "detail": "-1 Int"
+        },
+        {
+          "label": "Wisdom",
+          "value": "+1",
+          "detail": "1 Wis"
+        },
+        {
+          "label": "Charisma",
+          "value": "+0",
+          "detail": "0 Cha"
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "entries": [
+        {
+          "label": "Acrobatics",
+          "value": "+8",
+          "detail": "2 Dex + 6 proficiency (from Fighter)"
+        },
+        {
+          "label": "Animal Handling",
+          "value": "+1",
+          "detail": "1 Wis"
+        },
+        {
+          "label": "Arcana",
+          "value": "+5",
+          "detail": "-1 Int + 6 proficiency (from Skilled (level 12))"
+        },
+        {
+          "label": "Athletics",
+          "value": "+11",
+          "detail": "5 Str + 6 proficiency (from Soldier)"
+        },
+        {
+          "label": "Deception",
+          "value": "+0",
+          "detail": "0 Cha"
+        },
+        {
+          "label": "History",
+          "value": "-1",
+          "detail": "-1 Int"
+        },
+        {
+          "label": "Insight",
+          "value": "+7",
+          "detail": "1 Wis + 6 proficiency (from Fighter)"
+        },
+        {
+          "label": "Intimidation",
+          "value": "+6",
+          "detail": "0 Cha + 6 proficiency (from Soldier)"
+        },
+        {
+          "label": "Investigation",
+          "value": "-1",
+          "detail": "-1 Int"
+        },
+        {
+          "label": "Medicine",
+          "value": "+1",
+          "detail": "1 Wis"
+        },
+        {
+          "label": "Nature",
+          "value": "-1",
+          "detail": "-1 Int"
+        },
+        {
+          "label": "Perception",
+          "value": "+7",
+          "detail": "1 Wis + 6 proficiency (from Human)"
+        },
+        {
+          "label": "Performance",
+          "value": "+0",
+          "detail": "0 Cha"
+        },
+        {
+          "label": "Persuasion",
+          "value": "+0",
+          "detail": "0 Cha"
+        },
+        {
+          "label": "Religion",
+          "value": "-1",
+          "detail": "-1 Int"
+        },
+        {
+          "label": "Sleight of Hand",
+          "value": "+2",
+          "detail": "2 Dex"
+        },
+        {
+          "label": "Stealth",
+          "value": "+8",
+          "detail": "2 Dex + 6 proficiency (from Skilled (level 12))"
+        },
+        {
+          "label": "Survival",
+          "value": "+7",
+          "detail": "1 Wis + 6 proficiency (from Skilled (level 12))"
+        }
+      ]
+    },
+    {
+      "title": "Attacks",
+      "entries": [
+        {
+          "label": "Greatsword",
+          "value": "+11 · 2d6+5 Slashing",
+          "detail": "5 Str, +6 proficiency; Heavy, Two-Handed; mastery: Graze (chosen)"
+        },
+        {
+          "label": "Flail",
+          "value": "+11 · 1d8+5 Bludgeoning",
+          "detail": "5 Str, +6 proficiency; mastery: Sap (chosen)"
+        },
+        {
+          "label": "Javelin",
+          "value": "+11 · 1d6+5 Piercing",
+          "detail": "5 Str, +6 proficiency; Thrown (range 30/120); mastery: Slow (chosen); ×8"
+        },
+        {
+          "label": "Spear",
+          "value": "+11 · 1d6+5 Piercing (1d8+5 two-handed)",
+          "detail": "5 Str, +6 proficiency; Thrown, Versatile (range 20/60); mastery: Sap"
+        },
+        {
+          "label": "Shortbow",
+          "value": "+8 · 1d6+2 Piercing",
+          "detail": "2 Dex, +6 proficiency; Ammunition, Two-Handed (range 80/320); mastery: Vex"
+        }
+      ]
+    },
+    {
+      "title": "Features",
+      "entries": [
+        {
+          "label": "Fighting Style",
+          "value": "Defense",
+          "detail": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class. — You have honed your martial prowess and gain a Fighting Style feat of your choice (see \"Feats\"). Defense is recommended. Whenever you gain a Fighter level, you can replace the feat you chose with a different Fighting Style feat."
+        },
+        {
+          "label": "Second Wind",
+          "value": "Fighter 1 · 4 uses",
+          "detail": "You have a limited well of physical and mental stamina that you can draw on. As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level. You can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. When you reach certain Fighter levels, you gain more uses of this feature, as shown in the Second Wind column of the Fighter Features table."
+        },
+        {
+          "label": "Weapon Mastery",
+          "value": "Greatsword (Graze), Flail (Sap), Javelin (Slow), Longsword (Sap), Longbow (Slow), Maul (Topple)",
+          "detail": "Your training with weapons allows you to use the mastery properties of three kinds of Simple or Martial weapons of your choice. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices. When you reach certain Fighter levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Fighter Features table."
+        },
+        {
+          "label": "Action Surge",
+          "value": "Fighter 2 · 2 uses",
+          "detail": "You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action, except the Magic action. Once you use this feature, you can't do so again until you finish a Short or Long Rest. Starting at level 17, you can use it twice before a rest but only once on a turn."
+        },
+        {
+          "label": "Tactical Mind",
+          "value": "Fighter 2",
+          "detail": "You have a mind for tactics on and off the battlefield. When you fail an ability check, you can expend a use of your Second Wind to push yourself toward success. Rather than regaining Hit Points, you roll 1d10 and add the number rolled to the ability check, potentially turning it into a success. If the check still fails, this use of Second Wind isn't expended."
+        },
+        {
+          "label": "Tactical Shift",
+          "value": "Fighter 5",
+          "detail": "Whenever you activate your Second Wind with a Bonus Action, you can move up to half your Speed without provoking Opportunity Attacks."
+        },
+        {
+          "label": "Indomitable",
+          "value": "Fighter 9 · 3 uses",
+          "detail": "If you fail a saving throw, you can reroll it with a bonus equal to your Fighter level. You must use the new roll, and you can't use this feature again until you finish a Long Rest. You can use this feature twice before a Long Rest starting at level 13 and three times before a Long Rest starting at level 17."
+        },
+        {
+          "label": "Tactical Master",
+          "value": "Fighter 9",
+          "detail": "When you attack with a weapon whose mastery property you can use, you can replace that property with the Push, Sap, or Slow property for that attack."
+        },
+        {
+          "label": "Studied Attacks",
+          "value": "Fighter 13",
+          "detail": "You study your opponents and learn from each attack you make. If you make an attack roll against a creature and miss, you have Advantage on your next attack roll against that creature before the end of your next turn."
+        },
+        {
+          "label": "Three Extra Attacks",
+          "value": "Fighter 20",
+          "detail": "You can attack four times instead of once whenever you take the Attack action on your turn."
+        },
+        {
+          "label": "Remarkable Athlete",
+          "value": "Champion 3",
+          "detail": "Thanks to your athleticism, you have Advantage on Initiative rolls and Strength (Athletics) checks. In addition, immediately after you score a Critical Hit, you can move up to half your Speed without provoking Opportunity Attacks."
+        },
+        {
+          "label": "Additional Fighting Style",
+          "value": "Great Weapon Fighting",
+          "detail": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit. — You gain another Fighting Style feat of your choice."
+        },
+        {
+          "label": "Heroic Warrior",
+          "value": "Champion 10",
+          "detail": "The thrill of battle drives you toward victory. During combat, you can give yourself Heroic Inspiration whenever you start your turn without it."
+        },
+        {
+          "label": "Superior Critical",
+          "value": "Champion 15",
+          "detail": "Your attack rolls with weapons and Unarmed Strikes can now score a Critical Hit on a roll of 18-20 on the d20."
+        },
+        {
+          "label": "Survivor",
+          "value": "Champion 18",
+          "detail": "You attain the pinnacle of resilience in battle, giving you these benefits. Defy Death. You have Advantage on Death Saving Throws. Moreover, when you roll 18-20 on a Death Saving Throw, you gain the benefit of rolling a 20 on it. Heroic Rally. At the start of each of your turns, you regain Hit Points equal to 5 plus your Constitution modifier if you are Bloodied and have at least 1 Hit Point."
+        },
+        {
+          "label": "Resourceful",
+          "value": "Human",
+          "detail": "You gain Heroic Inspiration whenever you finish a Long Rest."
+        },
+        {
+          "label": "Skillful",
+          "value": "Human",
+          "detail": "You gain proficiency in one skill of your choice."
+        },
+        {
+          "label": "Versatile",
+          "value": "Human",
+          "detail": "You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended."
+        },
+        {
+          "label": "Savage Attacker",
+          "value": "origin feat from Soldier",
+          "detail": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target."
+        },
+        {
+          "label": "Alert",
+          "value": "origin feat from Human",
+          "detail": "Initiative Proficiency. When you roll Initiative, you can add your Proficiency Bonus to the roll. Initiative Swap. Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
+        },
+        {
+          "label": "Ability Score Improvement (level 4)",
+          "value": "feat from Fighter 4 · Strength +1, Constitution +1",
+          "detail": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Ability Score Improvement (level 6)",
+          "value": "feat from Fighter 6 · Strength +2",
+          "detail": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Ability Score Improvement (level 8)",
+          "value": "feat from Fighter 8 · Constitution +2",
+          "detail": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Skilled (level 12)",
+          "value": "feat from Fighter 12 · Stealth, Survival, Arcana",
+          "detail": "You gain proficiency in any combination of three skills or tools of your choice. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Ability Score Improvement (level 14)",
+          "value": "feat from Fighter 14 · Constitution +2",
+          "detail": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Ability Score Improvement (level 16)",
+          "value": "feat from Fighter 16 · Dexterity +2",
+          "detail": "Increase one ability score of your choice by 2, or increase two ability scores of your choice by 1. This feat can't increase an ability score above 20. Repeatable. You can take this feat more than once."
+        },
+        {
+          "label": "Boon of Combat Prowess",
+          "value": "feat from Fighter 19 · Strength +1",
+          "detail": "You gain the following benefits. Ability Score Increase. Increase one ability score of your choice by 1, to a maximum of 30. Peerless Aim. When you miss with an attack roll, you can hit instead. Once you use this benefit, you can't use it again until the start of your next turn."
+        },
+        {
+          "label": "Tool Proficiency",
+          "value": "Gaming Set",
+          "detail": "from Soldier"
+        }
+      ]
+    },
+    {
+      "title": "Equipment",
+      "entries": [
+        {
+          "label": "Chain Mail",
+          "value": "55 lb.",
+          "detail": "heavy armor (worn); from Fighter package A"
+        },
+        {
+          "label": "Greatsword",
+          "value": "6 lb.",
+          "detail": "martial melee weapon; from Fighter package A"
+        },
+        {
+          "label": "Flail",
+          "value": "2 lb.",
+          "detail": "martial melee weapon; from Fighter package A"
+        },
+        {
+          "label": "Javelin ×8",
+          "value": "16 lb.",
+          "detail": "simple melee weapon; from Fighter package A"
+        },
+        {
+          "label": "Dungeoneer's Pack",
+          "value": "55 lb.",
+          "detail": "gear; from Fighter package A"
+        },
+        {
+          "label": "Spear",
+          "value": "3 lb.",
+          "detail": "simple melee weapon; from Soldier"
+        },
+        {
+          "label": "Shortbow",
+          "value": "2 lb.",
+          "detail": "simple ranged weapon; from Soldier"
+        },
+        {
+          "label": "Arrows (20)",
+          "value": "1 lb.",
+          "detail": "gear; from Soldier"
+        },
+        {
+          "label": "Gaming Set",
+          "value": "0 lb.",
+          "detail": "tool; from Soldier"
+        },
+        {
+          "label": "Healer's Kit",
+          "value": "3 lb.",
+          "detail": "gear; from Soldier"
+        },
+        {
+          "label": "Quiver",
+          "value": "1 lb.",
+          "detail": "gear; from Soldier"
+        },
+        {
+          "label": "Traveler's Clothes",
+          "value": "4 lb.",
+          "detail": "gear; from Soldier"
+        },
+        {
+          "label": "Total Weight",
+          "value": "148 lb.",
+          "detail": "carrying capacity 315 lb. (Strength 21 × 15)"
+        },
+        {
+          "label": "Coin",
+          "value": "18 GP",
+          "detail": "4 GP from Fighter package A + 14 GP from Soldier"
+        }
+      ]
+    }
+  ]
+}

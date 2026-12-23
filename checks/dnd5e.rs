@@ -181,6 +181,175 @@ fn brannock_3_log(engine: &ruleset_dnd5e::Dnd5eEngine) -> Vec<Decision> {
     log
 }
 
+/// Brannock on to a level: Str and Con, then a second style, Skilled, Dex
+/// and an Epic Boon. Hit Points stay at the fixed value.
+fn brannock_to(engine: &ruleset_dnd5e::Dnd5eEngine, level: u32) -> Vec<Decision> {
+    use ruleset_dnd5e::{
+        slot_level_feat, slot_level_increase, slot_level_masteries, slot_level_skills,
+        slot_level_style,
+    };
+    const ASI: &str = "feat.general.ability-score-improvement";
+    let mut log = brannock_3_log(engine);
+    for l in 4..=level {
+        advance(engine, &mut log, l);
+        let raise = match l {
+            4 => Some((ASI, "increase.str1-con1")),
+            6 => Some((ASI, "increase.str2")),
+            8 | 14 => Some((ASI, "increase.con2")),
+            16 => Some((ASI, "increase.dex2")),
+            19 => Some(("feat.boon.combat-prowess", "increase.str1")),
+            _ => None,
+        };
+        if let Some((feat, scores)) = raise {
+            confirm(engine, &mut log, &slot_level_feat(l), one(feat));
+            confirm(engine, &mut log, &slot_level_increase(l), one(scores));
+        }
+        if l == 7 {
+            let style = one("feat.style.great-weapon-fighting");
+            confirm(engine, &mut log, &slot_level_style(l), style);
+        }
+        if l == 12 {
+            let skilled = one("feat.origin.skilled");
+            confirm(engine, &mut log, &slot_level_feat(l), skilled);
+            let skills = many(&["skill.stealth", "skill.survival", "skill.arcana"]);
+            confirm(engine, &mut log, &slot_level_skills(l), skills);
+        }
+        let mastery = match l {
+            4 => Some("weapon.longsword"),
+            10 => Some("weapon.longbow"),
+            16 => Some("weapon.maul"),
+            _ => None,
+        };
+        if let Some(weapon) = mastery {
+            confirm(engine, &mut log, &slot_level_masteries(l), many(&[weapon]));
+        }
+    }
+    log
+}
+
+fn brannock_20_log(engine: &ruleset_dnd5e::Dnd5eEngine) -> Vec<Decision> {
+    brannock_to(engine, 20)
+}
+
+/// Worked out by hand from SRD 5.2.1: the Fighter Features table and
+/// features (p. 47-49), feats (p. 87-88), Hit Points per level (p. 23) and
+/// the modifier table. Never copied from the app's own output.
+#[test]
+fn brannock_matches_the_published_rules_at_5_10_15_and_20() {
+    let engine = engine();
+    type Line = (&'static str, &'static str, &'static str);
+    let expect: [(u32, &[Line]); 4] = [
+        (
+            5,
+            &[
+                // 15 +2 Soldier +1 at 4; 14 +1 Soldier +1 at 4.
+                ("Ability Scores", "Strength", "18 (+4)"),
+                ("Ability Scores", "Constitution", "16 (+3)"),
+                // 10 + 3, then 4 x (6 + 3).
+                ("Combat", "Hit Points", "49"),
+                ("Combat", "Proficiency Bonus", "+3"),
+                // Chain mail 16, Defense 1.
+                ("Combat", "Armor Class", "17"),
+                // Dex 1 + proficiency 3 from Alert.
+                ("Combat", "Initiative", "+4"),
+                ("Combat", "Passive Perception", "14"),
+                ("Saving Throws", "Strength", "+7"),
+                ("Saving Throws", "Constitution", "+6"),
+                ("Saving Throws", "Dexterity", "+1"),
+                ("Attacks", "Greatsword", "+7 · 2d6+4 Slashing"),
+                ("Features", "Second Wind", "Fighter 1 · 3 uses"),
+                ("Features", "Action Surge", "Fighter 2"),
+                ("Features", "Extra Attack", "Fighter 5"),
+                ("Features", "Improved Critical", "Champion 3"),
+            ],
+        ),
+        (
+            10,
+            &[
+                ("Ability Scores", "Strength", "20 (+5)"),
+                ("Ability Scores", "Constitution", "18 (+4)"),
+                // 10 + 4, then 9 x (6 + 4).
+                ("Combat", "Hit Points", "104"),
+                ("Combat", "Hit Dice", "10d10"),
+                ("Combat", "Proficiency Bonus", "+4"),
+                ("Combat", "Initiative", "+5"),
+                ("Saving Throws", "Strength", "+9"),
+                ("Saving Throws", "Constitution", "+8"),
+                ("Attacks", "Greatsword", "+9 · 2d6+5 Slashing"),
+                ("Features", "Second Wind", "Fighter 1 · 4 uses"),
+                ("Features", "Indomitable", "Fighter 9"),
+                (
+                    "Features",
+                    "Additional Fighting Style",
+                    "Great Weapon Fighting",
+                ),
+                ("Features", "Heroic Warrior", "Champion 10"),
+            ],
+        ),
+        (
+            15,
+            &[
+                ("Ability Scores", "Constitution", "20 (+5)"),
+                // 10 + 5, then 14 x (6 + 5).
+                ("Combat", "Hit Points", "169"),
+                ("Combat", "Proficiency Bonus", "+5"),
+                ("Saving Throws", "Constitution", "+10"),
+                ("Attacks", "Greatsword", "+10 · 2d6+5 Slashing"),
+                // Dex 1 + 5, Skilled at 12.
+                ("Skills", "Stealth", "+6"),
+                ("Features", "Indomitable", "Fighter 9 · 2 uses"),
+                ("Features", "Two Extra Attacks", "Fighter 11"),
+                ("Features", "Superior Critical", "Champion 15"),
+            ],
+        ),
+        (
+            20,
+            &[
+                // An Epic Boon goes past 20.
+                ("Ability Scores", "Strength", "21 (+5)"),
+                ("Ability Scores", "Dexterity", "15 (+2)"),
+                // 10 + 5, then 19 x (6 + 5).
+                ("Combat", "Hit Points", "224"),
+                ("Combat", "Proficiency Bonus", "+6"),
+                ("Combat", "Initiative", "+8"),
+                ("Combat", "Passive Perception", "17"),
+                ("Saving Throws", "Strength", "+11"),
+                ("Attacks", "Greatsword", "+11 · 2d6+5 Slashing"),
+                ("Skills", "Stealth", "+8"),
+                ("Features", "Second Wind", "Fighter 1 · 4 uses"),
+                ("Features", "Action Surge", "Fighter 2 · 2 uses"),
+                ("Features", "Indomitable", "Fighter 9 · 3 uses"),
+                ("Features", "Three Extra Attacks", "Fighter 20"),
+                ("Features", "Survivor", "Champion 18"),
+            ],
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (level, lines) in expect {
+        let log = brannock_to(&engine, level);
+        let p = engine.project(&log, &[]).unwrap();
+        assert!(p.checklist.is_empty(), "level {level}: {:#?}", p.checklist);
+        for (section, label, want) in lines {
+            let got = p.sheet.entry(section, label).map(|e| e.value.as_str());
+            if got != Some(want) {
+                wrong.push(format!("{level} {section} {label}: {got:?}, not {want}"));
+            }
+        }
+        let features = |name: &str| p.sheet.entry("Features", name).is_some();
+        // A feature that improves on another takes its place.
+        assert_eq!(features("Extra Attack"), level < 11);
+        assert_eq!(features("Improved Critical"), level < 15);
+        let mastered = &p.sheet.entry("Features", "Weapon Mastery").unwrap().value;
+        let count = [(5, 4), (10, 5), (15, 5), (20, 6)]
+            .iter()
+            .find(|(l, _)| *l == level)
+            .unwrap()
+            .1;
+        assert_eq!(mastered.split(", ").count(), count, "{level}: {mastered}");
+    }
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 /// A point-buy build spending exactly the budget, taking the gold
 /// alternative: unarmored, nothing carried.
 fn gold_log(engine: &ruleset_dnd5e::Dnd5eEngine) -> Vec<Decision> {
@@ -266,10 +435,11 @@ fn value(sheet: &types::SheetView, section: &str, label: &str) -> String {
 
 type GoldenBuild = fn(&ruleset_dnd5e::Dnd5eEngine) -> Vec<Decision>;
 
-fn golden_names() -> [(&'static str, GoldenBuild); 5] {
+fn golden_names() -> [(&'static str, GoldenBuild); 6] {
     [
         ("brannock", brannock_log),
         ("brannock-3", brannock_3_log),
+        ("brannock-20", brannock_20_log),
         ("nell-gold", gold_log),
         ("ysolde", ysolde_log),
         ("ysolde-3", ysolde_3_log),
@@ -900,11 +1070,16 @@ fn minted_5e_characters_finalize_and_level_to_the_cap_across_seeds() {
         assert_eq!(status, 200, "{outcome}");
         let view = lv::complete_level(&client, url, &id);
         assert_eq!(view["state"], "finalized");
-        assert!(view["next_level"].is_null(), "at the cap");
-        assert!(view["sheet"]["summary"][0]
-            .as_str()
-            .unwrap()
-            .contains("Fighter 3"));
+        assert_eq!(view["next_level"], 4);
+        // One of them goes all the way through the server.
+        if seed == 0 {
+            let mut view = view;
+            while !view["next_level"].is_null() {
+                view = lv::complete_level(&client, url, &id);
+            }
+            let summary = view["sheet"]["summary"][0].as_str().unwrap();
+            assert!(summary.contains("Fighter 20"), "{summary}");
+        }
     }
     assert!(seen_species.len() > 1, "mints vary: {seen_species:?}");
     drop(server);

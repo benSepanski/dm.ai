@@ -10,9 +10,10 @@ use types::{check_roll_shape, OptionId, OptionView, Selection, SlotId, SlotViewK
 use crate::data::RulesData;
 use crate::mechanics::{
     describe_selection, format_signed, illegal, incomplete, origin_label, sel_multi, sel_single,
-    slot_level_hit_die, slot_level_hit_points, slot_level_subclass, step_level, Dnd5eState,
-    HitPointsChoice, HP_OPTION_FIXED, HP_OPTION_ROLL, SLOT_CLASS, SLOT_CLASS_MASTERIES,
-    SLOT_CLASS_SKILLS, SLOT_CLASS_STYLE, SLOT_EQUIPMENT_PACKAGE, STEP_CLASS, STEP_CLASS_CHOICES,
+    slot_level_hit_die, slot_level_hit_points, slot_level_masteries, slot_level_subclass,
+    step_level, Dnd5eState, HitPointsChoice, HP_OPTION_FIXED, HP_OPTION_ROLL, SLOT_CLASS,
+    SLOT_CLASS_MASTERIES, SLOT_CLASS_SKILLS, SLOT_CLASS_STYLE, SLOT_EQUIPMENT_PACKAGE, STEP_CLASS,
+    STEP_CLASS_CHOICES,
 };
 
 fn option(id: &str, label: &str, summary: String, details: Vec<String>) -> OptionView {
@@ -252,135 +253,10 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Dnd5eState>>
         describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
     });
 
-    // --- Weapon masteries ---
-    let d = data.clone();
-    let d_kind = data.clone();
-    let d_apply = data.clone();
-    let d_val = data.clone();
-    let d_val2 = data.clone();
-    let d_desc = data.clone();
-    regs.push(SlotRegistration::<Dnd5eState> {
-        id: SlotId::new(SLOT_CLASS_MASTERIES),
-        step: StepId::new(STEP_CLASS_CHOICES),
-        label: "Weapon masteries".into(),
-        required: true,
-        presentation_hint: Box::new(|_| None),
-        kind: Box::new(move |state| SlotViewKind::Multi {
-            count: state
-                .class
-                .as_ref()
-                .and_then(|id| d_kind.class(id))
-                .map(|c| c.weapon_mastery_count)
-                .unwrap_or(0),
-        }),
-        unlock: Box::new(
-            move |state| match state.class.as_ref().and_then(|id| d.class(id)) {
-                Some(c) if c.weapon_mastery_feature.is_some() => Availability::Open,
-                Some(_) => Availability::Hidden,
-                None => Availability::Locked {
-                    reason: "choose a class first".into(),
-                },
-            },
-        ),
-        dependents: vec![],
-        options: Box::new(move |state| {
-            let Some(c) = state.class.as_ref().and_then(|id| d_apply.class(id)) else {
-                return vec![];
-            };
-            d_apply
-                .equipment
-                .weapons
-                .iter()
-                .filter(|w| c.is_proficient_with_weapon(w))
-                .map(|w| {
-                    let mut o = option(
-                        &w.id,
-                        &w.name,
-                        format!("{} — {} {}", w.mastery, w.damage, w.damage_type),
-                        if w.properties.is_empty() {
-                            vec![]
-                        } else {
-                            vec![w.properties.join(", ")]
-                        },
-                    );
-                    o.group = Some(format!("{} {} weapons", capitalize(&w.category), w.kind));
-                    o.badge = Some(w.mastery.clone());
-                    o
-                })
-                .collect()
-        }),
-        apply: Box::new(move |state, decision| {
-            let ids = sel_multi(&decision.selection)?;
-            let Some(c) = state.class.as_ref().and_then(|id| d_val.class(id)) else {
-                return Err(ApplyError::new(
-                    "choose a class before its weapon masteries",
-                ));
-            };
-            for id in ids {
-                let w = d_val
-                    .weapon(id.as_str())
-                    .ok_or_else(|| ApplyError::new(format!("unknown weapon '{id}'")))?;
-                if !c.is_proficient_with_weapon(w) {
-                    return Err(ApplyError::new(format!(
-                        "{} is not proficient with the {}",
-                        c.name, w.name
-                    )));
-                }
-            }
-            state.masteries = ids.iter().map(|i| i.as_str().to_string()).collect();
-            Ok(())
-        }),
-        validate: Box::new(move |state, decision| {
-            let Some(c) = state.class.as_ref().and_then(|id| d_val2.class(id)) else {
-                return vec![];
-            };
-            let Some(feature_id) = &c.weapon_mastery_feature else {
-                return vec![];
-            };
-            let feature = c
-                .feature(feature_id)
-                .map(|f| f.name.clone())
-                .unwrap_or_default();
-            let count = c.weapon_mastery_count as usize;
-            let mut out = Vec::new();
-            if decision.is_none() || state.masteries.len() < count {
-                out.push(incomplete(
-                    SLOT_CLASS_MASTERIES,
-                    STEP_CLASS_CHOICES,
-                    &feature,
-                    &format!(
-                        "{} weapon mastery choice(s) left",
-                        count - state.masteries.len().min(count)
-                    ),
-                    &format!("from {}", c.name),
-                ));
-            }
-            if state.masteries.len() > count {
-                out.push(illegal(
-                    SLOT_CLASS_MASTERIES,
-                    STEP_CLASS_CHOICES,
-                    &feature,
-                    &format!("Choose exactly {count} kinds of weapon"),
-                    &format!("from {}", c.name),
-                ));
-            }
-            let mut sorted = state.masteries.clone();
-            sorted.sort();
-            sorted.dedup();
-            if sorted.len() != state.masteries.len() {
-                out.push(illegal(
-                    SLOT_CLASS_MASTERIES,
-                    STEP_CLASS_CHOICES,
-                    &feature,
-                    "Each kind of weapon can be chosen only once",
-                    &format!("from {}", c.name),
-                ));
-            }
-            out
-        }),
-        meters: Box::new(|_, _| vec![]),
-        describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
-    });
+    // --- Weapon masteries, in creation and at each level that adds some ---
+    for level in data.mastery_levels() {
+        regs.push(masteries_slot(data, level));
+    }
 
     // --- Subclass, at every level some class opens the choice ---
     for level in data.subclass_levels() {
@@ -671,6 +547,175 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Dnd5eState>>
     }
 
     regs
+}
+
+/// The weapons whose mastery one level adds.
+fn masteries_slot(data: &Arc<RulesData>, level: u32) -> SlotRegistration<Dnd5eState> {
+    fn mastered(state: &Dnd5eState, level: u32) -> &[String] {
+        if level == 1 {
+            &state.masteries
+        } else {
+            state
+                .level_masteries
+                .get(&level)
+                .map(Vec::as_slice)
+                .unwrap_or_default()
+        }
+    }
+    fn count(data: &RulesData, state: &Dnd5eState, level: u32) -> u32 {
+        let class = state.class.as_ref().and_then(|id| data.class(id));
+        class
+            .filter(|c| c.weapon_mastery_feature.is_some())
+            .map_or(0, |c| c.weapon_mastery_count.gained_at(level))
+    }
+    let (slot, step) = if level == 1 {
+        (
+            SLOT_CLASS_MASTERIES.to_string(),
+            STEP_CLASS_CHOICES.to_string(),
+        )
+    } else {
+        (slot_level_masteries(level), step_level(level))
+    };
+    let d_kind = data.clone();
+    let d_unlock = data.clone();
+    let d_opts = data.clone();
+    let d_apply = data.clone();
+    let d_val = data.clone();
+    let d_desc = data.clone();
+    SlotRegistration::<Dnd5eState> {
+        id: SlotId::new(&slot),
+        step: StepId::new(&step),
+        label: "Weapon masteries".into(),
+        required: true,
+        presentation_hint: Box::new(|_| None),
+        kind: Box::new(move |state| SlotViewKind::Multi {
+            count: count(&d_kind, state, level),
+        }),
+        unlock: Box::new(move |state| {
+            if level == 1 && state.class.is_none() {
+                return Availability::Locked {
+                    reason: "choose a class first".into(),
+                };
+            }
+            if count(&d_unlock, state, level) > 0 && (level == 1 || state.level() == level) {
+                Availability::Open
+            } else {
+                Availability::Hidden
+            }
+        }),
+        dependents: vec![],
+        options: Box::new(move |state| {
+            let Some(c) = state.class.as_ref().and_then(|id| d_opts.class(id)) else {
+                return vec![];
+            };
+            let own = mastered(state, level);
+            d_opts
+                .equipment
+                .weapons
+                .iter()
+                .filter(|w| c.is_proficient_with_weapon(w))
+                .map(|w| {
+                    let mut o = option(
+                        &w.id,
+                        &w.name,
+                        format!("{} — {} {}", w.mastery, w.damage, w.damage_type),
+                        if w.properties.is_empty() {
+                            vec![]
+                        } else {
+                            vec![w.properties.join(", ")]
+                        },
+                    );
+                    o.group = Some(format!("{} {} weapons", capitalize(&w.category), w.kind));
+                    o.badge = Some(w.mastery.clone());
+                    if !own.contains(&w.id) && state.all_masteries().any(|id| *id == w.id) {
+                        o.available = false;
+                        o.unavailable_reason = Some("already mastered".into());
+                    }
+                    o
+                })
+                .collect()
+        }),
+        apply: Box::new(move |state, decision| {
+            let ids = sel_multi(&decision.selection)?;
+            let Some(c) = state.class.as_ref().and_then(|id| d_apply.class(id)) else {
+                return Err(ApplyError::new(
+                    "choose a class before its weapon masteries",
+                ));
+            };
+            for id in ids {
+                let w = d_apply
+                    .weapon(id.as_str())
+                    .ok_or_else(|| ApplyError::new(format!("unknown weapon '{id}'")))?;
+                if !c.is_proficient_with_weapon(w) {
+                    return Err(ApplyError::new(format!(
+                        "{} is not proficient with the {}",
+                        c.name, w.name
+                    )));
+                }
+            }
+            let picks: Vec<String> = ids.iter().map(|i| i.as_str().to_string()).collect();
+            if level == 1 {
+                state.masteries = picks;
+            } else {
+                state.level_masteries.insert(level, picks);
+            }
+            Ok(())
+        }),
+        validate: Box::new(move |state, decision| {
+            let Some(c) = state.class.as_ref().and_then(|id| d_val.class(id)) else {
+                return vec![];
+            };
+            let count = count(&d_val, state, level) as usize;
+            if count == 0 {
+                return vec![];
+            }
+            let feature = c
+                .weapon_mastery_feature
+                .as_ref()
+                .and_then(|id| c.feature(id))
+                .map(|f| f.name.clone())
+                .unwrap_or_default();
+            let source = format!("from {}", c.name);
+            let chosen = mastered(state, level);
+            let mut out = Vec::new();
+            if decision.is_none() || chosen.len() < count {
+                out.push(incomplete(
+                    &slot,
+                    &step,
+                    &feature,
+                    &format!(
+                        "{} weapon mastery choice(s) left",
+                        count - chosen.len().min(count)
+                    ),
+                    &source,
+                ));
+            }
+            if chosen.len() > count {
+                out.push(illegal(
+                    &slot,
+                    &step,
+                    &feature,
+                    &format!("Choose exactly {count} kinds of weapon"),
+                    &source,
+                ));
+            }
+            if chosen
+                .iter()
+                .any(|id| state.all_masteries().filter(|m| *m == id).count() > 1)
+            {
+                out.push(illegal(
+                    &slot,
+                    &step,
+                    &feature,
+                    "Each kind of weapon can be chosen only once",
+                    &source,
+                ));
+            }
+            out
+        }),
+        meters: Box::new(|_, _| vec![]),
+        describe: Box::new(move |sel| describe_selection(&d_desc, sel)),
+    }
 }
 
 fn capitalize(s: &str) -> String {

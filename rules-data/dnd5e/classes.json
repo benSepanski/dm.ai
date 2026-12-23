@@ -47,7 +47,12 @@
       {
         "id": "feature.fighter.second-wind",
         "name": "Second Wind",
-        "text": "You have a limited well of physical and mental stamina that you can draw on. As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level. You can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. When you reach certain Fighter levels, you gain more uses of this feature, as shown in the Second Wind column of the Fighter Features table."
+        "text": "You have a limited well of physical and mental stamina that you can draw on. As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level. You can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. When you reach certain Fighter levels, you gain more uses of this feature, as shown in the Second Wind column of the Fighter Features table.",
+        "uses": {
+          "1": 2,
+          "4": 3,
+          "10": 4
+        }
       },
       {
         "id": "feature.fighter.weapon-mastery",
@@ -57,7 +62,12 @@
     ],
     "fighting_style_feature": "feature.fighter.fighting-style",
     "weapon_mastery_feature": "feature.fighter.weapon-mastery",
-    "weapon_mastery_count": 3,
+    "weapon_mastery_count": {
+      "1": 3,
+      "4": 4,
+      "10": 5,
+      "16": 6
+    },
     "advancement": [
       {
         "level": 2,
@@ -65,7 +75,11 @@
           {
             "id": "feature.fighter.action-surge",
             "name": "Action Surge",
-            "text": "You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action, except the Magic action. Once you use this feature, you can't do so again until you finish a Short or Long Rest. Starting at level 17, you can use it twice before a rest but only once on a turn."
+            "text": "You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action, except the Magic action. Once you use this feature, you can't do so again until you finish a Short or Long Rest. Starting at level 17, you can use it twice before a rest but only once on a turn.",
+            "uses": {
+              "2": 1,
+              "17": 2
+            }
           },
           {
             "id": "feature.fighter.tactical-mind",
@@ -80,6 +94,159 @@
         "features": [],
         "subclass_choice": true,
         "subclass_text": "You gain a Fighter subclass of your choice. A subclass is a specialization that grants you features at certain Fighter levels. For the rest of your career, you gain each of your subclass's features that are of your Fighter level or lower."
+      },
+      {
+        "level": 4,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 5,
+        "features": [
+          {
+            "id": "feature.fighter.extra-attack",
+            "name": "Extra Attack",
+            "text": "You can attack twice instead of once whenever you take the Attack action on your turn."
+          },
+          {
+            "id": "feature.fighter.tactical-shift",
+            "name": "Tactical Shift",
+            "text": "Whenever you activate your Second Wind with a Bonus Action, you can move up to half your Speed without provoking Opportunity Attacks."
+          }
+        ],
+        "subclass_choice": false
+      },
+      {
+        "level": 6,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 7,
+        "features": [],
+        "subclass_choice": false
+      },
+      {
+        "level": 8,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 9,
+        "features": [
+          {
+            "id": "feature.fighter.indomitable",
+            "name": "Indomitable",
+            "text": "If you fail a saving throw, you can reroll it with a bonus equal to your Fighter level. You must use the new roll, and you can't use this feature again until you finish a Long Rest. You can use this feature twice before a Long Rest starting at level 13 and three times before a Long Rest starting at level 17.",
+            "uses": {
+              "9": 1,
+              "13": 2,
+              "17": 3
+            }
+          },
+          {
+            "id": "feature.fighter.tactical-master",
+            "name": "Tactical Master",
+            "text": "When you attack with a weapon whose mastery property you can use, you can replace that property with the Push, Sap, or Slow property for that attack."
+          }
+        ],
+        "subclass_choice": false
+      },
+      {
+        "level": 10,
+        "features": [],
+        "subclass_choice": false
+      },
+      {
+        "level": 11,
+        "features": [
+          {
+            "id": "feature.fighter.two-extra-attacks",
+            "name": "Two Extra Attacks",
+            "text": "You can attack three times instead of once whenever you take the Attack action on your turn.",
+            "replaces": "feature.fighter.extra-attack"
+          }
+        ],
+        "subclass_choice": false
+      },
+      {
+        "level": 12,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 13,
+        "features": [
+          {
+            "id": "feature.fighter.studied-attacks",
+            "name": "Studied Attacks",
+            "text": "You study your opponents and learn from each attack you make. If you make an attack roll against a creature and miss, you have Advantage on your next attack roll against that creature before the end of your next turn."
+          }
+        ],
+        "subclass_choice": false
+      },
+      {
+        "level": 14,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 15,
+        "features": [],
+        "subclass_choice": false
+      },
+      {
+        "level": 16,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Ability Score Improvement"
+        }
+      },
+      {
+        "level": 17,
+        "features": [],
+        "subclass_choice": false
+      },
+      {
+        "level": 18,
+        "features": [],
+        "subclass_choice": false
+      },
+      {
+        "level": 19,
+        "features": [],
+        "subclass_choice": false,
+        "feat_choice": {
+          "name": "Epic Boon"
+        }
+      },
+      {
+        "level": 20,
+        "features": [
+          {
+            "id": "feature.fighter.three-extra-attacks",
+            "name": "Three Extra Attacks",
+            "text": "You can attack four times instead of once whenever you take the Attack action on your turn.",
+            "replaces": "feature.fighter.two-extra-attacks"
+          }
+        ],
+        "subclass_choice": false
       }
     ],
     "equipment_packages": [

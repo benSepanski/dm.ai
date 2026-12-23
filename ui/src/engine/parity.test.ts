@@ -50,6 +50,7 @@ const cases: [string, string][] = [
   ["pf2e", "krivvy"],
   ["dnd5e", "brannock"],
   ["dnd5e", "brannock-3"],
+  ["dnd5e", "brannock-20"],
   ["dnd5e", "nell-gold"],
   ["dnd5e", "ysolde"],
   ["dnd5e", "ysolde-3"],

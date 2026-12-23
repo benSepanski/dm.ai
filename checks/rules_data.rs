@@ -513,7 +513,7 @@ fn advancement_tables_reach_the_shipped_cap() {
 }
 
 /// 5.5e advancement data as JSON facts: every class's advancement runs
-/// 2..=3 contiguously, fixed features carry `feature.` IDs, and every
+/// 2..=20 contiguously, fixed features carry `feature.` IDs, and every
 /// subclass record cross-references a shipped class.
 #[test]
 fn dnd5e_advancement_tables_reach_the_shipped_cap() {
@@ -537,7 +537,11 @@ fn dnd5e_advancement_tables_reach_the_shipped_cap() {
             .iter()
             .map(|a| a["level"].as_u64().unwrap())
             .collect();
-        assert_eq!(levels, vec![2, 3], "{id}: advancement must run 2..=3");
+        assert_eq!(
+            levels,
+            (2..=20).collect::<Vec<u64>>(),
+            "{id}: advancement must run 2..=20"
+        );
         for adv in class["advancement"].as_array().unwrap() {
             for feature in adv["features"].as_array().into_iter().flatten() {
                 assert!(

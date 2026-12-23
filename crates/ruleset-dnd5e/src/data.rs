@@ -226,15 +226,68 @@ pub enum Effect {
     RangedAttackBonus { bonus: i32 },
     /// Bonus to AC while wearing Light, Medium, or Heavy armor (Defense).
     ArmorClassBonusArmored { bonus: i32 },
+    /// Raises scores of the player's choice, none above `max`. Each way
+    /// lists the amounts it gives, one per different ability.
+    AbilityIncrease {
+        ways: Vec<Vec<u32>>,
+        from: Vec<Ability>,
+        max: u32,
+    },
+}
+
+/// What a feat asks of the character taking it. Unknown kinds fail to
+/// parse; all of a feat's prerequisites must hold.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Prerequisite {
+    Level { level: u32 },
+    Score { any_of: Vec<Ability>, at_least: u32 },
+    Feature { feature: FeatureKind },
+}
+
+/// The class features the SRD's feats name as prerequisites.
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum FeatureKind {
+    FightingStyle,
+    Spellcasting,
+}
+
+/// A number that grows at certain levels: the entry at the highest listed
+/// level reached applies.
+#[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
+#[serde(transparent)]
+pub struct Growth(pub BTreeMap<u32, u32>);
+
+impl Growth {
+    pub fn at(&self, level: u32) -> u32 {
+        self.0.range(..=level).next_back().map_or(0, |(_, n)| *n)
+    }
+    pub fn first(&self) -> u32 {
+        self.0.values().next().copied().unwrap_or(0)
+    }
+    /// How much reaching `level` adds.
+    pub fn gained_at(&self, level: u32) -> u32 {
+        self.at(level)
+            .saturating_sub(self.at(level.saturating_sub(1)))
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct FeatRecord {
     pub id: String,
     pub name: String,
-    /// `origin` or `fighting-style`.
+    /// `origin`, `fighting-style`, `general` or `epic-boon`.
     pub category: String,
     pub text: String,
+    #[serde(default)]
+    pub prerequisites: Vec<Prerequisite>,
+    #[serde(default)]
+    pub repeatable: bool,
+    /// How often a repeatable feat can be held, when each copy must differ
+    /// (Magic Initiate: one per spell list).
+    #[serde(default)]
+    pub repeat_limit: Option<u32>,
     #[serde(default)]
     pub effects: Vec<Effect>,
     pub source: SourceRef,
@@ -246,6 +299,25 @@ impl FeatRecord {
     }
     pub fn is_fighting_style(&self) -> bool {
         self.category == "fighting-style"
+    }
+    /// The level a character must have reached to be shown this feat.
+    pub fn level(&self) -> u32 {
+        self.prerequisites
+            .iter()
+            .filter_map(|p| match p {
+                Prerequisite::Level { level } => Some(*level),
+                _ => None,
+            })
+            .max()
+            .unwrap_or(1)
+    }
+    pub fn category_name(&self) -> &'static str {
+        match self.category.as_str() {
+            "origin" => "Origin feat",
+            "fighting-style" => "Fighting Style feat",
+            "epic-boon" => "Epic Boon feat",
+            _ => "General feat",
+        }
     }
     /// The count of a `choose_skills_or_tools` effect, when present.
     pub fn skill_or_tool_choices(&self) -> u32 {
@@ -272,6 +344,18 @@ pub struct ClassFeature {
     pub id: String,
     pub name: String,
     pub text: String,
+    /// Uses, for a feature whose number of uses the table grows.
+    #[serde(default)]
+    pub uses: Option<Growth>,
+    /// The earlier feature this one stands in for on the sheet.
+    #[serde(default)]
+    pub replaces: Option<String>,
+}
+
+/// A level's choice of a feat: the feature that grants it.
+#[derive(Debug, Clone, Deserialize)]
+pub struct FeatChoice {
+    pub name: String,
 }
 
 /// One level of a class's advancement table (level 2 and up): the fixed
@@ -285,6 +369,8 @@ pub struct AdvancementLevel {
     pub subclass_choice: bool,
     #[serde(default)]
     pub subclass_text: String,
+    #[serde(default)]
+    pub feat_choice: Option<FeatChoice>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -324,7 +410,7 @@ pub struct ClassRecord {
     #[serde(default)]
     pub weapon_mastery_feature: Option<String>,
     #[serde(default)]
-    pub weapon_mastery_count: u32,
+    pub weapon_mastery_count: Growth,
     #[serde(default)]
     pub advancement: Vec<AdvancementLevel>,
     pub equipment_packages: Vec<EquipmentPackage>,
@@ -369,6 +455,11 @@ pub struct SubclassFeature {
     pub id: String,
     pub name: String,
     pub text: String,
+    #[serde(default)]
+    pub replaces: Option<String>,
+    /// Whether the feature is a further Fighting Style feat.
+    #[serde(default)]
+    pub fighting_style_choice: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -699,17 +790,40 @@ impl RulesData {
         }
 
         for f in &self.feats {
-            if !f.is_origin() && !f.is_fighting_style() {
+            if !matches!(
+                f.category.as_str(),
+                "origin" | "fighting-style" | "general" | "epic-boon"
+            ) {
                 return Err(integrity(format!(
                     "feat '{}' has unknown category '{}'",
                     f.id, f.category
                 )));
             }
+            if f.repeat_limit.is_some() && !f.repeatable {
+                return Err(integrity(format!(
+                    "feat '{}' limits repeats but is not repeatable",
+                    f.id
+                )));
+            }
+            for e in &f.effects {
+                let Effect::AbilityIncrease { ways, from, .. } = e else {
+                    continue;
+                };
+                if ways.is_empty()
+                    || ways
+                        .iter()
+                        .any(|w| w.is_empty() || w.len() > from.len() || w.contains(&0))
+                {
+                    return Err(integrity(format!(
+                        "feat '{}' has an ability increase nobody could take",
+                        f.id
+                    )));
+                }
+            }
         }
 
-        // Classes: skills resolve, packages resolve, advancement tables run
-        // contiguously from level 2 and every class reaches the shipped cap.
-        let cap = self.max_advancement_level();
+        // Classes: skills resolve, packages resolve, and advancement tables
+        // run contiguously from level 2 to wherever the class ends.
         for c in &self.classes {
             for skill in &c.skill_choice.from {
                 if self.skill(skill).is_none() {
@@ -746,7 +860,7 @@ impl RulesData {
                         c.id
                     )));
                 }
-                if c.weapon_mastery_count == 0 {
+                if c.weapon_mastery_count.at(1) == 0 {
                     return Err(integrity(format!(
                         "class '{}' has a weapon-mastery feature but a zero count",
                         c.id
@@ -779,12 +893,19 @@ impl RulesData {
                     )));
                 }
             }
-            if cap > 1 && c.level_cap() != cap {
-                return Err(integrity(format!(
-                    "class '{}' defines levels through {} but the shipped cap is {cap} — every class must reach the cap",
-                    c.id,
-                    c.level_cap()
-                )));
+            let known: BTreeSet<&str> = c
+                .features
+                .iter()
+                .chain(c.advancement.iter().flat_map(|a| a.features.iter()))
+                .map(|f| f.id.as_str())
+                .collect();
+            for f in c.advancement.iter().flat_map(|a| a.features.iter()) {
+                if f.replaces.as_deref().is_some_and(|r| !known.contains(r)) {
+                    return Err(integrity(format!(
+                        "class '{}' feature '{}' replaces an unknown feature",
+                        c.id, f.id
+                    )));
+                }
             }
             if c.equipment_packages.is_empty() {
                 return Err(integrity(format!(
@@ -827,6 +948,15 @@ impl RulesData {
                 if !f.id.starts_with("feature.") {
                     return Err(integrity(format!(
                         "subclass '{}' feature '{}' must carry a 'feature.' ID",
+                        s.id, f.id
+                    )));
+                }
+                if f.replaces
+                    .as_ref()
+                    .is_some_and(|r| !s.features.iter().any(|o| &o.id == r))
+                {
+                    return Err(integrity(format!(
+                        "subclass '{}' feature '{}' replaces an unknown feature",
                         s.id, f.id
                     )));
                 }
@@ -902,6 +1032,35 @@ impl RulesData {
         levels.sort_unstable();
         levels.dedup();
         levels
+    }
+
+    /// Every level at which some shipped class gives a feat.
+    pub fn feat_choice_levels(&self) -> BTreeSet<u32> {
+        self.classes
+            .iter()
+            .flat_map(|c| &c.advancement)
+            .filter(|a| a.feat_choice.is_some())
+            .map(|a| a.level)
+            .collect()
+    }
+
+    /// Every level at which some shipped class masters more weapons.
+    pub fn mastery_levels(&self) -> BTreeSet<u32> {
+        self.classes
+            .iter()
+            .flat_map(|c| c.weapon_mastery_count.0.keys().copied())
+            .collect()
+    }
+
+    /// Every level at which some shipped subclass opens another Fighting
+    /// Style feat.
+    pub fn extra_style_levels(&self) -> BTreeSet<u32> {
+        self.subclasses
+            .iter()
+            .flat_map(|s| &s.features)
+            .filter(|f| f.fighting_style_choice)
+            .map(|f| f.level)
+            .collect()
     }
 
     pub fn skill(&self, id: &str) -> Option<&SkillRecord> {

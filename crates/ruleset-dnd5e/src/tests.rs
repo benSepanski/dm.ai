@@ -11,7 +11,8 @@ use types::{
 };
 
 use crate::mechanics::{
-    slot_level_advance, slot_level_hit_die, slot_level_hit_points, slot_level_subclass, step_level,
+    slot_level_advance, slot_level_feat, slot_level_hit_die, slot_level_hit_points,
+    slot_level_increase, slot_level_skills, slot_level_style, slot_level_subclass, step_level,
     Ability, Increase, BACKGROUND_EQUIPMENT_GOLD, BACKGROUND_EQUIPMENT_PACKAGE, HP_OPTION_FIXED,
     HP_OPTION_ROLL, SLOT_BACKGROUND, SLOT_BACKGROUND_EQUIPMENT, SLOT_BACKGROUND_INCREASE,
     SLOT_CLASS, SLOT_CLASS_MASTERIES, SLOT_CLASS_SKILLS, SLOT_CLASS_STYLE, SLOT_EQUIPMENT_PACKAGE,
@@ -187,7 +188,7 @@ fn embedded_data_parses_and_the_engine_constructs() {
     let data = crate::embedded_data().expect("embedded data parses");
     assert_eq!(data.manifest.system, "dnd5e");
     assert_eq!(data.manifest.version, "dnd5e-srd.0.3.0");
-    assert_eq!(data.max_advancement_level(), 3);
+    assert_eq!(data.max_advancement_level(), 20);
     assert_eq!(data.subclass_levels(), vec![3]);
     let rs = crate::embedded();
     let lines = engine_core::Ruleset::license_lines(&*rs);
@@ -379,7 +380,10 @@ fn brannock_levels_to_3_through_the_advance_and_subclass_slots() {
     );
     assert!(p.sheet.entry("Features", "Remarkable Athlete").is_some());
     assert_eq!(engine_core::Ruleset::level_of(&*rs, &log).unwrap(), 3);
-    assert_eq!(engine_core::Ruleset::next_level(&*rs, &log).unwrap(), None);
+    assert_eq!(
+        engine_core::Ruleset::next_level(&*rs, &log).unwrap(),
+        Some(4)
+    );
     assert!(engine_core::Ruleset::is_advance_slot(
         &*rs,
         &SlotId::new(slot_level_advance(2))
@@ -1676,4 +1680,336 @@ fn changing_the_hit_point_choice_previews_the_die_it_clears() {
         .map(|c| c.selection_label.as_str())
         .collect();
     assert_eq!(labels, vec!["roll the hit die", "7 (rolled, roll 1 of 1)"]);
+}
+
+// ---- Levels 4 and up ----------------------------------------------------
+
+/// Brannock advanced to a level, every feat choice taken as given and the
+/// other new choices filled with whatever is offered first.
+fn brannock_to(engine: &Dnd5eEngine, level: u32, feats: &[(u32, &str, &str)]) -> Vec<Decision> {
+    let mut log = brannock_log(engine);
+    for l in 2..=level {
+        confirm(
+            engine,
+            &mut log,
+            &slot_level_advance(l),
+            one(&format!("advance.{l}")),
+        );
+        if let Some((_, feat, raise)) = feats.iter().find(|(at, _, _)| *at == l) {
+            confirm(engine, &mut log, &slot_level_feat(l), one(feat));
+            if !raise.is_empty() {
+                confirm(engine, &mut log, &slot_level_increase(l), one(raise));
+            }
+        }
+        while let Some(open) = first_open(engine, &log, l, level) {
+            confirm(engine, &mut log, &open.0, open.1);
+        }
+    }
+    log
+}
+
+/// The first unmade required choice, filled with its first legal options.
+/// The last level's feat is left for the test to choose.
+fn first_open(
+    engine: &Dnd5eEngine,
+    log: &[Decision],
+    level: u32,
+    last: u32,
+) -> Option<(String, Selection)> {
+    let p = engine.project(log, &[]).unwrap();
+    let slot = p
+        .checklist
+        .iter()
+        .map(|e| e.slot.as_str())
+        .find(|s| level < last || !s.starts_with(&slot_level_feat(level)))?;
+    let view = slot_view(&p, slot).unwrap();
+    let open: Vec<&str> = view
+        .options
+        .iter()
+        .filter(|o| o.available)
+        .map(|o| o.id.as_str())
+        .collect();
+    let selection = match view.kind {
+        SlotViewKind::Multi { count } => many(&open[..count as usize]),
+        _ => one(open[0]),
+    };
+    Some((slot.to_string(), selection))
+}
+
+const ASI: &str = "feat.general.ability-score-improvement";
+
+fn offered<'a>(p: &'a ProjectionView, slot: &str, id: &str) -> Option<&'a types::OptionView> {
+    slot_view(p, slot)?
+        .options
+        .iter()
+        .find(|o| o.id.as_str() == id)
+}
+
+#[test]
+fn a_feat_is_listed_from_its_level_and_judged_by_its_prerequisites() {
+    let engine = engine();
+    let at_4 = engine.project(&brannock_to(&engine, 4, &[]), &[]).unwrap();
+    let slot = slot_level_feat(4);
+    assert_eq!(
+        slot_view(&at_4, &slot).unwrap().label,
+        "Ability Score Improvement"
+    );
+    // Highest level first, and nothing above the character's level.
+    let first = &slot_view(&at_4, &slot).unwrap().options[0];
+    assert_eq!(
+        (first.id.as_str(), first.group.as_deref()),
+        (ASI, Some("General feats"))
+    );
+    assert!(offered(&at_4, &slot, "feat.boon.fate").is_none());
+    // Alert came from the Human; Savage Attacker from the Soldier.
+    for held in [
+        "feat.origin.alert",
+        "feat.origin.savage-attacker",
+        "feat.style.defense",
+    ] {
+        let o = offered(&at_4, &slot, held).unwrap();
+        assert_eq!(
+            o.unavailable_reason.as_deref(),
+            Some("already taken"),
+            "{held}"
+        );
+    }
+    assert!(
+        offered(&at_4, &slot, "feat.style.archery")
+            .unwrap()
+            .available
+    );
+    assert!(
+        offered(&at_4, &slot, "feat.general.grappler")
+            .unwrap()
+            .available
+    );
+
+    let at_19 = engine.project(&brannock_to(&engine, 19, &[]), &[]).unwrap();
+    let slot = slot_level_feat(19);
+    let view = slot_view(&at_19, &slot).unwrap();
+    assert_eq!(view.label, "Epic Boon");
+    assert_eq!(view.options[0].group.as_deref(), Some("Epic Boon feats"));
+    let recall = offered(&at_19, &slot, "feat.boon.spell-recall").unwrap();
+    assert_eq!(
+        recall.unavailable_reason.as_deref(),
+        Some("requires the Spellcasting feature")
+    );
+}
+
+#[test]
+fn an_unmet_score_and_the_way_around_it() {
+    let engine = engine();
+    // Str 13 and Dex 13 would qualify: move both below it.
+    let mut log = brannock_log(&engine);
+    let low = many(&[
+        &score("cha", 15),
+        &score("con", 14),
+        &score("wis", 13),
+        &score("int", 12),
+        &score("str", 10),
+        &score("dex", 8),
+    ]);
+    let swap = DecisionInput {
+        id: DecisionId::new("low"),
+        slot: SlotId::new(SLOT_SCORES_ASSIGN),
+        selection: low,
+        source: DecisionSource::Player,
+    };
+    match engine.amend(&log, swap).unwrap() {
+        AppendOutcome::Appended(new) => log = new,
+        AppendOutcome::AlreadyPresent => unreachable!(),
+    }
+    for l in 2..=4 {
+        confirm(
+            &engine,
+            &mut log,
+            &slot_level_advance(l),
+            one(&format!("advance.{l}")),
+        );
+        while let Some(open) = first_open(&engine, &log, l, 4) {
+            confirm(&engine, &mut log, &open.0, open.1);
+        }
+    }
+    let p = engine.project(&log, &[]).unwrap();
+    let grappler = offered(&p, &slot_level_feat(4), "feat.general.grappler").unwrap();
+    assert_eq!(
+        grappler.unavailable_reason.as_deref(),
+        Some("requires Strength or Dexterity 13")
+    );
+    let refused = try_confirm(
+        &engine,
+        &log,
+        &slot_level_feat(4),
+        one("feat.general.grappler"),
+    );
+    assert!(
+        refused.is_err(),
+        "the door refuses what the card shows unavailable"
+    );
+}
+
+#[test]
+fn scores_stop_at_their_limit_and_a_boon_goes_past_it() {
+    let engine = engine();
+    // Str 17 -> 19 -> 20 by level 6; at 8 it can go no higher.
+    let raised = [(4, ASI, "increase.str2"), (6, ASI, "increase.str1-con1")];
+    let mut log = brannock_to(&engine, 8, &raised);
+    confirm(&engine, &mut log, &slot_level_feat(8), one(ASI));
+    let p = engine.project(&log, &[]).unwrap();
+    let increase = slot_level_increase(8);
+    let full = offered(&p, &increase, "increase.str2").unwrap();
+    assert!(!full.available);
+    assert_eq!(
+        full.unavailable_reason.as_deref(),
+        Some("Strength is 20, and this feat can't raise a score above 20")
+    );
+    assert!(try_confirm(&engine, &log, &increase, one("increase.str1-dex1")).is_err());
+    // Six single raises and fifteen pairs, each pair once.
+    assert_eq!(slot_view(&p, &increase).unwrap().options.len(), 21);
+
+    let mut choices = raised.to_vec();
+    choices.push((8, ASI, "increase.con2"));
+    choices.push((19, "feat.boon.combat-prowess", "increase.str1"));
+    let log = brannock_to(&engine, 20, &choices);
+    let sheet = engine.sheet(&log, &[]).unwrap();
+    assert_eq!(value(&sheet, "Ability Scores", "Strength"), "21 (+5)");
+    assert!(detail(&sheet, "Ability Scores", "Strength")
+        .ends_with("+1 (Boon of Combat Prowess, level 19)"));
+    // Reaching 21 later leaves the earlier, legal increases alone.
+    let p = engine.project(&log, &[]).unwrap();
+    assert!(p.checklist.is_empty(), "{:#?}", p.checklist);
+}
+
+#[test]
+fn a_higher_constitution_counts_for_every_level_already_gained() {
+    let engine = engine();
+    let mut log = brannock_to(
+        &engine,
+        12,
+        &[
+            (4, ASI, "increase.str2"),
+            (6, ASI, "increase.dex2"),
+            (8, ASI, "increase.dex2"),
+        ],
+    );
+    let hp = |log: &[Decision]| value(&engine.sheet(log, &[]).unwrap(), "Combat", "Hit Points");
+    // Con 15 (+2): 12 at level 1, then eleven levels of 6 + 2.
+    assert_eq!(hp(&log), "100");
+    confirm(&engine, &mut log, &slot_level_feat(12), one(ASI));
+    confirm(
+        &engine,
+        &mut log,
+        &slot_level_increase(12),
+        one("increase.con1-wis1"),
+    );
+    let sheet = engine.sheet(&log, &[]).unwrap();
+    // Con 16 (+3): 13, then eleven levels of 9, twelve bullets in all.
+    assert_eq!(hp(&log), "112");
+    assert_eq!(
+        detail(&sheet, "Combat", "Hit Points")
+            .matches("• Level")
+            .count(),
+        12
+    );
+}
+
+#[test]
+fn changing_a_feat_clears_what_it_asked() {
+    let engine = engine();
+    let mut log = brannock_to(&engine, 4, &[]);
+    confirm(
+        &engine,
+        &mut log,
+        &slot_level_feat(4),
+        one("feat.origin.skilled"),
+    );
+    let skills = slot_level_skills(4);
+    let p = engine.project(&log, &[]).unwrap();
+    // Proficiencies from elsewhere are not offered again.
+    let acrobatics = offered(&p, &skills, "skill.acrobatics").unwrap();
+    assert_eq!(
+        acrobatics.unavailable_reason.as_deref(),
+        Some("already proficient from Fighter")
+    );
+    confirm(
+        &engine,
+        &mut log,
+        &skills,
+        many(&["skill.stealth", "skill.arcana", "skill.survival"]),
+    );
+    let sheet = engine.sheet(&log, &[]).unwrap();
+    assert_eq!(value(&sheet, "Skills", "Stealth"), "+3");
+    assert!(value(&sheet, "Features", "Skilled (level 4)").ends_with("Stealth, Arcana, Survival"));
+
+    let swap = DecisionInput {
+        id: DecisionId::new("swap"),
+        slot: SlotId::new(slot_level_feat(4)),
+        selection: one("feat.general.grappler"),
+        source: DecisionSource::Player,
+    };
+    let AppendOutcome::Appended(log) = engine.amend(&log, swap).unwrap() else {
+        unreachable!()
+    };
+    assert!(log.iter().all(|d| d.slot.as_str() != skills));
+    let p = engine.project(&log, &[]).unwrap();
+    assert!(slot_view(&p, &skills).is_none());
+    assert_eq!(p.checklist.len(), 1);
+    assert_eq!(p.checklist[0].slot.as_str(), slot_level_increase(4));
+}
+
+#[test]
+fn magic_initiate_stops_at_one_per_spell_list() {
+    let engine = engine();
+    let mi = "feat.origin.magic-initiate";
+    let log = brannock_to(&engine, 12, &[(4, mi, ""), (6, mi, ""), (8, mi, "")]);
+    let p = engine.project(&log, &[]).unwrap();
+    let o = offered(&p, &slot_level_feat(12), mi).unwrap();
+    assert_eq!(
+        o.unavailable_reason.as_deref(),
+        Some("can be taken 3 times at most")
+    );
+}
+
+#[test]
+fn the_champion_takes_a_second_style_and_never_the_same_one() {
+    let engine = engine();
+    let styles = [
+        (4, "feat.style.archery", ""),
+        (6, "feat.style.two-weapon-fighting", ""),
+    ];
+    let mut log = brannock_to(&engine, 6, &styles);
+    confirm(&engine, &mut log, &slot_level_advance(7), one("advance.7"));
+    let p = engine.project(&log, &[]).unwrap();
+    let open: Vec<&str> = slot_view(&p, &slot_level_style(7))
+        .unwrap()
+        .options
+        .iter()
+        .filter(|o| o.available)
+        .map(|o| o.id.as_str())
+        .collect();
+    assert_eq!(open, vec!["feat.style.great-weapon-fighting"]);
+}
+
+/// Even a DM's +10 leaves the character's own limits where they were.
+#[test]
+fn a_dm_ability_never_moves_a_score_limit() {
+    let engine = engine();
+    let log = brannock_to(&engine, 4, &[]);
+    let ability = types::DmAbility {
+        id: "gift".into(),
+        name: "Gift".into(),
+        text: String::new(),
+        modifiers: vec![types::AbilityModifier {
+            target: crate::dm::score_target(Ability::Str),
+            amount: 10,
+            situation: None,
+        }],
+        grants: vec![],
+    };
+    let mut log = log;
+    confirm(&engine, &mut log, &slot_level_feat(4), one(ASI));
+    let with = engine.project(&log, &[ability]).unwrap();
+    let without = engine.project(&log, &[]).unwrap();
+    assert_eq!(with.steps, without.steps);
 }
