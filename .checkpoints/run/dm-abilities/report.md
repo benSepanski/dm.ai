@@ -1,6 +1,6 @@
 # DM abilities — report
 
-Checkpoint: `dm-abilities` (8b) · Branch: `checkpoint/dm-abilities` · Status: delivered, waiting for your review
+Checkpoint: `dm-abilities` (8b) · Branch: `checkpoint/dm-abilities` · Status: **accepted 2026-12-22**
 
 ## What changed and why
 
