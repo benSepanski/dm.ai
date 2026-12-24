@@ -112,6 +112,51 @@ fn no_name_literal_in(krate: &str, names: &[String]) {
     );
 }
 
+/// What a level gives is in the class tables and the feats: calculation code
+/// that compares a level with a number of its own would be a second table.
+#[test]
+fn no_ruleset_code_compares_a_level_with_a_number() {
+    let compares = |code: &str| -> bool {
+        let words: Vec<&str> = code
+            .split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '{' | '}'))
+            .filter(|w| !w.is_empty())
+            .collect();
+        let level = |w: &str| {
+            let w = w.trim_matches(|c: char| !c.is_alphanumeric());
+            w == "level" || w.ends_with(".level") || w.ends_with("level(")
+        };
+        let number = |w: &str| {
+            let w = w.trim_matches(|c: char| !c.is_alphanumeric());
+            w.trim_end_matches("u32")
+                .parse::<u32>()
+                .is_ok_and(|n| n > 1)
+        };
+        words.windows(3).any(|w| {
+            matches!(w[1], "==" | "!=" | "<" | "<=" | ">" | ">=")
+                && ((level(w[0]) && number(w[2])) || (number(w[0]) && level(w[2])))
+        })
+    };
+    assert!(compares("if state.level() >= 5 {") && compares("7 <= held.level"));
+    assert!(!compares("if state.level() == 1 {") && !compares("level >= needed"));
+    let mut found = Vec::new();
+    for krate in ["ruleset-pf2e", "ruleset-dnd5e"] {
+        let dir = checks::workspace_root().join(format!("crates/{krate}/src"));
+        for path in std::fs::read_dir(dir).unwrap().map(|e| e.unwrap().path()) {
+            let file = path.file_name().unwrap().to_string_lossy().into_owned();
+            if file == "tests.rs" {
+                continue;
+            }
+            for (n, line) in std::fs::read_to_string(&path).unwrap().lines().enumerate() {
+                let code = line.split("//").next().unwrap_or_default();
+                if compares(code) {
+                    found.push(format!("{krate}/{file}:{}: {}", n + 1, code.trim()));
+                }
+            }
+        }
+    }
+    assert!(found.is_empty(), "{}", found.join("\n"));
+}
+
 fn engine() -> ruleset_pf2e::Pf2eEngine {
     ruleset_pf2e::engine(std::sync::Arc::new(checks::load_rules_data()))
 }

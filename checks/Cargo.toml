@@ -108,3 +108,11 @@ path = "edits.rs"
 [[test]]
 name = "abilities"
 path = "abilities.rs"
+
+[[test]]
+name = "leveling"
+path = "leveling.rs"
+
+[[test]]
+name = "pf2e_feats"
+path = "pf2e_feats.rs"

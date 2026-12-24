@@ -402,6 +402,20 @@ fn schema_admits_no_ground_truth(att: &serde_json::Value) {
             .iter()
             .map(|v| v.as_str().expect("field name"))
             .collect();
+        // What a feat asks for and gives, not only that it exists.
+        if id.starts_with("feat.") {
+            for field in ["prerequisites", "repeatable"] {
+                assert!(
+                    fields.contains(&field),
+                    "record '{id}': {field} not checked"
+                );
+            }
+            let effects = ["effects", "effects_reviewed"];
+            assert!(
+                effects.iter().any(|f| fields.contains(f)),
+                "record '{id}': what it calculates was not checked"
+            );
+        }
         let mismatches: Vec<&str> = entry["mismatches"]
             .as_array()
             .expect("mismatches array")

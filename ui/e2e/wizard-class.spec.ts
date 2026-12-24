@@ -95,6 +95,8 @@ async function buildSylvenneToSchool(page: Page) {
   await confirmOption(page, 'pf2e.background', 'Artisan');
   await confirmBoosts(page, 'pf2e.boosts.background-choice', ['Intelligence']);
   await confirmBoosts(page, 'pf2e.boosts.background-free', ['Charisma']);
+  // Artisan grants Specialty Crafting, which asks for its specialty.
+  await confirmOption(page, 'pf2e.background.choice.1', 'Bookmaking');
   await gotoStep(page, 'Class');
   await confirmOption(page, 'pf2e.class', 'Wizard');
   await confirmBoosts(page, 'pf2e.class.key-attribute', ['Intelligence']);

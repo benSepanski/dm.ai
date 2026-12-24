@@ -2,11 +2,11 @@
 //! strings (this crate never touches a filesystem). Every record carries a
 //! stable ID and per-record license metadata.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Deserialize;
 
-use crate::mechanics::Attribute;
+use crate::mechanics::{Attribute, Proficiency};
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SourceRef {
@@ -109,32 +109,78 @@ impl HeritageRecord {
     }
 }
 
-/// One prerequisite on a feat. `kind` selects how (and whether) it is
-/// evaluated; the extra fields carry that kind's data:
-/// - `{"kind": "spellcasting", "text": "requires a spellcasting class
-///   feature"}` — never satisfiable in this data version; always greys.
-/// - `{"kind": "attribute", "attribute": "con", "value": 2}` — the folded
-///   attribute modifier must be >= `value`.
-/// - `{"kind": "trained_skill", "skill": "skill.acrobatics"}` — the folded
-///   state must be trained (or better) in that skill.
-///
-/// Unknown kinds are annotations only: shown, never evaluated. `text` is
-/// optional; when absent, a human-readable description is generated from
-/// the kind's fields.
+/// A value that changes at set character levels: the entry at or below the
+/// level applies. Written as one value, or as `{"1": .., "17": ..}`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ByLevel<T>(BTreeMap<u32, T>);
+
+impl<T: Copy> ByLevel<T> {
+    pub fn at(&self, level: u32) -> Option<T> {
+        self.0.range(..=level).next_back().map(|(_, v)| *v)
+    }
+    /// What changes exactly at this level.
+    pub fn step(&self, level: u32) -> Option<T> {
+        self.0.get(&level).copied()
+    }
+    /// The first later level at which the value changes.
+    pub fn next_step(&self, level: u32) -> Option<u32> {
+        self.0.range(level + 1..).next().map(|(l, _)| *l)
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for ByLevel<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(Deserialize)]
+        #[serde(untagged)]
+        enum Either<T> {
+            One(T),
+            // An untagged enum hands map keys over as text.
+            Steps(BTreeMap<String, T>),
+        }
+        match Either::deserialize(d)? {
+            Either::One(v) => Ok(ByLevel(BTreeMap::from([(0, v)]))),
+            Either::Steps(m) if m.is_empty() => Err(serde::de::Error::custom("no level is listed")),
+            Either::Steps(m) => m
+                .into_iter()
+                .map(|(level, v)| Ok((level.parse().map_err(serde::de::Error::custom)?, v)))
+                .collect::<Result<_, _>>()
+                .map(ByLevel),
+        }
+    }
+}
+
+/// Something a feat requires. All of a feat's prerequisites must hold. A
+/// closed list: an unknown kind does not parse, so none can be ignored.
 #[derive(Debug, Clone, Deserialize)]
-pub struct Prerequisite {
-    pub kind: String,
-    #[serde(default)]
-    pub text: String,
-    #[serde(default)]
-    pub attribute: Option<Attribute>,
-    #[serde(default)]
-    pub value: Option<i32>,
-    #[serde(default)]
-    pub skill: Option<String>,
-    /// For the `skill_rank` kind: the rank the skill must reach ("expert").
-    #[serde(default)]
-    pub rank: Option<String>,
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum Prerequisite {
+    /// An attribute modifier of at least `value`.
+    Attribute {
+        attribute: Attribute,
+        value: i32,
+    },
+    /// A proficiency rank in a skill ID, "perception", "any-skill",
+    /// "any-lore" or a Lore by name ("lore:Cooking Lore").
+    Rank {
+        of: String,
+        rank: Proficiency,
+    },
+    /// A feat, class feature or heritage ID the build holds, or
+    /// "spellcasting". `name` is how the requirement reads.
+    Has {
+        id: String,
+        name: String,
+    },
+    Sense {
+        sense: String,
+    },
+    /// Something the app cannot judge: never blocks, always marked.
+    AskTable {
+        text: String,
+    },
+    AnyOf {
+        of: Vec<Prerequisite>,
+    },
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -150,6 +196,12 @@ pub struct AncestryFeatRecord {
     pub text: String,
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Can only be taken at 1st level.
+    #[serde(default)]
+    pub first_level_only: bool,
+    /// Can be taken more than once, with a different choice each time.
+    #[serde(default)]
+    pub repeatable: bool,
     pub source: SourceRef,
 }
 
@@ -266,11 +318,12 @@ pub struct ClassRecord {
     pub suggested_build: Option<SuggestedBuild>,
     /// The class's advancement table past level 1: per level, the fixed
     /// features gained (records with IDs, so a feature name never lives in
-    /// source). Which choice slots a level grants is the published class
-    /// rhythm, registered by the kind modules, not per-class data. The
-    /// highest level listed is the class's shipped cap.
+    /// source) and the choices it opens. The highest level listed is the
+    /// class's shipped cap.
     #[serde(default)]
     pub advancement: Vec<AdvancementLevel>,
+    /// The highest rank a skill increase can reach, by level.
+    pub skill_increase_limit: ByLevel<Proficiency>,
     pub source: SourceRef,
 }
 
@@ -279,7 +332,117 @@ pub struct ClassRecord {
 pub struct AdvancementLevel {
     pub level: u32,
     #[serde(default)]
+    pub choices: Vec<LevelChoice>,
+    #[serde(default)]
     pub features: Vec<ClassFeature>,
+}
+
+/// A choice a level can open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum LevelChoice {
+    AttributeBoosts,
+    SkillIncrease,
+    AncestryFeat,
+    ClassFeat,
+    SkillFeat,
+    GeneralFeat,
+}
+
+impl LevelChoice {
+    pub fn label(self) -> &'static str {
+        match self {
+            LevelChoice::AttributeBoosts => "attribute boosts",
+            LevelChoice::SkillIncrease => "skill increase",
+            LevelChoice::AncestryFeat => "ancestry feat",
+            LevelChoice::ClassFeat => "class feat",
+            LevelChoice::SkillFeat => "skill feat",
+            LevelChoice::GeneralFeat => "general feat",
+        }
+    }
+}
+
+/// A feat from any catalog, as eligibility and its card read it.
+#[derive(Clone, Copy)]
+pub struct FeatRef<'a> {
+    pub id: &'a str,
+    pub name: &'a str,
+    pub level: u32,
+    pub text: &'a str,
+    pub actions: Option<&'a str>,
+    pub requirements: Option<&'a str>,
+    pub prerequisites: &'a [Prerequisite],
+    pub effects: &'a [Effect],
+    pub repeatable: bool,
+    pub first_level_only: bool,
+    pub kind: FeatKind<'a>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum FeatKind<'a> {
+    /// Feats of one class.
+    Class(&'a str),
+    /// Feats of one ancestry or versatile heritage.
+    Ancestry(&'a str),
+    General,
+    Skill,
+}
+
+impl ClassFeatRecord {
+    fn view(&self) -> FeatRef<'_> {
+        FeatRef {
+            id: &self.id,
+            name: &self.name,
+            level: self.level,
+            text: &self.text,
+            actions: Some(&self.actions),
+            requirements: self.requirements.as_deref(),
+            prerequisites: &self.prerequisites,
+            effects: &self.effects,
+            repeatable: false,
+            first_level_only: false,
+            kind: FeatKind::Class(&self.class),
+        }
+    }
+}
+impl AncestryFeatRecord {
+    fn view(&self) -> FeatRef<'_> {
+        FeatRef {
+            id: &self.id,
+            name: &self.name,
+            level: self.level,
+            text: &self.text,
+            actions: None,
+            requirements: None,
+            prerequisites: &self.prerequisites,
+            effects: &self.effects,
+            repeatable: self.repeatable,
+            first_level_only: self.first_level_only,
+            kind: FeatKind::Ancestry(&self.ancestry),
+        }
+    }
+}
+impl GeneralFeatRecord {
+    fn view(&self) -> FeatRef<'_> {
+        FeatRef {
+            id: &self.id,
+            name: &self.name,
+            level: self.level,
+            text: &self.text,
+            actions: None,
+            requirements: None,
+            prerequisites: &self.prerequisites,
+            effects: &self.effects,
+            repeatable: self.repeatable,
+            first_level_only: false,
+            // The catalog's ID convention tells skill feats apart.
+            kind: if self.id.starts_with("feat.skill.") {
+                FeatKind::Skill
+            } else {
+                FeatKind::General
+            },
+        }
+    }
 }
 
 /// A fixed class feature gained at a level: a record with an ID (the
@@ -470,6 +633,8 @@ pub struct ClassFeatRecord {
     pub prerequisites: Vec<Prerequisite>,
     pub requirements: Option<String>,
     pub text: String,
+    #[serde(default)]
+    pub effects: Vec<Effect>,
     pub source: SourceRef,
 }
 
@@ -483,6 +648,9 @@ pub struct GeneralFeatRecord {
     pub text: String,
     #[serde(default)]
     pub effects: Vec<Effect>,
+    /// Can be taken more than once, with a different choice each time.
+    #[serde(default)]
+    pub repeatable: bool,
     pub source: SourceRef,
 }
 
@@ -581,7 +749,7 @@ pub struct KitOption {
 /// Mechanical effects a record can carry. Content stays data; the ruleset
 /// interprets these few effect kinds.
 #[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "type", rename_all = "snake_case")]
+#[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Effect {
     /// Heritage overrides the ancestry HP contribution (Unbreakable Goblin).
     AncestryHpOverride { value: u32 },
@@ -591,8 +759,18 @@ pub enum Effect {
     SpeedBonus { value: i32 },
     /// Ignore armor's Speed reduction (Unburdened Iron).
     IgnoreArmorSpeedPenalty,
-    /// Gain a sense (Cavern Elf darkvision).
-    Sense { value: String },
+    /// Raises both Bulk limits, encumbered and maximum (Hefty Hauler).
+    BulkLimit { value: i32 },
+    /// Gain a sense (Cavern Elf darkvision), in place of a lesser one when
+    /// `replaces` names it (Defy the Darkness).
+    Sense {
+        value: String,
+        #[serde(default)]
+        replaces: Option<String>,
+    },
+    /// Every time this feat is taken it teaches more languages (Nomadic
+    /// Halfling and Multilingual).
+    MoreLanguagesFrom { feat: String, count: u32 },
     /// Conditional sense upgrade (the Aiuvarin/Dromaar rule). Semantics:
     /// grants `otherwise` normally; when the base ancestry's own senses
     /// already include `otherwise`, grants `sense` instead; when they
@@ -620,9 +798,23 @@ pub enum Effect {
     GrantSkills {
         skills: Vec<String>,
         source_label: String,
+        /// Gained instead of a replacement skill when already trained.
+        #[serde(default)]
+        or_feat: Option<AppliedFeat>,
     },
-    /// Gain a Lore skill.
-    GrantLore { name: String },
+    /// Gain a Lore skill, which improves by one rank at each listed level.
+    GrantLore {
+        name: String,
+        #[serde(default)]
+        increases_at: Vec<u32>,
+    },
+    /// Gain a specific feat, whatever its prerequisites.
+    GrantFeat {
+        feat: String,
+        /// What it applies to, when the grant decides that.
+        #[serde(default)]
+        applies_to: Option<String>,
+    },
     /// Become trained in N skills of your choice (opens a chooser slot).
     /// A non-empty `from` restricts the choice to those skill IDs (the
     /// Hold Mark pattern); empty means any skill.
@@ -631,32 +823,205 @@ pub enum Effect {
         source_label: String,
         #[serde(default)]
         from: Vec<String>,
+        /// The rank the skill reaches on its own, by level.
+        #[serde(default)]
+        rank: Option<ByLevel<Proficiency>>,
     },
-    /// Gain a Lore skill the player names (the Gnome Obsession pattern):
-    /// opens the text slot "pf2e.skills.feat-lore"; the typed name lands
-    /// trained on the sheet as "<Typed> Lore" with `source_label` as its
-    /// source. At most one record in a build may carry this effect.
-    ChooseLore { source_label: String },
-    /// Choose N entries from a named catalog (opens a chooser slot). An
-    /// empty catalog in this data version makes the carrying option
-    /// unavailable, with an explanation.
-    ChooseFromCatalog { catalog: String, count: u32 },
-    /// Set a save or Perception to a named proficiency rank at level 1
-    /// (Canny Acumen → expert). `target` is one of "fortitude", "reflex",
-    /// "will", "perception"; sheet derivation takes max(class rank,
-    /// override) — an override never lowers a rank.
-    ProficiencyOverride { target: String, rank: String },
-    /// Choice-in-a-feat proficiency override (Canny Acumen): the record
-    /// opens a chooser over `targets`; the pick folds as a concrete
-    /// `ProficiencyOverride` at `rank`.
+    /// Gain a Lore skill the player names, which improves by one rank at
+    /// each listed level.
+    ChooseLore {
+        source_label: String,
+        #[serde(default)]
+        increases_at: Vec<u32>,
+        /// A feat gained with it, applying to that Lore.
+        #[serde(default)]
+        with_feat: Option<String>,
+    },
+    /// Choose a feat of up to `max_level`. An empty catalog makes the
+    /// carrying option unavailable, with an explanation.
+    ChooseFromCatalog {
+        catalog: Catalog,
+        count: u32,
+        #[serde(default = "one")]
+        max_level: u32,
+        /// When set, only these feats.
+        #[serde(default)]
+        only: Vec<String>,
+    },
+    /// Choose a heritage of another ancestry and gain its benefits.
+    InheritHeritage { ancestry: String },
+    /// Feats of another ancestry join the ancestry-feat catalog.
+    AdoptAncestry,
+    /// Pick what a feat applies to. The sheet names it beside the feat;
+    /// nothing else is calculated.
+    Specialize { prompt: String, from: Specialty },
+    /// Raise a proficiency to at least this rank. Never lowers one.
+    ProficiencyOverride {
+        target: ProficiencyTarget,
+        rank: ByLevel<Proficiency>,
+    },
+    /// The player picks which of `targets` a ProficiencyOverride raises.
     ChooseProficiencyOverride {
-        targets: Vec<String>,
-        rank: String,
+        targets: Vec<ProficiencyTarget>,
+        rank: ByLevel<Proficiency>,
         source_label: String,
     },
-    /// Extra bonus-language picks (Nomadic Halfling's +2, Multilingual):
-    /// raises the "pf2e.ancestry.languages" chooser's count.
-    BonusLanguages { count: u32 },
+    /// Training in the lightest armor category not yet trained.
+    ArmorTraining { rank: ByLevel<Proficiency> },
+    /// The player picks a weapon group; simple and martial weapons and
+    /// unarmed attacks in it reach `rank`, advanced ones `advanced_rank`.
+    ChooseWeaponGroup {
+        rank: Proficiency,
+        advanced_rank: Proficiency,
+    },
+    /// Extra weapon and unarmed damage by proficiency rank.
+    WeaponDamageByRank {
+        expert: i32,
+        master: i32,
+        legendary: i32,
+    },
+    /// These weapons count as one proficiency category simpler.
+    WeaponFamiliarity { weapons: Vec<String> },
+    /// Untrained skill checks add the level plus this offset.
+    UntrainedSkillBonus { level_plus: ByLevel<i32> },
+    /// Another way to move. No `value` means the land Speed.
+    Movement {
+        mode: String,
+        #[serde(default)]
+        value: Option<i32>,
+        #[serde(default)]
+        requires: Option<Prerequisite>,
+    },
+    /// Learn languages of the player's choice, and one more when a skill
+    /// reaches each rank in `more_at`.
+    BonusLanguages {
+        count: u32,
+        #[serde(default)]
+        more_at: Option<LanguageGrowth>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Catalog {
+    GeneralFeats,
+    ClassFeats,
+    AncestryFeats,
+    /// Only feats of the ancestry this same feat adopted.
+    AdoptedAncestryFeats,
+    ArcaneCantrips,
+    PrimalCantrips,
+    WellspringCantrips,
+    MulticlassDedications,
+    UncommonWeapons,
+}
+
+impl Catalog {
+    /// How the catalog reads in a sentence, for ones this data version
+    /// has nothing in.
+    pub fn unshipped(self) -> Option<&'static str> {
+        match self {
+            Catalog::GeneralFeats
+            | Catalog::ClassFeats
+            | Catalog::AncestryFeats
+            | Catalog::AdoptedAncestryFeats => None,
+            Catalog::ArcaneCantrips => Some("arcane cantrips"),
+            Catalog::PrimalCantrips => Some("primal cantrips"),
+            Catalog::WellspringCantrips => Some("wellspring cantrips"),
+            Catalog::MulticlassDedications => Some("multiclass dedications"),
+            Catalog::UncommonWeapons => Some("uncommon weapons"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Specialty {
+    /// One of these names.
+    OneOf(Vec<String>),
+    /// A skill or Lore of at least this rank.
+    SkillAt(Proficiency),
+    /// One of these skills ("any-lore" for every Lore) at this rank, that
+    /// a feat the build holds already applies to.
+    SkillWith {
+        rank: Proficiency,
+        of: Vec<String>,
+        feat: String,
+    },
+}
+
+/// A feat gained with its own choice already made.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppliedFeat {
+    pub feat: String,
+    pub applies_to: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LanguageGrowth {
+    pub skill: String,
+    pub ranks: Vec<Proficiency>,
+}
+
+/// A proficiency an effect can raise.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProficiencyTarget {
+    Fortitude,
+    Reflex,
+    Will,
+    Perception,
+    ClassDc,
+    /// Light, medium and heavy armor.
+    Armor,
+    UnarmoredDefense,
+    SimpleWeapons,
+    MartialWeapons,
+    AdvancedWeapons,
+    UnarmedAttacks,
+}
+
+impl ProficiencyTarget {
+    pub const ALL: [ProficiencyTarget; 11] = [
+        ProficiencyTarget::Fortitude,
+        ProficiencyTarget::Reflex,
+        ProficiencyTarget::Will,
+        ProficiencyTarget::Perception,
+        ProficiencyTarget::ClassDc,
+        ProficiencyTarget::Armor,
+        ProficiencyTarget::UnarmoredDefense,
+        ProficiencyTarget::SimpleWeapons,
+        ProficiencyTarget::MartialWeapons,
+        ProficiencyTarget::AdvancedWeapons,
+        ProficiencyTarget::UnarmedAttacks,
+    ];
+    pub fn name(self) -> &'static str {
+        match self {
+            ProficiencyTarget::Fortitude => "fortitude",
+            ProficiencyTarget::Reflex => "reflex",
+            ProficiencyTarget::Will => "will",
+            ProficiencyTarget::Perception => "perception",
+            ProficiencyTarget::ClassDc => "class DC",
+            ProficiencyTarget::Armor => "armor",
+            ProficiencyTarget::UnarmoredDefense => "unarmored defense",
+            ProficiencyTarget::SimpleWeapons => "simple weapons",
+            ProficiencyTarget::MartialWeapons => "martial weapons",
+            ProficiencyTarget::AdvancedWeapons => "advanced weapons",
+            ProficiencyTarget::UnarmedAttacks => "unarmed attacks",
+        }
+    }
+    pub fn option_id(self) -> String {
+        format!("prof.{}", self.name().replace(' ', "-"))
+    }
+    pub fn from_option_id(id: &str) -> Option<ProficiencyTarget> {
+        Self::ALL.into_iter().find(|t| t.option_id() == id)
+    }
+}
+
+fn one() -> u32 {
+    1
 }
 
 fn default_spells_per_level() -> u32 {
@@ -687,6 +1052,9 @@ impl SpellcastingDef {
     }
 }
 
+/// The weapon group of fists and other unarmed attacks.
+pub const UNARMED_GROUP: &str = "Brawling";
+
 /// The raw JSON file contents, as shipped.
 pub struct RulesDataFiles<'a> {
     pub manifest: &'a str,
@@ -715,6 +1083,21 @@ pub struct RulesData {
     pub skills: Vec<SkillRecord>,
     pub equipment: EquipmentFile,
     pub spells: SpellsFile,
+    index: Index,
+}
+
+/// Lookups a replay repeats too often to scan for. Built once by `parse`;
+/// the records never change after it.
+#[derive(Debug, Clone, Default)]
+struct Index {
+    ancestry_feats: BTreeMap<String, usize>,
+    class_feats: BTreeMap<String, usize>,
+    general_feats: BTreeMap<String, usize>,
+    languages: BTreeSet<String>,
+}
+
+fn positions<'a>(ids: impl Iterator<Item = &'a String>) -> BTreeMap<String, usize> {
+    ids.enumerate().map(|(at, id)| (id.clone(), at)).collect()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -734,7 +1117,7 @@ fn parse<T: serde::de::DeserializeOwned>(file: &'static str, s: &str) -> Result<
 
 impl RulesData {
     pub fn parse(files: &RulesDataFiles<'_>) -> Result<Self, DataError> {
-        let data = RulesData {
+        let mut data = RulesData {
             manifest: parse("manifest.json", files.manifest)?,
             ancestries: parse("ancestries.json", files.ancestries)?,
             heritages: parse("heritages.json", files.heritages)?,
@@ -746,6 +1129,16 @@ impl RulesData {
             skills: parse("skills.json", files.skills)?,
             equipment: parse("equipment.json", files.equipment)?,
             spells: parse("spells.json", files.spells)?,
+            index: Index::default(),
+        };
+        data.index = Index {
+            ancestry_feats: positions(data.ancestry_feats.iter().map(|r| &r.id)),
+            class_feats: positions(data.class_feats.iter().map(|r| &r.id)),
+            general_feats: positions(data.general_feats.iter().map(|r| &r.id)),
+            languages: (data.ancestries.iter())
+                .flat_map(|a| a.languages.iter().chain(&a.additional_languages))
+                .cloned()
+                .collect(),
         };
         data.check_integrity()?;
         Ok(data)
@@ -961,7 +1354,8 @@ impl RulesData {
                 self.general_feats
                     .iter()
                     .map(|f| (f.id.as_str(), &f.effects)),
-            );
+            )
+            .chain(self.class_feats.iter().map(|f| (f.id.as_str(), &f.effects)));
         for (id, effects) in effect_carriers {
             for e in effects {
                 let skill_refs: &[String] = match e {
@@ -976,24 +1370,22 @@ impl RulesData {
                         )));
                     }
                 }
-                let prof_targets: &[String] = match e {
-                    Effect::ProficiencyOverride { target, .. } => std::slice::from_ref(target),
-                    Effect::ChooseProficiencyOverride { targets, .. } => {
-                        if targets.is_empty() {
-                            return Err(DataError::Integrity(format!(
-                                "record '{id}' choose_proficiency_override has no targets"
-                            )));
-                        }
-                        targets
-                    }
-                    _ => &[],
+                let feat = match e {
+                    Effect::GrantFeat { feat, .. } => Some(feat),
+                    Effect::GrantSkills {
+                        or_feat: Some(f), ..
+                    } => Some(&f.feat),
+                    Effect::ChooseLore { with_feat, .. } => with_feat.as_ref(),
+                    Effect::Specialize {
+                        from: Specialty::SkillWith { feat, .. },
+                        ..
+                    } => Some(feat),
+                    _ => None,
                 };
-                for t in prof_targets {
-                    if !matches!(t.as_str(), "fortitude" | "reflex" | "will" | "perception") {
-                        return Err(DataError::Integrity(format!(
-                            "record '{id}' proficiency override names unknown target '{t}'"
-                        )));
-                    }
+                if let Some(feat) = feat.filter(|f| self.any_feat(f).is_none()) {
+                    return Err(DataError::Integrity(format!(
+                        "record '{id}' names unknown feat '{feat}'"
+                    )));
                 }
             }
         }
@@ -1116,10 +1508,7 @@ impl RulesData {
             )));
         }
         // Advancement tables: contiguous from level 2, feature IDs unique
-        // and namespaced, every class defines every level through the
-        // shipped cap (a Fighter could not reach 3 while a Wizard stops at
-        // 2 without this), spell slot tables contiguous through the cap.
-        let cap = self.max_advancement_level();
+        // and namespaced, spell slot tables contiguous through the cap.
         let mut feature_ids = std::collections::BTreeSet::new();
         for class in &self.classes {
             for (expected, adv) in (2..).zip(class.advancement.iter()) {
@@ -1140,15 +1529,8 @@ impl RulesData {
                     }
                 }
             }
-            if cap > 1 && class.level_cap() != cap {
-                return Err(DataError::Integrity(format!(
-                    "class '{}' defines levels through {} but the shipped cap is {cap} — every class must reach the cap",
-                    class.id,
-                    class.level_cap()
-                )));
-            }
             if let Some(sc) = &class.spellcasting {
-                for level in 2..=cap {
+                for level in 2..=class.level_cap() {
                     if !sc.slots_by_level.contains_key(&level) {
                         return Err(DataError::Integrity(format!(
                             "class '{}' spellcasting has no slot table entry for level {level}",
@@ -1158,7 +1540,7 @@ impl RulesData {
                 }
             }
         }
-        let known_slots = crate::mechanics::known_slot_ids(self.max_advancement_level());
+        let known_slots = crate::mechanics::known_slot_ids(self);
         let mut seen_slots: BTreeSet<&str> = BTreeSet::new();
         for entry in &block.entries {
             if !known_slots.contains(&entry.slot) {
@@ -1216,8 +1598,8 @@ impl RulesData {
                 .into_iter()
                 .any(|a| a.option_id().as_str() == candidate);
         }
-        if let Some(target) = candidate.strip_prefix("prof.") {
-            return matches!(target, "fortitude" | "reflex" | "will" | "perception");
+        if candidate.starts_with("prof.") {
+            return ProficiencyTarget::from_option_id(candidate).is_some();
         }
         if candidate.starts_with("lang.") {
             return self.ancestries.iter().any(|a| {
@@ -1261,7 +1643,8 @@ impl RulesData {
         self.heritages.iter().find(|r| r.id == id)
     }
     pub fn ancestry_feat(&self, id: &str) -> Option<&AncestryFeatRecord> {
-        self.ancestry_feats.iter().find(|r| r.id == id)
+        let at = self.index.ancestry_feats.get(id)?;
+        self.ancestry_feats.get(*at)
     }
     pub fn background(&self, id: &str) -> Option<&BackgroundRecord> {
         self.backgrounds.iter().find(|r| r.id == id)
@@ -1280,10 +1663,73 @@ impl RulesData {
         self.classes.iter().find(|r| r.id == id)
     }
     pub fn class_feat(&self, id: &str) -> Option<&ClassFeatRecord> {
-        self.class_feats.iter().find(|r| r.id == id)
+        let at = self.index.class_feats.get(id)?;
+        self.class_feats.get(*at)
     }
     pub fn general_feat(&self, id: &str) -> Option<&GeneralFeatRecord> {
-        self.general_feats.iter().find(|r| r.id == id)
+        let at = self.index.general_feats.get(id)?;
+        self.general_feats.get(*at)
+    }
+    pub fn feat(&self, id: &str) -> Option<FeatRef<'_>> {
+        self.general_feat(id)
+            .map(GeneralFeatRecord::view)
+            .or_else(|| self.ancestry_feat(id).map(AncestryFeatRecord::view))
+            .or_else(|| self.class_feat(id).map(ClassFeatRecord::view))
+    }
+    /// Every feat, class feats first.
+    pub fn feats(&self) -> impl Iterator<Item = FeatRef<'_>> {
+        (self.class_feats.iter().map(ClassFeatRecord::view))
+            .chain(self.ancestry_feats.iter().map(AncestryFeatRecord::view))
+            .chain(self.general_feats.iter().map(GeneralFeatRecord::view))
+    }
+    pub fn repeatable(&self, id: &str) -> bool {
+        self.feat(id).is_some_and(|f| f.repeatable)
+    }
+    /// Every language the ancestries publish, by name.
+    pub fn languages(&self) -> &BTreeSet<String> {
+        &self.index.languages
+    }
+    /// The name of whatever an option of a further choice stands for.
+    pub fn choice_name(&self, id: &str) -> String {
+        crate::mechanics::display_name(self, &types::OptionId::new(id))
+    }
+    /// The name, text and effects of a feat from any catalog.
+    pub fn any_feat(&self, id: &str) -> Option<(&str, &str, &[Effect])> {
+        if let Some(f) = self.general_feat(id) {
+            return Some((&f.name, &f.text, &f.effects));
+        }
+        if let Some(f) = self.ancestry_feat(id) {
+            return Some((&f.name, &f.text, &f.effects));
+        }
+        self.class_feat(id)
+            .map(|f| (f.name.as_str(), f.text.as_str(), f.effects.as_slice()))
+    }
+    /// Whether a class opens this choice at this level.
+    pub fn level_opens(&self, class: Option<&str>, level: u32, choice: LevelChoice) -> bool {
+        class
+            .and_then(|id| self.class(id))
+            .and_then(|c| c.advancement_at(level))
+            .is_some_and(|a| a.choices.contains(&choice))
+    }
+    /// Whether any shipped class opens this choice at this level.
+    pub fn any_level_opens(&self, level: u32, choice: LevelChoice) -> bool {
+        self.classes
+            .iter()
+            .any(|c| self.level_opens(Some(&c.id), level, choice))
+    }
+    /// Every weapon group a weapon or unarmed attack belongs to.
+    pub fn weapon_groups(&self) -> Vec<String> {
+        let mut groups: Vec<String> = self
+            .equipment
+            .weapons
+            .iter()
+            .filter(|w| w.damage.is_some())
+            .map(|w| w.group.clone())
+            .chain([UNARMED_GROUP.to_string()])
+            .collect();
+        groups.sort();
+        groups.dedup();
+        groups
     }
     pub fn skill(&self, id: &str) -> Option<&SkillRecord> {
         self.skills.iter().find(|r| r.id == id)

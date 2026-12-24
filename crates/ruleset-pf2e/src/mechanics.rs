@@ -14,7 +14,8 @@ use crate::dm::{
     TARGET_WILL,
 };
 
-use crate::data::{Effect, RulesData};
+use crate::build::{Answer, Build};
+use crate::data::{Effect, LevelChoice, Prerequisite, ProficiencyTarget, RulesData};
 
 /// The six attributes. Remaster arithmetic is modifier-only: a boost is +1
 /// to the modifier, a flaw is -1.
@@ -70,7 +71,8 @@ impl Attribute {
 /// Proficiency ranks; bonus is rank value + level when trained or better.
 /// Ordered Untrained < Trained < Expert < Master < Legendary so overrides
 /// can take a max.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Proficiency {
     Untrained,
     Trained,
@@ -173,21 +175,6 @@ pub fn format_bulk_tenths(tenths: i64) -> String {
     }
 }
 
-/// A fixed skill-training grant (background skill, Lore-feat skills).
-#[derive(Debug, Clone)]
-pub struct SkillGrant {
-    pub skill: String,
-    pub source: String,
-}
-
-/// A player-chosen set of skills (class picks, chooser slots).
-#[derive(Debug, Clone)]
-pub struct SkillChoice {
-    pub slot: &'static str,
-    pub source: String,
-    pub skills: Vec<String>,
-}
-
 /// The folded PF2e character state. Kind modules write their slices during
 /// the fold; mechanics reads the whole to derive the sheet.
 #[derive(Debug, Clone, Default)]
@@ -200,6 +187,8 @@ pub struct Pf2eState {
     /// background offers one (Scholar pattern). Also steers the
     /// choice-dependent skill feat on the sheet.
     pub background_skill_choice: Option<String>,
+    /// The Lore the player named for the background, when it asks for one.
+    pub background_lore_choice: Option<String>,
     pub class: Option<String>,
     /// The chosen class's display name, resolved from its record at apply
     /// time — every source label derives from this, never from a literal.
@@ -218,23 +207,15 @@ pub struct Pf2eState {
     pub boost_batches: BTreeMap<String, Vec<Attribute>>,
     pub flaws: Vec<Attribute>,
 
-    /// Fixed grants in canonical precedence order (background before feats).
-    pub skill_grants: Vec<SkillGrant>,
-    pub skill_choices: Vec<SkillChoice>,
     pub class_skill_choice: Option<String>,
-    pub lores: Vec<(String, String)>,
-
-    /// Feats chosen through catalog choosers (general feats, bonus class
-    /// feats), in pick order.
-    pub chosen_general_feats: Vec<String>,
-    pub bonus_class_feats: Vec<String>,
+    /// The additional trained skills picked at creation.
+    pub trained_skills: Vec<String>,
+    /// Answers to the further choices feats ask for, by slot.
+    pub answers: BTreeMap<String, Answer>,
 
     /// Bonus languages picked in the ancestry-language chooser, in pick
     /// order (display names from the ancestry's additional_languages).
     pub chosen_languages: Vec<String>,
-
-    /// Mechanical effects collected from heritage/feat records.
-    pub effects: Vec<Effect>,
 
     /// Equipment: chosen kit option (kit id, option id) and itemized extras.
     pub kit: Option<(String, Option<String>)>,
@@ -247,18 +228,19 @@ pub struct Pf2eState {
     /// Level advances applied, in order: the character's level is one plus
     /// this count. Set only by the advance slots' `apply`.
     pub level_advances: u32,
-    /// Class feats taken at level-up, (level, feat ID).
-    pub level_class_feats: Vec<(u32, String)>,
-    /// Skill feats taken at level-up, (level, feat ID) — the same records
-    /// also land in `chosen_general_feats` (effects apply there).
-    pub level_skill_feats: Vec<(u32, String)>,
-    /// General feats taken at level-up, (level, feat ID).
-    pub level_general_feats: Vec<(u32, String)>,
-    /// Skill increases, in pick order (skill ID); each raises the skill
-    /// one rank above what training gave it.
-    pub skill_increases: Vec<String>,
+    /// Feats taken at level-up, by level and kind.
+    pub level_feats: BTreeMap<(u32, LevelChoice), String>,
+    /// The skill each level's increase raised.
+    pub increases: BTreeMap<u32, String>,
+    pub level_boosts: BTreeMap<u32, Vec<Attribute>>,
+    pub level_skills: BTreeMap<u32, Vec<String>>,
+    pub level_languages: BTreeMap<u32, Vec<String>>,
     /// Spells added to the spellbook at level-up, (level, spell ID).
     pub spellbook_added: Vec<(u32, String)>,
+
+    /// What the picks add up to, worked out once per replay after the last
+    /// pick (`lib.rs`). No pick's `apply` may read it.
+    pub build: Build,
 
     /// DM ability effects. Always empty on a folded state: only
     /// `derive_sheet` fills it, on its own private copy.
@@ -280,128 +262,154 @@ impl Pf2eState {
         1 + self.level_advances as i32
     }
 
-    /// A skill's proficiency rank: training (any source) gives Trained,
-    /// each skill increase raises it one rank.
+    /// A skill's proficiency rank in the build, DM training included on a
+    /// sheet's private copy.
     pub fn skill_rank(&self, skill: &str) -> Proficiency {
-        let trained = self
-            .skill_resolution()
-            .trained
-            .iter()
-            .any(|(id, _)| id == skill);
-        let mut rank = if trained {
-            Proficiency::Trained
-        } else {
-            Proficiency::Untrained
-        };
-        for inc in self.skill_increases.iter().filter(|s| *s == skill) {
-            let _ = inc;
-            rank = rank.next();
-        }
+        let rank = self
+            .build
+            .skills
+            .get(skill)
+            .map_or(Proficiency::Untrained, |s| s.rank);
         // "At least trained", judged last: an increase the build already
         // spent on this skill must not stack on top of DM training.
         if self.dm.trained.iter().any(|id| id == skill) {
-            rank = rank.max(Proficiency::Trained);
+            return rank.max(Proficiency::Trained);
         }
         rank
     }
 
-    pub fn modifier(&self, attr: Attribute) -> i32 {
-        let mut m = 0;
-        for batch in self.boost_batches.values() {
-            let mut distinct: Vec<Attribute> = batch.clone();
-            distinct.sort();
-            distinct.dedup();
-            if distinct.contains(&attr) {
-                m += 1;
-            }
+    /// Boosts less flaws up to a level: past +4, each boost is half a step.
+    pub fn boosts_at(&self, attr: Attribute, level: u32) -> i32 {
+        // Boosts gained together go to different attributes; a duplicate
+        // is flagged by its validator and counts once.
+        let counts = |batch: &Vec<Attribute>| i32::from(batch.contains(&attr));
+        let creation: i32 = self.boost_batches.values().map(counts).sum();
+        let later: i32 = self
+            .level_boosts
+            .range(..=level)
+            .map(|(_, batch)| counts(batch))
+            .sum();
+        creation + later - self.flaws.iter().filter(|f| **f == attr).count() as i32
+    }
+
+    /// The build's own modifier at a level, DM changes left out.
+    pub fn build_modifier(&self, attr: Attribute, level: u32) -> i32 {
+        let boosts = self.boosts_at(attr, level);
+        if boosts <= FULL_BOOSTS {
+            boosts
+        } else {
+            FULL_BOOSTS + (boosts - FULL_BOOSTS) / 2
         }
-        m - self.flaws.iter().filter(|f| **f == attr).count() as i32
+    }
+
+    /// Whether half of the next step is waiting for a second boost.
+    pub fn half_boost(&self, attr: Attribute) -> bool {
+        let over = self.boosts_at(attr, self.level() as u32) - FULL_BOOSTS;
+        over > 0 && over % 2 == 1
+    }
+
+    pub fn modifier(&self, attr: Attribute) -> i32 {
+        self.build_modifier(attr, self.level() as u32)
             + self.dm.attributes.get(&attr).copied().unwrap_or(0)
     }
 
-    /// Trained skills under the ownership policy: **fixed grants own a
-    /// skill and its attribution; player picks flex around them.** Grants
-    /// resolve first, so a sheet always names the granting source. A grant
-    /// (or the class skill) landing on an already-trained skill converts
-    /// into one extra free trained pick — the printed "select another
-    /// skill instead" rule — while a free/chooser pick landing on an
-    /// owned skill is the player's to re-judge in place.
-    pub fn skill_resolution(&self) -> SkillResolution {
-        let mut trained: Vec<(String, String)> = Vec::new();
-        let mut extra_free_picks: Vec<String> = Vec::new();
-        let mut illegal_choice_dupes: Vec<(&'static str, String, String)> = Vec::new();
-
-        for grant in &self.skill_grants {
-            if trained.iter().any(|(t, _)| t == &grant.skill) {
-                extra_free_picks.push(grant.source.clone());
-            } else {
-                trained.push((grant.skill.clone(), grant.source.clone()));
-            }
-        }
-        if let Some(s) = &self.class_skill_choice {
-            let source = self.class_name.clone().unwrap_or_else(|| "Class".into());
-            if trained.iter().any(|(t, _)| t == s) {
-                extra_free_picks.push(source);
-            } else {
-                trained.push((s.clone(), source));
-            }
-        }
-        for choice in &self.skill_choices {
-            for s in &choice.skills {
-                if let Some((_, owner)) = trained.iter().find(|(t, _)| t == s) {
-                    illegal_choice_dupes.push((choice.slot, s.clone(), owner.clone()));
-                } else {
-                    trained.push((s.clone(), choice.source.clone()));
-                }
-            }
-        }
-        SkillResolution {
-            trained,
-            extra_free_picks,
-            illegal_choice_dupes,
-        }
-    }
-
     pub fn has_effect(&self, pred: impl Fn(&Effect) -> bool) -> bool {
-        self.effects.iter().any(pred)
+        self.build.effects().any(pred)
     }
 
     /// Trained (or better) in the given skill ID under the folded state.
     pub fn is_trained(&self, skill: &str) -> bool {
         self.skill_rank(skill) >= Proficiency::Trained
-            || self
-                .skill_resolution()
-                .trained
-                .iter()
-                .any(|(id, _)| id == skill)
     }
 
-    /// The ancestry-language chooser's current pick count:
-    /// max(0, Int modifier) plus every bonus-language effect.
+    /// How many languages the creation picker asks for: Intelligence at
+    /// creation plus what the heritage and ancestry feat give.
     pub fn language_count(&self) -> u32 {
-        let int = self.modifier(Attribute::Int).max(0) as u32;
-        let bonus: u32 = self
-            .effects
+        self.build_modifier(Attribute::Int, 1).max(0) as u32 + self.build.creation_languages
+    }
+
+    /// Every language the build knows, the ancestry's own first.
+    pub fn languages(&self, data: &RulesData) -> Vec<String> {
+        let own = self.ancestry.as_ref().and_then(|id| data.ancestry(id));
+        let mut out: Vec<String> = Vec::new();
+        for lang in own
             .iter()
-            .map(|e| match e {
-                Effect::BonusLanguages { count } => *count,
-                _ => 0,
-            })
-            .sum();
-        int + bonus
+            .flat_map(|a| &a.languages)
+            .chain(&self.chosen_languages)
+            .chain(&self.build.languages)
+            .chain(self.level_languages.values().flatten())
+        {
+            if !out.contains(lang) {
+                out.push(lang.clone());
+            }
+        }
+        out
+    }
+
+    /// The skill the background trains, with its source label.
+    pub fn background_skill(&self, data: &RulesData) -> Option<(String, String)> {
+        let b = data.background(self.background.as_ref()?)?;
+        let skill = if b.skill.is_empty() {
+            self.background_skill_choice.clone()?
+        } else {
+            b.skill.clone()
+        };
+        Some((skill, format!("Background: {}", b.name)))
+    }
+
+    /// The Lore the background trains, with its source label.
+    pub fn background_lore(&self, data: &RulesData) -> Option<(String, String)> {
+        let b = data.background(self.background.as_ref()?)?;
+        let lore = if b.lore_player_named {
+            self.background_lore_choice.clone()?
+        } else {
+            b.lore.clone()
+        };
+        (!lore.is_empty()).then(|| (lore, format!("Background: {}", b.name)))
+    }
+
+    /// The highest rank any effect gives a proficiency, with the feat or
+    /// feature that gives it when that beats the class's own.
+    pub fn proficiency(&self, base: &str, target: ProficiencyTarget) -> Ranked {
+        let mut out = Ranked {
+            rank: Proficiency::parse(base),
+            source: None,
+        };
+        for s in &self.build.effects {
+            if let Effect::ProficiencyOverride { target: t, rank } = &s.effect {
+                if *t == target {
+                    out.raise(rank.at(self.level() as u32), &s.source);
+                }
+            }
+        }
+        out
     }
 }
 
-pub struct SkillResolution {
-    /// (skill id, source label), grants first (they own attribution).
-    pub trained: Vec<(String, String)>,
-    /// One extra free trained pick per entry — a grant or the class skill
-    /// that landed on an already-trained skill (the printed "select
-    /// another skill instead" rule). Entries name the redundant source.
-    pub extra_free_picks: Vec<String>,
-    /// A free or chooser pick landing on an owned skill, the player's to
-    /// re-judge in place: (slot id, skill id, owning source label).
-    pub illegal_choice_dupes: Vec<(&'static str, String, String)>,
+/// Boosts that count in full; each one past these is half a step.
+const FULL_BOOSTS: i32 = 4;
+
+/// A proficiency rank and what raised it above the class's own.
+#[derive(Debug, Clone)]
+pub struct Ranked {
+    pub rank: Proficiency,
+    pub source: Option<String>,
+}
+
+impl Ranked {
+    pub fn raise(&mut self, to: Option<Proficiency>, source: &str) {
+        if let Some(to) = to.filter(|to| *to > self.rank) {
+            self.rank = to;
+            self.source = Some(source.to_string());
+        }
+    }
+    /// " · from Battle Hardened", or nothing.
+    fn note(&self) -> String {
+        self.source
+            .as_ref()
+            .map(|s| format!(" · {} from {s}", self.rank.label()))
+            .unwrap_or_default()
+    }
 }
 
 /// Everything owned, derived from kit + extras: (item id, source label).
@@ -528,13 +536,14 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             summary.push(identity);
         }
         if let Some(a) = ancestry {
-            let senses = a.senses_with_effects(state);
+            let senses = a.shown_senses(state);
             let speed = effective_speed(state, data);
             summary.push(format!(
-                "{} · Speed {} feet{}{}",
+                "{} · Speed {} feet{}{}{}",
                 capitalize(&a.size),
                 speed.max(0),
                 if speed < 0 { " (never below 0)" } else { "" },
+                movement(state, data, speed.max(0)),
                 if senses.is_empty() {
                     String::new()
                 } else {
@@ -552,15 +561,28 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
         let m = state.modifier(attr);
         let mut parts: Vec<String> = Vec::new();
         for (batch, boosts) in &state.boost_batches {
-            let mut distinct = boosts.clone();
-            distinct.sort();
-            distinct.dedup();
-            if distinct.contains(&attr) {
+            if boosts.contains(&attr) {
                 parts.push(format!("+1 {}", batch_label(batch)));
             }
         }
         if state.flaws.contains(&attr) {
             parts.push("-1 ancestry flaw".to_string());
+        }
+        let leveled: Vec<String> = state
+            .level_boosts
+            .iter()
+            .filter(|(_, boosts)| boosts.contains(&attr))
+            .map(|(level, _)| level.to_string())
+            .collect();
+        if !leveled.is_empty() {
+            parts.push(format!("boosted at level {}", leveled.join(", ")));
+        }
+        if state.half_boost(attr) {
+            let next = state.build_modifier(attr, level as u32) + 1;
+            parts.push(format!(
+                "halfway to {}: one more boost completes it",
+                format_signed(next)
+            ));
         }
         attr_entries.push(SheetEntry {
             label: attr.name().to_string(),
@@ -582,27 +604,29 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
         let con = state.modifier(Attribute::Con);
         let dex = state.modifier(Attribute::Dex);
         let wis = state.modifier(Attribute::Wis);
-        let str_ = state.modifier(Attribute::Str);
 
         let ancestry_hp = ancestry.map(|a| a.hp).unwrap_or(0);
         let ancestry_hp = state
-            .effects
-            .iter()
+            .build
+            .effects()
             .find_map(|e| match e {
                 Effect::AncestryHpOverride { value } => Some(*value),
                 _ => None,
             })
             .unwrap_or(ancestry_hp);
-        let bonus_hp: i32 = state
+        let bonus_hp: Vec<(i32, &str)> = state
+            .build
             .effects
             .iter()
-            .map(|e| match e {
-                Effect::HpPerLevel { value } => *value as i32 * level,
-                _ => 0,
+            .filter_map(|s| match &s.effect {
+                Effect::HpPerLevel { value } => Some((*value as i32 * level, s.source.as_str())),
+                _ => None,
             })
-            .sum();
-        let hp =
-            ancestry_hp as i32 + (c.hp_per_level as i32 + con) * level + bonus_hp + dm(TARGET_HP);
+            .collect();
+        let hp = ancestry_hp as i32
+            + (c.hp_per_level as i32 + con) * level
+            + bonus_hp.iter().map(|(n, _)| n).sum::<i32>()
+            + dm(TARGET_HP);
         let mut hp_detail = if level == 1 {
             format!(
                 "{ancestry_hp} ancestry + {} class + {con} Con",
@@ -614,8 +638,8 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
                 c.hp_per_level
             )
         };
-        if bonus_hp != 0 {
-            hp_detail.push_str(&format!(" + {bonus_hp} Toughness"));
+        for (bonus, source) in &bonus_hp {
+            hp_detail.push_str(&format!(" + {bonus} {source}"));
         }
         let hp = if hp < 1 && !state.dm.effects.is_empty() {
             hp_detail.push_str(&format!(" = {hp}, never below 1"));
@@ -625,85 +649,86 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
         };
 
         let worn = worn_armor(state, data);
+        let armor_prof = armor_proficiency(state, c, worn);
+        let prof = armor_prof.rank.bonus(level);
         let (ac, ac_detail) = match worn {
             Some(armor) => {
-                let prof = Proficiency::parse(&c.proficiencies.armor).bonus(level);
                 let dex_used = dex.min(armor.dex_cap);
                 (
                     10 + dex_used + armor.ac_bonus + prof,
                     format!(
-                        "10 + {} Dex (cap {}) + {} {} + {} {} armor prof",
+                        "10 + {} Dex (cap {}) + {} {} + {} {} armor prof{}",
                         dex_used,
                         format_signed(armor.dex_cap),
                         armor.ac_bonus,
                         armor.name,
                         prof,
-                        Proficiency::parse(&c.proficiencies.armor).label()
+                        armor_prof.rank.label(),
+                        armor_prof.note()
                     ),
                 )
             }
-            None => {
-                let prof = Proficiency::parse(&c.proficiencies.unarmored_defense).bonus(level);
-                (
-                    10 + dex + prof,
-                    format!(
-                        "10 + {dex} Dex + {prof} {} unarmored",
-                        Proficiency::parse(&c.proficiencies.unarmored_defense).label()
-                    ),
-                )
-            }
+            None => (
+                10 + dex + prof,
+                format!(
+                    "10 + {dex} Dex + {prof} {} unarmored{}",
+                    armor_prof.rank.label(),
+                    armor_prof.note()
+                ),
+            ),
         };
 
-        // A proficiency-override effect (Canny Acumen) sets a save or
-        // Perception to a named rank; derivation takes max(class rank,
-        // override) so an override never lowers anything.
-        let effective_rank = |class_rank: &str, target: &str| -> Proficiency {
-            state
-                .effects
-                .iter()
-                .filter_map(|e| match e {
-                    Effect::ProficiencyOverride { target: t, rank } if t == target => {
-                        Some(Proficiency::parse(rank))
-                    }
-                    _ => None,
-                })
-                .fold(Proficiency::parse(class_rank), Proficiency::max)
-        };
-        let save = |p: Proficiency, attr_mod: i32, attr: &str, target: &str| -> (String, String) {
-            let total = p.bonus(level) + attr_mod + dm(target);
+        let save = |base: &str,
+                    prof: ProficiencyTarget,
+                    attr_mod: i32,
+                    attr: &str,
+                    target: &str|
+         -> (String, String) {
+            let p = state.proficiency(base, prof);
+            let total = p.rank.bonus(level) + attr_mod + dm(target);
             (
                 format_signed(total),
-                format!("{} {} + {} {}", p.bonus(level), p.label(), attr_mod, attr),
+                format!(
+                    "{} {} + {} {}{}",
+                    p.rank.bonus(level),
+                    p.rank.label(),
+                    attr_mod,
+                    attr,
+                    p.note()
+                ),
             )
         };
         let (fort, fort_d) = save(
-            effective_rank(&c.proficiencies.fortitude, "fortitude"),
+            &c.proficiencies.fortitude,
+            ProficiencyTarget::Fortitude,
             con,
             "Con",
             TARGET_FORTITUDE,
         );
         let (refl, refl_d) = save(
-            effective_rank(&c.proficiencies.reflex, "reflex"),
+            &c.proficiencies.reflex,
+            ProficiencyTarget::Reflex,
             dex,
             "Dex",
             TARGET_REFLEX,
         );
         let (will, will_d) = save(
-            effective_rank(&c.proficiencies.will, "will"),
+            &c.proficiencies.will,
+            ProficiencyTarget::Will,
             wis,
             "Wis",
             TARGET_WILL,
         );
         let (perc, perc_d) = save(
-            effective_rank(&c.proficiencies.perception, "perception"),
+            &c.proficiencies.perception,
+            ProficiencyTarget::Perception,
             wis,
             "Wis",
             TARGET_PERCEPTION,
         );
-        let class_dc = 10
-            + Proficiency::parse(&c.proficiencies.class_dc).bonus(level)
-            + state.key_attribute.map(|a| state.modifier(a)).unwrap_or(0)
-            + dm(TARGET_CLASS_DC);
+        let dc_prof = state.proficiency(&c.proficiencies.class_dc, ProficiencyTarget::ClassDc);
+        let key = state.key_attribute.map_or(0, |a| state.modifier(a));
+        let class_dc = 10 + dc_prof.rank.bonus(level) + key + dm(TARGET_CLASS_DC);
 
         let mut entries = vec![
             SheetEntry {
@@ -742,17 +767,14 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
                 label: "Class DC".into(),
                 value: class_dc.to_string(),
                 detail: Some(format!(
-                    "10 + {} trained + {} {}",
-                    Proficiency::parse(&c.proficiencies.class_dc).bonus(level),
-                    state.key_attribute.map(|a| state.modifier(a)).unwrap_or(0),
-                    state
-                        .key_attribute
-                        .map(|a| a.abbrev())
-                        .unwrap_or("key attribute")
+                    "10 + {} {} + {key} {}{}",
+                    dc_prof.rank.bonus(level),
+                    dc_prof.rank.label(),
+                    state.key_attribute.map_or("key attribute", |a| a.abbrev()),
+                    dc_prof.note()
                 )),
             });
         }
-        let _ = str_;
         sections.push(SheetSection {
             title: "Defense".to_string(),
             entries,
@@ -767,7 +789,7 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
         // Skills.
         sections.push(SheetSection {
             title: "Skills".to_string(),
-            entries: skill_entries(state, data, c),
+            entries: skill_entries(state, data),
         });
     }
 
@@ -789,17 +811,6 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             detail: Some(h.text.clone()),
         });
     }
-    if let Some(f) = state
-        .ancestry_feat
-        .as_ref()
-        .and_then(|id| data.ancestry_feat(id))
-    {
-        features.push(SheetEntry {
-            label: f.name.clone(),
-            value: "ancestry feat".into(),
-            detail: Some(f.text.clone()),
-        });
-    }
     if let Some(c) = class {
         for feature in &c.features {
             features.push(SheetEntry {
@@ -811,82 +822,34 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
         for adv in c.advancement.iter().filter(|a| a.level as i32 <= level) {
             for feature in &adv.features {
                 features.push(SheetEntry {
-                    label: feature.name.clone(),
+                    label: feature_label(state, &feature.id, &feature.name, adv.level),
                     value: format!("{} feature (level {})", c.name, adv.level),
                     detail: Some(feature.text.clone()),
                 });
             }
         }
     }
-    if let Some(f) = state.class_feat.as_ref().and_then(|id| data.class_feat(id)) {
-        features.push(SheetEntry {
-            label: f.name.clone(),
-            value: "class feat".into(),
-            detail: Some(f.text.clone()),
+    for held in &state.build.held {
+        if let Some(entry) = feat_entry(state, data, held) {
+            features.push(entry);
+        }
+    }
+    for lore in &state.build.lores {
+        // A feat that trains a Lore of its own lists it as the skill feat
+        // it is; the background's Lore is not a feat.
+        let named = state.build.held.iter().any(|h| {
+            data.any_feat(&h.id).is_some_and(|(name, _, effects)| {
+                name == lore.source
+                    && effects
+                        .iter()
+                        .any(|e| matches!(e, Effect::GrantLore { name, .. } if *name == lore.name))
+            })
         });
-    }
-    for id in &state.bonus_class_feats {
-        if let Some(f) = data.class_feat(id) {
+        if named {
             features.push(SheetEntry {
-                label: f.name.clone(),
-                value: "class feat (Natural Ambition)".into(),
-                detail: Some(f.text.clone()),
-            });
-        }
-    }
-    for (lvl, id) in &state.level_class_feats {
-        if let Some(f) = data.class_feat(id) {
-            features.push(SheetEntry {
-                label: f.name.clone(),
-                value: format!("class feat (level {lvl})"),
-                detail: Some(f.text.clone()),
-            });
-        }
-    }
-    for id in &state.chosen_general_feats {
-        if let Some(f) = data.general_feat(id) {
-            let value = if let Some((lvl, _)) =
-                state.level_skill_feats.iter().find(|(_, i)| i == id)
-            {
-                format!("skill feat (level {lvl})")
-            } else if let Some((lvl, _)) = state.level_general_feats.iter().find(|(_, i)| i == id) {
-                format!("general feat (level {lvl})")
-            } else {
-                "general feat".to_string()
-            };
-            features.push(SheetEntry {
-                label: f.name.clone(),
-                value,
-                detail: Some(f.text.clone()),
-            });
-        }
-    }
-    if let Some(b) = state.background.as_ref().and_then(|id| data.background(id)) {
-        // A choice-dependent skill feat follows the chosen sub-choice
-        // skill; a fixed one renders directly; no entry while the choice
-        // (or the feat itself) is missing.
-        let feat_label = if !b.skill_feat_by_choice.is_empty() {
-            state
-                .background_skill_choice
-                .as_ref()
-                .and_then(|s| b.skill_feat_label_for_choice(data, s))
-        } else {
-            b.skill_feat_label(data)
-        };
-        if let Some(label) = feat_label {
-            features.push(SheetEntry {
-                label,
-                value: format!("skill feat — {}", b.name),
-                detail: Some(b.text.clone()),
-            });
-        }
-    }
-    for e in &state.effects {
-        if let Effect::GrantLore { name: lore } = e {
-            features.push(SheetEntry {
-                label: format!("Additional Lore ({lore})"),
+                label: format!("Additional Lore ({})", lore.name),
                 value: "skill feat".into(),
-                detail: None,
+                detail: Some(format!("from {}", lore.source)),
             });
         }
     }
@@ -956,13 +919,23 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
             )),
         });
         let str_mod = state.modifier(Attribute::Str);
+        let raised: Vec<(i32, &str)> = (state.build.effects.iter())
+            .filter_map(|s| match &s.effect {
+                Effect::BulkLimit { value } => Some((*value, s.source.as_str())),
+                _ => None,
+            })
+            .collect();
+        let more: i32 = raised.iter().map(|(v, _)| v).sum();
+        let because: String = (raised.iter())
+            .map(|(v, source)| format!(" · {} {source}", format_signed(*v)))
+            .collect();
         entries.push(SheetEntry {
             label: "Bulk".into(),
             value: format_bulk_tenths(bulk_total),
             detail: Some(format!(
-                "encumbered above {} Bulk, maximum {} Bulk",
-                5 + str_mod,
-                10 + str_mod
+                "encumbered above {} Bulk, maximum {} Bulk{because}",
+                5 + str_mod + more,
+                10 + str_mod + more
             )),
         });
         sections.push(SheetSection {
@@ -1117,26 +1090,18 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
     // Languages and lore. The value keeps the ancestry defaults first, in
     // record order, then chosen additional languages in pick order — with
     // nothing chosen it renders exactly as before.
-    if let Some(a) = ancestry {
-        let mut languages = a.languages.clone();
-        for lang in &state.chosen_languages {
-            if !languages.contains(lang) {
-                languages.push(lang.clone());
-            }
-        }
+    if ancestry.is_some() {
         let mut entries = vec![SheetEntry {
             label: "Languages".into(),
-            value: languages.join(", "),
+            value: state.languages(data).join(", "),
             detail: None,
         }];
-        if !state.lores.is_empty() {
-            for (lore, source) in &state.lores {
-                entries.push(SheetEntry {
-                    label: lore.clone(),
-                    value: "trained".into(),
-                    detail: Some(source.clone()),
-                });
-            }
+        for lore in &state.build.lores {
+            entries.push(SheetEntry {
+                label: lore.name.clone(),
+                value: lore.rank.label().into(),
+                detail: Some(format!("{}{}", lore.source, increases_note(lore.increases))),
+            });
         }
         sections.push(SheetSection {
             title: "Languages & Lore".to_string(),
@@ -1153,11 +1118,26 @@ pub fn derive_sheet(state: &Pf2eState, data: &RulesData, effects: &AbilityEffect
 }
 
 impl crate::data::AncestryRecord {
-    fn senses_with_effects(&self, state: &Pf2eState) -> String {
+    /// What the sheet lists: a sense that a better one replaces is left out.
+    fn shown_senses(&self, state: &Pf2eState) -> String {
+        let outdone: Vec<&String> = (state.build.effects())
+            .filter_map(|e| match e {
+                Effect::Sense { replaces, .. } => replaces.as_ref(),
+                _ => None,
+            })
+            .collect();
+        let mut senses = self.senses_with_effects(state);
+        senses.retain(|s| !outdone.contains(&s));
+        senses.join(", ")
+    }
+
+    /// Every sense the character has. Prerequisites count the lesser one
+    /// too: greater darkvision is still darkvision.
+    fn senses_with_effects(&self, state: &Pf2eState) -> Vec<String> {
         let mut senses: Vec<String> = self.senses.clone();
-        for e in &state.effects {
+        for e in state.build.effects() {
             match e {
-                Effect::Sense { value } => {
+                Effect::Sense { value, .. } => {
                     if !senses.contains(value) {
                         senses.push(value.clone());
                     }
@@ -1178,7 +1158,16 @@ impl crate::data::AncestryRecord {
                 _ => {}
             }
         }
-        senses.join(", ")
+        senses
+    }
+}
+
+/// How many skill increases the player spent, when any.
+fn increases_note(increases: u32) -> String {
+    match increases {
+        0 => String::new(),
+        1 => " · 1 skill increase".into(),
+        n => format!(" · {n} skill increases"),
     }
 }
 
@@ -1210,8 +1199,8 @@ fn effective_speed(state: &Pf2eState, data: &RulesData) -> i32 {
         .map(|a| a.speed)
         .unwrap_or(25);
     let bonus: i32 = state
-        .effects
-        .iter()
+        .build
+        .effects()
         .map(|e| match e {
             Effect::SpeedBonus { value } => *value,
             _ => 0,
@@ -1245,18 +1234,78 @@ fn attack_entries(
     let dm_damage = state.dm.effects.amount(TARGET_DAMAGE);
     let mut entries = Vec::new();
 
-    let prof_for = |category: &str| -> Proficiency {
-        match category {
-            "simple" => Proficiency::parse(&class.proficiencies.simple_weapons),
-            "martial" => Proficiency::parse(&class.proficiencies.martial_weapons),
-            "advanced" => Proficiency::parse(&class.proficiencies.advanced_weapons),
-            _ => Proficiency::Untrained,
+    let p = &class.proficiencies;
+    // The best rank that applies: the class's own, a feature that raises
+    // the category, or a chosen weapon group.
+    let by_category = |category: &str, group: &str| -> Ranked {
+        let (base, target) = match category {
+            "simple" => (&p.simple_weapons, ProficiencyTarget::SimpleWeapons),
+            "martial" => (&p.martial_weapons, ProficiencyTarget::MartialWeapons),
+            "advanced" => (&p.advanced_weapons, ProficiencyTarget::AdvancedWeapons),
+            _ => (&p.unarmed_attacks, ProficiencyTarget::UnarmedAttacks),
+        };
+        let mut ranked = state.proficiency(base, target);
+        for g in &state.build.weapon_groups {
+            if g.group.eq_ignore_ascii_case(group) {
+                let rank = if target == ProficiencyTarget::AdvancedWeapons {
+                    g.advanced_rank
+                } else {
+                    g.rank
+                };
+                ranked.raise(Some(rank), &format!("{} ({})", g.source, g.group));
+            }
         }
+        ranked
+    };
+    let prof_for = |category: &str, group: &str, weapon: &str| -> Ranked {
+        let mut ranked = by_category(category, group);
+        let simpler = match category {
+            "martial" => "simple",
+            "advanced" => "martial",
+            _ => return ranked,
+        };
+        for s in &state.build.effects {
+            if let Effect::WeaponFamiliarity { weapons } = &s.effect {
+                if weapons.iter().any(|w| w == weapon) {
+                    ranked.raise(Some(by_category(simpler, group).rank), &s.source);
+                }
+            }
+        }
+        ranked
+    };
+    // Extra damage by proficiency rank; a later feature replaces an
+    // earlier one rather than adding to it.
+    let extra_damage = |rank: Proficiency| -> (i32, String) {
+        state
+            .build
+            .effects
+            .iter()
+            .filter_map(|s| match &s.effect {
+                Effect::WeaponDamageByRank {
+                    expert,
+                    master,
+                    legendary,
+                } => {
+                    let n = match rank {
+                        Proficiency::Untrained | Proficiency::Trained => 0,
+                        Proficiency::Expert => *expert,
+                        Proficiency::Master => *master,
+                        Proficiency::Legendary => *legendary,
+                    };
+                    (n > 0).then(|| (n, format!(" · +{n} damage from {}", s.source)))
+                }
+                _ => None,
+            })
+            .max_by_key(|(n, _)| *n)
+            .unwrap_or_default()
     };
 
     // Fist first — everyone has it, unless a replaces_fist unarmed-attack
     // effect (Iron Fists pattern) swaps it out below.
-    let unarmed_prof = Proficiency::parse(&class.proficiencies.unarmed_attacks);
+    let unarmed = by_category("unarmed", crate::data::UNARMED_GROUP);
+    let unarmed_prof = unarmed.rank;
+    let (unarmed_extra, mut unarmed_note) = extra_damage(unarmed_prof);
+    unarmed_note.insert_str(0, &unarmed.note());
     let fist_replaced = state.has_effect(|e| {
         matches!(
             e,
@@ -1274,14 +1323,14 @@ fn attack_entries(
             value: format!(
                 "{} · 1d4{} B",
                 format_signed(unarmed_prof.bonus(level) + fist_attr + dm_attack),
-                if str_ + dm_damage != 0 {
-                    format_signed(str_ + dm_damage)
+                if str_ + unarmed_extra + dm_damage != 0 {
+                    format_signed(str_ + unarmed_extra + dm_damage)
                 } else {
                     String::new()
                 }
             ),
             detail: Some(format!(
-                "{} {} + {} {} · agile, finesse, nonlethal, unarmed",
+                "{} {} + {} {} · agile, finesse, nonlethal, unarmed{unarmed_note}",
                 unarmed_prof.bonus(level),
                 unarmed_prof.label(),
                 fist_attr,
@@ -1289,7 +1338,7 @@ fn attack_entries(
             )),
         });
     }
-    for e in &state.effects {
+    for e in state.build.effects() {
         if let Effect::UnarmedAttack {
             name,
             damage,
@@ -1312,7 +1361,7 @@ fn attack_entries(
                     (str_, "Str", str_)
                 }
             };
-            let dmg_mod = dmg_mod + dm_damage;
+            let dmg_mod = dmg_mod + unarmed_extra + dm_damage;
             entries.push(SheetEntry {
                 label: name.clone(),
                 value: format!(
@@ -1326,7 +1375,7 @@ fn attack_entries(
                     }
                 ),
                 detail: Some(format!(
-                    "{} {} + {} {}{} · {}",
+                    "{} {} + {} {}{} · {}{unarmed_note}",
                     unarmed_prof.bonus(level),
                     unarmed_prof.label(),
                     attr,
@@ -1346,11 +1395,15 @@ fn attack_entries(
             continue;
         };
         let Some(damage) = &w.damage else { continue }; // ammunition
-        let prof = prof_for(&w.category);
-        // A thrown weapon is a melee weapon you can also throw; only true
-        // ranged weapons (bows, slings) attack and damage with Dex rules.
-        let thrown = w.traits.iter().any(|t| t.starts_with("thrown"));
-        let is_ranged = w.range.is_some() && !thrown;
+        let ranked = prof_for(&w.category, &w.group, &w.id);
+        let prof = ranked.rank;
+        let (extra, extra_note) = extra_damage(prof);
+        // "Thrown 10 ft." marks a melee weapon you can also throw. Plain
+        // "thrown" marks a ranged weapon (javelin, dart): it attacks with
+        // Dex and still adds Str to damage.
+        let melee_thrown = w.traits.iter().any(|t| t.starts_with("thrown "));
+        let is_ranged = w.range.is_some() && !melee_thrown;
+        let hurled = w.traits.iter().any(|t| t == "thrown");
         let finesse = w.traits.iter().any(|t| t == "finesse");
         let propulsive = w.traits.iter().any(|t| t == "propulsive");
         let (attr, attr_name) = if is_ranged || (finesse && dex > str_) {
@@ -1359,7 +1412,7 @@ fn attack_entries(
             (str_, "Str")
         };
         let bonus = prof.bonus(level) + attr + dm_attack;
-        let dmg_mod = if is_ranged {
+        let dmg_mod = if is_ranged && !hurled {
             if propulsive && str_ > 0 {
                 str_ / 2
             } else if propulsive {
@@ -1369,7 +1422,8 @@ fn attack_entries(
             }
         } else {
             str_
-        } + dm_damage;
+        } + extra
+            + dm_damage;
         entries.push(SheetEntry {
             label: w.name.clone(),
             value: format!(
@@ -1383,7 +1437,7 @@ fn attack_entries(
                 }
             ),
             detail: Some(format!(
-                "{} {} ({}) + {} {}{}{}",
+                "{} {} ({}) + {} {}{}{}{}{extra_note}",
                 prof.bonus(level),
                 prof.label(),
                 w.category,
@@ -1397,52 +1451,168 @@ fn attack_entries(
                     String::new()
                 } else {
                     format!(" · {}", w.traits.join(", "))
-                }
+                },
+                ranked.note()
             )),
         });
     }
     entries
 }
 
-fn skill_entries(
+/// Proficiency in what is worn: the class's own, a feature that raises
+/// it, or armor training taken category by category.
+fn armor_proficiency(
+    state: &Pf2eState,
+    class: &crate::data::ClassRecord,
+    worn: Option<&crate::data::ArmorRecord>,
+) -> Ranked {
+    let p = &class.proficiencies;
+    let category = worn.map_or("unarmored", |a| a.category.as_str());
+    let order = ["light", "medium", "heavy"];
+    let Some(index) = order.iter().position(|c| *c == category) else {
+        return state.proficiency(&p.unarmored_defense, ProficiencyTarget::UnarmoredDefense);
+    };
+    let mut ranked = state.proficiency(&p.armor, ProficiencyTarget::Armor);
+    let training = state.build.effects.iter().filter_map(|s| match &s.effect {
+        Effect::ArmorTraining { rank } => Some((rank, &s.source)),
+        _ => None,
+    });
+    if let Some((rank, source)) = training.skip(index).last() {
+        ranked.raise(rank.at(state.level() as u32), source);
+    }
+    ranked
+}
+
+/// The other ways the character moves, after its Speed.
+fn movement(state: &Pf2eState, data: &RulesData, speed: i32) -> String {
+    let mut modes: BTreeMap<&str, i32> = BTreeMap::new();
+    for e in state.build.effects() {
+        if let Effect::Movement {
+            mode,
+            value,
+            requires,
+        } = e
+        {
+            if requires
+                .iter()
+                .all(|p| meets(data, p, state) != Some(false))
+            {
+                let best = modes.entry(mode).or_default();
+                *best = (*best).max(value.unwrap_or(speed));
+            }
+        }
+    }
+    modes
+        .iter()
+        .map(|(mode, feet)| format!(", {mode} {feet} feet"))
+        .collect()
+}
+
+/// What stays unanswered is said on the sheet, never silently nothing.
+const NOT_CHOSEN: &str = " (choice not made)";
+
+/// A leveled feature's name with what was chosen for it.
+fn feature_label(state: &Pf2eState, id: &str, name: &str, level: u32) -> String {
+    let asked = state
+        .build
+        .asked
+        .iter()
+        .find(|a| a.source_id == id && a.level == level);
+    match asked.map(|a| a.answer.as_ref()) {
+        None => name.to_string(),
+        Some(None) => format!("{name}{NOT_CHOSEN}"),
+        Some(Some(answer)) => {
+            let chosen: Vec<&str> = answer
+                .ids
+                .iter()
+                .map(|id| id.trim_start_matches(crate::build::GROUP))
+                .collect();
+            format!("{name} ({})", chosen.join(", "))
+        }
+    }
+}
+
+/// One held feat as the sheet lists it.
+fn feat_entry(
     state: &Pf2eState,
     data: &RulesData,
-    class: &crate::data::ClassRecord,
-) -> Vec<SheetEntry> {
+    held: &crate::build::Held,
+) -> Option<SheetEntry> {
+    let feat = data.feat(&held.id)?;
+    let background = state.background.as_ref().and_then(|b| data.background(b));
+    let mut label = feat.name.to_string();
+    if held.slot == SLOT_BACKGROUND {
+        // A background can say what its feat applies to.
+        let shown = background.and_then(|b| match &state.background_skill_choice {
+            Some(s) if !b.skill_feat_by_choice.is_empty() => b.skill_feat_label_for_choice(data, s),
+            _ => b.skill_feat_label(data),
+        });
+        label = shown.unwrap_or(label);
+    }
+    if !held.applies_to.is_empty() && !label.ends_with(')') {
+        label = format!("{label} ({})", held.applies_to.join(", "));
+    }
+    if state.build.unanswered(&held.id, held.level) {
+        label.push_str(NOT_CHOSEN);
+    }
+    let mut detail = feat.text.to_string();
+    for p in feat.prerequisites {
+        if let Some(text) = unjudged(data, p, state) {
+            detail.push_str(&format!(" Prerequisite not checked by the app: {text}."));
+        }
+    }
+    Some(SheetEntry {
+        label,
+        value: held.via.clone(),
+        detail: Some(detail),
+    })
+}
+
+fn skill_entries(state: &Pf2eState, data: &RulesData) -> Vec<SheetEntry> {
     let level = state.level();
-    let resolution = state.skill_resolution();
+    // Some feats add part of the level to untrained checks.
+    let untrained = state
+        .build
+        .effects
+        .iter()
+        .filter_map(|s| match &s.effect {
+            Effect::UntrainedSkillBonus { level_plus } => {
+                let bonus = level + level_plus.at(level as u32)?;
+                Some((bonus.max(0), s.source.as_str()))
+            }
+            _ => None,
+        })
+        .max();
     let armor = worn_armor(state, data);
     let str_mod = state.modifier(Attribute::Str);
     let check_penalty = match armor {
         Some(a) if str_mod < a.str_req => a.check_penalty,
         _ => 0,
     };
-    let _ = class;
     data.skills
         .iter()
         .map(|skill| {
-            let trained_source = resolution
-                .trained
-                .iter()
-                .find(|(id, _)| *id == skill.id)
-                .map(|(_, source)| source.clone())
+            let owned = state.build.skills.get(&skill.id);
+            let trained_source = owned
+                .map(|s| s.source.clone())
+                .filter(|source| !source.is_empty())
                 .or_else(|| {
                     let granted = state.dm.trained.contains(&skill.id);
                     granted.then(|| "a DM ability".to_string())
                 });
             let prof = state.skill_rank(&skill.id);
-            let increases = state
-                .skill_increases
-                .iter()
-                .filter(|s| **s == skill.id)
-                .count();
+            let increases = owned.map_or(0, |s| s.increases);
+            let (prof_bonus, helped) = match untrained {
+                Some((bonus, source)) if prof == Proficiency::Untrained => (bonus, Some(source)),
+                _ => (prof.bonus(level), None),
+            };
             let attr_mod = state.modifier(skill.attribute);
             let physical = matches!(skill.attribute, Attribute::Str | Attribute::Dex);
             let penalty = if physical { check_penalty } else { 0 };
-            let total = prof.bonus(level) + attr_mod + penalty + state.dm.effects.amount(&skill.id);
+            let total = prof_bonus + attr_mod + penalty + state.dm.effects.amount(&skill.id);
             let mut detail = format!(
                 "{} {} + {} {}",
-                prof.bonus(level),
+                prof_bonus,
                 prof.label(),
                 attr_mod,
                 skill.attribute.abbrev()
@@ -1453,11 +1623,9 @@ fn skill_entries(
             if let Some(source) = trained_source {
                 detail.push_str(&format!(" · from {source}"));
             }
-            if increases > 0 {
-                detail.push_str(&format!(
-                    " · {increases} skill increase{}",
-                    if increases == 1 { "" } else { "s" }
-                ));
+            detail.push_str(&increases_note(increases));
+            if let Some(source) = helped {
+                detail.push_str(&format!(" · untrained bonus from {source}"));
             }
             SheetEntry {
                 label: skill.name.clone(),
@@ -1512,78 +1680,122 @@ pub fn sel_attributes(selection: &Selection) -> Result<Vec<Attribute>, ApplyErro
 
 // ---- Prerequisites (shared by every catalog that evaluates them) ----
 
-/// Human-readable description of one prerequisite: the record's own text
-/// when present, otherwise generated from the kind's fields.
-pub fn prereq_description(data: &RulesData, p: &crate::data::Prerequisite) -> String {
-    if !p.text.is_empty() {
-        return p.text.clone();
-    }
-    match p.kind.as_str() {
-        "attribute" => match (p.attribute, p.value) {
-            (Some(attr), Some(value)) => format!("{} {}", attr.name(), format_signed(value)),
-            _ => "an attribute threshold".to_string(),
-        },
-        "trained_skill" => match &p.skill {
-            Some(skill) => format!(
-                "trained in {}",
-                data.skill(skill)
-                    .map(|s| s.name.clone())
-                    .unwrap_or_else(|| skill.clone())
-            ),
-            None => "trained in a skill".to_string(),
-        },
-        "skill_rank" => match (&p.skill, &p.rank) {
-            (Some(skill), Some(rank)) => format!(
-                "{rank} in {}",
-                data.skill(skill)
-                    .map(|s| s.name.clone())
-                    .unwrap_or_else(|| skill.clone())
-            ),
-            _ => "a skill rank".to_string(),
-        },
-        other => other.replace('_', " "),
+/// How a prerequisite reads on a card.
+pub fn prereq_description(data: &RulesData, p: &Prerequisite) -> String {
+    match p {
+        Prerequisite::Attribute { attribute, value } => {
+            format!("{} {}", attribute.name(), format_signed(*value))
+        }
+        Prerequisite::Rank { of, rank } => {
+            let what = match of.as_str() {
+                PERCEPTION => "Perception".to_string(),
+                ANY_SKILL => "at least one skill".to_string(),
+                ANY_LORE => "at least one Lore".to_string(),
+                other => match other.strip_prefix(crate::build::LORE) {
+                    Some(lore) => lore.to_string(),
+                    None => data
+                        .skill(other)
+                        .map_or_else(|| other.to_string(), |s| s.name.clone()),
+                },
+            };
+            format!("{} in {what}", rank.label())
+        }
+        Prerequisite::Has { name, .. } => name.clone(),
+        Prerequisite::Sense { sense } => sense.clone(),
+        Prerequisite::AskTable { text } => text.clone(),
+        Prerequisite::AnyOf { of } => {
+            let parts: Vec<String> = of.iter().map(|p| prereq_description(data, p)).collect();
+            parts.join(" or ")
+        }
     }
 }
 
-/// Evaluable prerequisite kinds gate availability against the folded
-/// state; the rest annotate only. Returns the greying reason for the
-/// first unmet prerequisite. Used for option greying AND re-checked on
-/// apply (the server folds through the same registrations, so a raw
-/// request cannot skip it).
+const PERCEPTION: &str = "perception";
+const ANY_SKILL: &str = "any-skill";
+pub const ANY_LORE: &str = "any-lore";
+/// What a prerequisite calls having a spellcasting class feature.
+const SPELLCASTING: &str = "spellcasting";
+
+/// Whether the build meets a prerequisite; `None` when only the table can
+/// say. The match is exhaustive on purpose: a new kind must be judged
+/// before it compiles.
+#[deny(clippy::wildcard_enum_match_arm)]
+pub fn meets(data: &RulesData, p: &Prerequisite, state: &Pf2eState) -> Option<bool> {
+    let class = state.class.as_ref().and_then(|id| data.class(id));
+    Some(match p {
+        Prerequisite::Attribute { attribute, value } => state.modifier(*attribute) >= *value,
+        Prerequisite::Rank { of, rank } => match of.as_str() {
+            PERCEPTION => {
+                let base = class.map_or("", |c| c.proficiencies.perception.as_str());
+                state.proficiency(base, ProficiencyTarget::Perception).rank >= *rank
+            }
+            ANY_SKILL => data.skills.iter().any(|s| state.skill_rank(&s.id) >= *rank),
+            ANY_LORE => state.build.lores.iter().any(|l| l.rank >= *rank),
+            other => match other.strip_prefix(crate::build::LORE) {
+                Some(lore) => state
+                    .build
+                    .lores
+                    .iter()
+                    .any(|l| l.name.eq_ignore_ascii_case(lore) && l.rank >= *rank),
+                None => state.skill_rank(other) >= *rank,
+            },
+        },
+        Prerequisite::Has { id, name } => {
+            let feature = || {
+                class.is_some_and(|c| {
+                    c.features.iter().any(|f| f.name == *name)
+                        || c.advancement
+                            .iter()
+                            .filter(|a| a.level <= state.level() as u32)
+                            .any(|a| a.features.iter().any(|f| f.id == *id))
+                })
+            };
+            if id == SPELLCASTING {
+                class.is_some_and(|c| c.spellcasting.is_some())
+            } else {
+                state.heritage.as_ref() == Some(id)
+                    || state.build.held.iter().any(|h| h.id == *id)
+                    || feature()
+            }
+        }
+        Prerequisite::Sense { sense } => state
+            .ancestry
+            .as_ref()
+            .and_then(|a| data.ancestry(a))
+            .is_some_and(|a| a.senses_with_effects(state).contains(sense)),
+        Prerequisite::AskTable { .. } => return None,
+        Prerequisite::AnyOf { of } => {
+            let judged: Vec<Option<bool>> = of.iter().map(|p| meets(data, p, state)).collect();
+            if judged.contains(&Some(true)) {
+                true
+            } else if judged.contains(&None) {
+                return None;
+            } else {
+                false
+            }
+        }
+    })
+}
+
+/// What the app cannot judge about a prerequisite, if anything.
+pub fn unjudged(data: &RulesData, p: &Prerequisite, state: &Pf2eState) -> Option<String> {
+    meets(data, p, state)
+        .is_none()
+        .then(|| prereq_description(data, p))
+}
+
+/// Why the first unmet prerequisite rules an option out. Judged when a
+/// choice is offered and reported when it later stops holding; replaying
+/// a saved build never asks.
 pub fn prereq_unavailable(
     data: &RulesData,
-    prereqs: &[crate::data::Prerequisite],
+    prereqs: &[Prerequisite],
     state: &Pf2eState,
 ) -> Option<String> {
-    for p in prereqs {
-        let unmet = match p.kind.as_str() {
-            // No class in this data version has a spellcasting feature.
-            "spellcasting" => true,
-            "attribute" => match (p.attribute, p.value) {
-                (Some(attr), Some(value)) => state.modifier(attr) < value,
-                _ => false,
-            },
-            "trained_skill" => match &p.skill {
-                Some(skill) => !state.is_trained(skill),
-                None => false,
-            },
-            "skill_rank" => match (&p.skill, &p.rank) {
-                (Some(skill), Some(rank)) => state.skill_rank(skill) < Proficiency::parse(rank),
-                _ => false,
-            },
-            _ => false,
-        };
-        if unmet {
-            // Spellcasting records carry their full reason as text; the
-            // evaluated kinds get a generated "requires …" naming the rule.
-            return Some(if p.kind == "spellcasting" && !p.text.is_empty() {
-                p.text.clone()
-            } else {
-                format!("requires {}", prereq_description(data, p))
-            });
-        }
-    }
-    None
+    prereqs
+        .iter()
+        .find(|p| meets(data, p, state) == Some(false))
+        .map(|p| format!("requires {}", prereq_description(data, p)))
 }
 
 // ---- Player-named Lore skills ----
@@ -1643,19 +1855,46 @@ pub fn illegal(slot: &str, step: &str, rule: &str, message: &str, source: &str) 
     }
 }
 
+/// Too few or too many picks in a slot a level earned.
+pub fn count_entries(
+    slot: &str,
+    step: &str,
+    noun: &str,
+    picked: usize,
+    earned: usize,
+    because: impl Fn() -> String,
+) -> Vec<ChecklistEntry> {
+    let rule = format!("Extra {noun}s");
+    if picked < earned {
+        let message = format!("{} {noun} choice(s) left", earned - picked);
+        vec![incomplete(
+            slot,
+            step,
+            &rule,
+            &message,
+            &format!("from {}", because()),
+        )]
+    } else if picked > earned {
+        let message = format!("{picked} {noun}s chosen but only {earned} earned at this level");
+        vec![illegal(slot, step, &rule, &message, "from this level")]
+    } else {
+        vec![]
+    }
+}
+
 /// Render-ready display name for any record or attribute option ID.
 pub fn display_name(data: &RulesData, id: &OptionId) -> String {
     let s = id.as_str();
     if let Some(attr) = Attribute::from_option_id(id) {
         return attr.name().to_string();
     }
-    if let Some(target) = s.strip_prefix("prof.") {
-        // Proficiency-override chooser options (Canny Acumen targets).
-        let mut label: String = target.to_string();
-        if let Some(first) = label.get_mut(0..1) {
-            first.make_ascii_uppercase();
+    if let Some(target) = ProficiencyTarget::from_option_id(s) {
+        return capitalize(target.name());
+    }
+    for prefix in [crate::build::GROUP, crate::build::PICK, crate::build::LORE] {
+        if let Some(name) = s.strip_prefix(prefix) {
+            return name.to_string();
         }
-        return label;
     }
     if s.starts_with("lang.") {
         // Language options carry name-derived IDs; recover the display
@@ -1791,6 +2030,8 @@ pub const SLOT_SPELLBOOK_RANK1: &str = "pf2e.class.spellbook.rank1";
 pub fn step_level_advance(level: u32) -> String {
     format!("level-{level}-advance")
 }
+/// Choices earlier levels should have asked for and did not.
+pub const STEP_UNFINISHED: &str = "unfinished";
 /// The rendered step for a pending level's choices.
 pub fn step_level(level: u32) -> String {
     format!("level-{level}")
@@ -1807,6 +2048,23 @@ pub fn slot_level_skill_feat(level: u32) -> String {
 pub fn slot_level_general_feat(level: u32) -> String {
     format!("pf2e.level.{level}.general-feat")
 }
+pub fn slot_level_ancestry_feat(level: u32) -> String {
+    format!("pf2e.level.{level}.ancestry-feat")
+}
+/// The holder of the further choices a level's class features ask for.
+pub fn slot_level_features(level: u32) -> String {
+    format!("pf2e.level.{level}.features")
+}
+pub fn slot_level_boosts(level: u32) -> String {
+    format!("pf2e.level.{level}.boosts")
+}
+/// Skill picks a level earns through Intelligence or a redundant grant.
+pub fn slot_level_skills(level: u32) -> String {
+    format!("pf2e.level.{level}.skills")
+}
+pub fn slot_level_languages(level: u32) -> String {
+    format!("pf2e.level.{level}.languages")
+}
 pub fn slot_level_skill_increase(level: u32) -> String {
     format!("pf2e.level.{level}.skill-increase")
 }
@@ -1821,48 +2079,18 @@ pub fn advance_level_of(slot: &str) -> Option<u32> {
         .ok()
 }
 
-/// The published class-progression rhythm: which choice slots a level
-/// grants. Identical for every shipped class (the class-specific part of
-/// a level is its fixed features, which are data).
-pub struct LevelGrants {
-    pub class_feat: bool,
-    pub skill_feat: bool,
-    pub general_feat: bool,
-    pub skill_increase: bool,
-}
-
-pub fn level_grants(level: u32) -> LevelGrants {
-    let even = level.is_multiple_of(2);
-    LevelGrants {
-        class_feat: even,
-        skill_feat: even,
-        general_feat: !even && level > 1,
-        skill_increase: !even && level > 1,
-    }
-}
-
-/// Every registered slot ID for a ruleset whose advancement tables reach
-/// `cap` — the namespace suggested-build entries are integrity-checked
-/// against. Keep the creation part in lockstep with the SLOT_* constants
-/// above (the ruleset construction test asserts the engine registers
-/// exactly these).
-pub fn known_slot_ids(cap: u32) -> Vec<String> {
+/// Every slot ID a suggested build may name: the creation slots and the
+/// slots each level opens. The further choices feats ask for are not
+/// among them; a suggested build picks feats that need none.
+pub fn known_slot_ids(data: &RulesData) -> Vec<String> {
     let mut ids: Vec<String> = creation_slot_ids().iter().map(|s| s.to_string()).collect();
-    for level in 2..=cap {
+    for level in 2..=data.max_advancement_level() {
         ids.push(slot_level_advance(level));
-        let grants = level_grants(level);
-        if grants.class_feat {
-            ids.push(slot_level_class_feat(level));
+        for (_, slot) in crate::build::FEAT_SLOTS {
+            ids.push(slot(level));
         }
-        if grants.skill_feat {
-            ids.push(slot_level_skill_feat(level));
-        }
-        if grants.general_feat {
-            ids.push(slot_level_general_feat(level));
-        }
-        if grants.skill_increase {
-            ids.push(slot_level_skill_increase(level));
-        }
+        ids.push(slot_level_skill_increase(level));
+        ids.push(slot_level_boosts(level));
         ids.push(slot_level_spellbook(level));
     }
     ids

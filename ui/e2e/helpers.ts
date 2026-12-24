@@ -1,8 +1,70 @@
 // Shared driving helpers for the walk scenarios (same idioms as
 // stories.spec.ts: role/testid locators, engine-judged waits, no sleeps).
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
 import { expectSaneLayout } from './layout';
-import type { TestServer } from './server';
+import { TestServer } from './server';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+export const repoJson = (path: string): unknown =>
+  JSON.parse(readFileSync(join(root, path), 'utf8'));
+
+/** A server over a campaign holding one finished character, `hero`. */
+export async function serveHero(
+  system: string,
+  hero: { log: unknown[]; sheet: unknown; rules_version?: string },
+): Promise<TestServer> {
+  const server = new TestServer();
+  const manifest = repoJson(`rules-data/${system}/manifest.json`) as { version: string };
+  writeFileSync(
+    join(server.dataDir, 'campaign.json'),
+    JSON.stringify({ schema_version: 1, system }),
+  );
+  mkdirSync(join(server.dataDir, 'characters'));
+  writeFileSync(
+    join(server.dataDir, 'characters/hero.json'),
+    JSON.stringify({
+      schema_version: 6,
+      id: 'hero',
+      system,
+      rules_version: hero.rules_version ?? manifest.version,
+      state: 'finalized',
+      current_step: 'details',
+      draft_version: 1,
+      finalized_through: hero.log.length,
+      log: hero.log,
+      sheet: hero.sheet,
+    }),
+  );
+  await server.start();
+  return server;
+}
+
+/** The checked-in character `name`, served. */
+export function serveFixture(system: string, name: string): Promise<TestServer> {
+  return serveHero(system, {
+    log: repoJson(`checks/fixtures/${name}.log.json`) as unknown[],
+    sheet: repoJson(`checks/fixtures/${name}.sheet.json`),
+  });
+}
+
+/** Finish the open level; the page then offers the next one. */
+export async function finishLevel(page: Page, level: number, then: 'sheet' | 'next') {
+  await page.getByRole('button', { name: `Finalize level ${level}` }).click();
+  await expect(page.getByRole('heading', { name: `Level ${level} finished` })).toBeVisible();
+  const next = page.getByRole('button', { name: `Level up to ${level + 1}` });
+  await expect(next).toBeVisible();
+  await expectSaneLayout(page);
+  if (then === 'next') {
+    await next.click();
+    await expect(page.getByRole('heading', { name: `At level ${level + 1} you gain` })).toBeVisible();
+  } else {
+    await page.getByRole('button', { name: 'Go to the sheet' }).click();
+    await expect(page.locator('.sheet-page')).toBeVisible();
+  }
+}
 
 /**
  * A fresh data directory is an undeclared campaign: character routes refuse

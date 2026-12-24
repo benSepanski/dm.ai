@@ -141,7 +141,7 @@ pub(super) fn unready(cx: &Ctx, loaded: &Loaded) -> Option<Unready> {
     } else if loaded.has_pending_tail() {
         Some(Unready::LevelUp)
     } else if loaded.rules_version != cx.rs.rules_version()
-        || status_for(cx.rs.engine(), cx.known, loaded) != VersionStatus::Current
+        || status_for(cx.rs, cx.known, loaded) != VersionStatus::Current
     {
         Some(Unready::Rules)
     } else {
@@ -168,15 +168,19 @@ fn view(cx: &Ctx, loaded: &Loaded) -> Result<EditView, Failure> {
     let r = loaded.revision.as_ref();
     let draft = if blocked.is_none() {
         r.map(|r| -> Result<DraftView, Failure> {
+            let mut projection = cx
+                .rs
+                .engine()
+                .project(&r.log, &loaded.dm_abilities())
+                .map_err(|e| invalid(e.to_string()))?;
+            // Continue and Apply are open whenever they would be accepted,
+            // which includes problems the finished build already had.
+            projection.can_finalize = check_levels(cx, r, &loaded.dm_abilities()).is_ok();
             Ok(DraftView {
                 id: loaded.id.clone(),
                 version: loaded.draft_version,
                 current_step: r.cursor.clone(),
-                projection: cx
-                    .rs
-                    .engine()
-                    .project(&r.log, &loaded.dm_abilities())
-                    .map_err(|e| invalid(e.to_string()))?,
+                projection,
                 log: r.log.clone(),
                 rules_version: r.rules_version.clone(),
                 version_status: VersionStatus::Current,
@@ -315,6 +319,18 @@ fn refresh(cx: &Ctx, r: &mut Revision, abilities: &[DmAbility]) -> Result<(), Fa
     r.levels = levels(cx.rs, &r.log);
     Ok(())
 }
+/// Refuse what the correction adds or leaves unmade; what the finished
+/// build already carried is not held against it.
+fn check_levels(cx: &Ctx, r: &Revision, abilities: &[DmAbility]) -> Result<(), Failure> {
+    let corrected_from = revision::stage_ranges(cx.rs, &r.log)
+        .iter()
+        .position(|(_, end)| *end > r.boundary)
+        .map_or(u32::MAX, |i| i as u32 + 1);
+    let tolerated =
+        revision::Tolerated::of(cx.rs, &r.baseline_log, corrected_from).map_err(invalid)?;
+    revision::validate_levels(cx.rs, &r.log, &tolerated, abilities).map_err(invalid)?;
+    Ok(())
+}
 fn append(
     rs: &dyn Ruleset,
     log: &[Decision],
@@ -410,7 +426,6 @@ pub(super) async fn mutate(
     match &q.action {
         EditAction::Start { level } => {
             guard_idle(&l)?;
-            revision::validate_levels(cx.rs, &l.log, &l.dm_abilities()).map_err(invalid)?;
             let mut r = new_revision(&cx, &l, q.operation_id.clone());
             let before = r.log.clone();
             let (log, boundary) = revision::reopen(cx.rs, &r.log, *level).map_err(invalid)?;
@@ -462,7 +477,7 @@ pub(super) async fn mutate(
                     if reason.trim().is_empty() {
                         return Err(invalid("give a reason before applying changes"));
                     }
-                    revision::validate_levels(cx.rs, &r.log, &l.dm_abilities()).map_err(invalid)?;
+                    check_levels(&cx, &r, &l.dm_abilities())?;
                     if cx.rs.level_of(&r.log).map_err(|e| invalid(e.to_string()))? != r.target_level
                     {
                         return Err(invalid(
@@ -489,7 +504,7 @@ pub(super) async fn mutate(
                     r.boundary = boundary;
                 }
                 EditAction::Continue => {
-                    revision::validate_levels(cx.rs, &r.log, &l.dm_abilities()).map_err(invalid)?;
+                    check_levels(&cx, &r, &l.dm_abilities())?;
                     if r.current_level >= r.target_level {
                         return Err(invalid(
                             "the original level is complete; review and apply changes",

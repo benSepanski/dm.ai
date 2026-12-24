@@ -1,0 +1,546 @@
+[
+  {
+    "id": "dnd5e.class=class.fighter",
+    "slot": "dnd5e.class",
+    "selection": {
+      "kind": "option",
+      "value": "class.fighter"
+    },
+    "source": "player",
+    "order": 0
+  },
+  {
+    "id": "dnd5e.background=background.soldier",
+    "slot": "dnd5e.background",
+    "selection": {
+      "kind": "option",
+      "value": "background.soldier"
+    },
+    "source": "player",
+    "order": 1
+  },
+  {
+    "id": "dnd5e.background.increase=increase.str2-con1",
+    "slot": "dnd5e.background.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.str2-con1"
+    },
+    "source": "player",
+    "order": 2
+  },
+  {
+    "id": "dnd5e.species=species.human",
+    "slot": "dnd5e.species",
+    "selection": {
+      "kind": "option",
+      "value": "species.human"
+    },
+    "source": "player",
+    "order": 3
+  },
+  {
+    "id": "dnd5e.species.skill=skill.perception",
+    "slot": "dnd5e.species.skill",
+    "selection": {
+      "kind": "option",
+      "value": "skill.perception"
+    },
+    "source": "player",
+    "order": 4
+  },
+  {
+    "id": "dnd5e.species.feat=feat.origin.alert",
+    "slot": "dnd5e.species.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.origin.alert"
+    },
+    "source": "player",
+    "order": 5
+  },
+  {
+    "id": "dnd5e.scores.method=method.standard-array",
+    "slot": "dnd5e.scores.method",
+    "selection": {
+      "kind": "option",
+      "value": "method.standard-array"
+    },
+    "source": "player",
+    "order": 6
+  },
+  {
+    "id": "dnd5e.scores.assign=score.str.15+score.con.14+score.dex.13+score.wis.12+score.cha.10+score.int.8",
+    "slot": "dnd5e.scores.assign",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "score.str.15",
+        "score.con.14",
+        "score.dex.13",
+        "score.wis.12",
+        "score.cha.10",
+        "score.int.8"
+      ]
+    },
+    "source": "player",
+    "order": 7
+  },
+  {
+    "id": "dnd5e.class.skills=skill.acrobatics+skill.insight",
+    "slot": "dnd5e.class.skills",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "skill.acrobatics",
+        "skill.insight"
+      ]
+    },
+    "source": "player",
+    "order": 8
+  },
+  {
+    "id": "dnd5e.class.style=feat.style.defense",
+    "slot": "dnd5e.class.style",
+    "selection": {
+      "kind": "option",
+      "value": "feat.style.defense"
+    },
+    "source": "player",
+    "order": 9
+  },
+  {
+    "id": "dnd5e.class.masteries=weapon.greatsword+weapon.flail+weapon.javelin",
+    "slot": "dnd5e.class.masteries",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "weapon.greatsword",
+        "weapon.flail",
+        "weapon.javelin"
+      ]
+    },
+    "source": "player",
+    "order": 10
+  },
+  {
+    "id": "dnd5e.equipment.package=package.fighter.a",
+    "slot": "dnd5e.equipment.package",
+    "selection": {
+      "kind": "option",
+      "value": "package.fighter.a"
+    },
+    "source": "player",
+    "order": 11
+  },
+  {
+    "id": "dnd5e.background.equipment=background-equipment.package",
+    "slot": "dnd5e.background.equipment",
+    "selection": {
+      "kind": "option",
+      "value": "background-equipment.package"
+    },
+    "source": "player",
+    "order": 12
+  },
+  {
+    "id": "dnd5e.details.name=Brannock",
+    "slot": "dnd5e.details.name",
+    "selection": {
+      "kind": "text",
+      "value": "Brannock"
+    },
+    "source": "player",
+    "order": 13
+  },
+  {
+    "id": "dnd5e.level.2.advance=advance.2",
+    "slot": "dnd5e.level.2.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.2"
+    },
+    "source": "player",
+    "order": 14
+  },
+  {
+    "id": "dnd5e.level.3.advance=advance.3",
+    "slot": "dnd5e.level.3.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.3"
+    },
+    "source": "player",
+    "order": 15
+  },
+  {
+    "id": "dnd5e.level.3.subclass=subclass.fighter.champion",
+    "slot": "dnd5e.level.3.subclass",
+    "selection": {
+      "kind": "option",
+      "value": "subclass.fighter.champion"
+    },
+    "source": "player",
+    "order": 16
+  },
+  {
+    "id": "dnd5e.level.4.advance=advance.4",
+    "slot": "dnd5e.level.4.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.4"
+    },
+    "source": "player",
+    "order": 17
+  },
+  {
+    "id": "dnd5e.level.4.feat=feat.general.ability-score-improvement",
+    "slot": "dnd5e.level.4.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.ability-score-improvement"
+    },
+    "source": "player",
+    "order": 18
+  },
+  {
+    "id": "dnd5e.level.4.feat.increase=increase.str1-con1",
+    "slot": "dnd5e.level.4.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.str1-con1"
+    },
+    "source": "player",
+    "order": 19
+  },
+  {
+    "id": "dnd5e.level.4.masteries=weapon.longsword",
+    "slot": "dnd5e.level.4.masteries",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "weapon.longsword"
+      ]
+    },
+    "source": "player",
+    "order": 20
+  },
+  {
+    "id": "dnd5e.level.5.advance=advance.5",
+    "slot": "dnd5e.level.5.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.5"
+    },
+    "source": "player",
+    "order": 21
+  },
+  {
+    "id": "dnd5e.level.6.advance=advance.6",
+    "slot": "dnd5e.level.6.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.6"
+    },
+    "source": "player",
+    "order": 22
+  },
+  {
+    "id": "dnd5e.level.6.feat=feat.general.ability-score-improvement",
+    "slot": "dnd5e.level.6.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.ability-score-improvement"
+    },
+    "source": "player",
+    "order": 23
+  },
+  {
+    "id": "dnd5e.level.6.feat.increase=increase.str2",
+    "slot": "dnd5e.level.6.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.str2"
+    },
+    "source": "player",
+    "order": 24
+  },
+  {
+    "id": "dnd5e.level.7.advance=advance.7",
+    "slot": "dnd5e.level.7.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.7"
+    },
+    "source": "player",
+    "order": 25
+  },
+  {
+    "id": "dnd5e.level.7.style=feat.style.great-weapon-fighting",
+    "slot": "dnd5e.level.7.style",
+    "selection": {
+      "kind": "option",
+      "value": "feat.style.great-weapon-fighting"
+    },
+    "source": "player",
+    "order": 26
+  },
+  {
+    "id": "dnd5e.level.8.advance=advance.8",
+    "slot": "dnd5e.level.8.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.8"
+    },
+    "source": "player",
+    "order": 27
+  },
+  {
+    "id": "dnd5e.level.8.feat=feat.general.ability-score-improvement",
+    "slot": "dnd5e.level.8.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.ability-score-improvement"
+    },
+    "source": "player",
+    "order": 28
+  },
+  {
+    "id": "dnd5e.level.8.feat.increase=increase.con2",
+    "slot": "dnd5e.level.8.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.con2"
+    },
+    "source": "player",
+    "order": 29
+  },
+  {
+    "id": "dnd5e.level.9.advance=advance.9",
+    "slot": "dnd5e.level.9.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.9"
+    },
+    "source": "player",
+    "order": 30
+  },
+  {
+    "id": "dnd5e.level.10.advance=advance.10",
+    "slot": "dnd5e.level.10.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.10"
+    },
+    "source": "player",
+    "order": 31
+  },
+  {
+    "id": "dnd5e.level.10.masteries=weapon.longbow",
+    "slot": "dnd5e.level.10.masteries",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "weapon.longbow"
+      ]
+    },
+    "source": "player",
+    "order": 32
+  },
+  {
+    "id": "dnd5e.level.11.advance=advance.11",
+    "slot": "dnd5e.level.11.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.11"
+    },
+    "source": "player",
+    "order": 33
+  },
+  {
+    "id": "dnd5e.level.12.advance=advance.12",
+    "slot": "dnd5e.level.12.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.12"
+    },
+    "source": "player",
+    "order": 34
+  },
+  {
+    "id": "dnd5e.level.12.feat=feat.origin.skilled",
+    "slot": "dnd5e.level.12.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.origin.skilled"
+    },
+    "source": "player",
+    "order": 35
+  },
+  {
+    "id": "dnd5e.level.12.feat.skills=skill.stealth+skill.survival+skill.arcana",
+    "slot": "dnd5e.level.12.feat.skills",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "skill.stealth",
+        "skill.survival",
+        "skill.arcana"
+      ]
+    },
+    "source": "player",
+    "order": 36
+  },
+  {
+    "id": "dnd5e.level.13.advance=advance.13",
+    "slot": "dnd5e.level.13.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.13"
+    },
+    "source": "player",
+    "order": 37
+  },
+  {
+    "id": "dnd5e.level.14.advance=advance.14",
+    "slot": "dnd5e.level.14.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.14"
+    },
+    "source": "player",
+    "order": 38
+  },
+  {
+    "id": "dnd5e.level.14.feat=feat.general.ability-score-improvement",
+    "slot": "dnd5e.level.14.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.ability-score-improvement"
+    },
+    "source": "player",
+    "order": 39
+  },
+  {
+    "id": "dnd5e.level.14.feat.increase=increase.con2",
+    "slot": "dnd5e.level.14.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.con2"
+    },
+    "source": "player",
+    "order": 40
+  },
+  {
+    "id": "dnd5e.level.15.advance=advance.15",
+    "slot": "dnd5e.level.15.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.15"
+    },
+    "source": "player",
+    "order": 41
+  },
+  {
+    "id": "dnd5e.level.16.advance=advance.16",
+    "slot": "dnd5e.level.16.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.16"
+    },
+    "source": "player",
+    "order": 42
+  },
+  {
+    "id": "dnd5e.level.16.feat=feat.general.ability-score-improvement",
+    "slot": "dnd5e.level.16.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.general.ability-score-improvement"
+    },
+    "source": "player",
+    "order": 43
+  },
+  {
+    "id": "dnd5e.level.16.feat.increase=increase.dex2",
+    "slot": "dnd5e.level.16.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.dex2"
+    },
+    "source": "player",
+    "order": 44
+  },
+  {
+    "id": "dnd5e.level.16.masteries=weapon.maul",
+    "slot": "dnd5e.level.16.masteries",
+    "selection": {
+      "kind": "options",
+      "value": [
+        "weapon.maul"
+      ]
+    },
+    "source": "player",
+    "order": 45
+  },
+  {
+    "id": "dnd5e.level.17.advance=advance.17",
+    "slot": "dnd5e.level.17.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.17"
+    },
+    "source": "player",
+    "order": 46
+  },
+  {
+    "id": "dnd5e.level.18.advance=advance.18",
+    "slot": "dnd5e.level.18.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.18"
+    },
+    "source": "player",
+    "order": 47
+  },
+  {
+    "id": "dnd5e.level.19.advance=advance.19",
+    "slot": "dnd5e.level.19.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.19"
+    },
+    "source": "player",
+    "order": 48
+  },
+  {
+    "id": "dnd5e.level.19.feat=feat.boon.combat-prowess",
+    "slot": "dnd5e.level.19.feat",
+    "selection": {
+      "kind": "option",
+      "value": "feat.boon.combat-prowess"
+    },
+    "source": "player",
+    "order": 49
+  },
+  {
+    "id": "dnd5e.level.19.feat.increase=increase.str1",
+    "slot": "dnd5e.level.19.feat.increase",
+    "selection": {
+      "kind": "option",
+      "value": "increase.str1"
+    },
+    "source": "player",
+    "order": 50
+  },
+  {
+    "id": "dnd5e.level.20.advance=advance.20",
+    "slot": "dnd5e.level.20.advance",
+    "selection": {
+      "kind": "option",
+      "value": "advance.20"
+    },
+    "source": "player",
+    "order": 51
+  }
+]

@@ -53,6 +53,9 @@ pub struct LevelUpView {
     /// Before/after for the values the level changed so far: the
     /// finalized sheet vs the sheet folded through the whole tail.
     pub deltas: Vec<crate::SheetDiff>,
+    /// What the finished levels still lack, or keep from older rules.
+    #[serde(default)]
+    pub notices: crate::Notices,
     /// The tail's decisions, described — what abandon discards (the
     /// clear-confirmation shape, so the existing dialog renders it).
     pub pending: Vec<crate::ClearedDecision>,
@@ -76,6 +79,10 @@ pub enum CharacterView {
         /// while the version flag needs resolving.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         next_level: Option<u32>,
+        /// At the class's cap while other classes go higher: more levels
+        /// are to come. Never set at the top.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        awaiting_levels: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         revision_pending: Option<bool>,
     },

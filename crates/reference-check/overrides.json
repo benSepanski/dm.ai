@@ -32,7 +32,15 @@
       "feat.class.wizard.cantrip-expansion": "feats/class/shared-class-feats/level-2/cantrip-expansion.json",
       "feat.class.wizard.conceal-spell": "feats/class/shared-class-feats/level-2/conceal-spell.json",
       "feat.class.wizard.energy-ablation": "feats/class/wizard/level-2/energy-ablation.json",
-      "feat.class.wizard.nonlethal-spell": "feats/class/wizard/level-2/nonlethal-spell.json"
+      "feat.class.wizard.nonlethal-spell": "feats/class/wizard/level-2/nonlethal-spell.json",
+      "feat.class.fighter.guardians-deflection": "feats/class/fighter/level-6/guardians-deflection-fighter.json",
+      "feat.class.fighter.ricochet-stance": "feats/class/fighter/level-6/ricochet-stance-fighter.json",
+      "feat.class.fighter.dueling-dance": "feats/class/fighter/level-12/dueling-dance-fighter.json",
+      "feat.class.fighter.improved-twin-riposte": "feats/class/fighter/level-14/improved-twin-riposte-fighter.json",
+      "feat.class.fighter.twinned-defense": "feats/class/fighter/level-16/twinned-defense-fighter.json",
+      "feat.ancestry.halfling.irrepressible": "feats/ancestry/halfling/level-9/irrepressible-halfling.json",
+      "feat.ancestry.elf.tree-climber": "feats/ancestry/elf/level-9/tree-climber-elf.json",
+      "feat.ancestry.gnome.fey-world-adept": "feats/ancestry/gnome/level-9/first-world-adept.json"
     },
     "spec_exclusions": [
       {
@@ -41,94 +49,209 @@
         "reason": "Excluded by name in spec req 1 [call]: its mechanics are parameterized on a deity catalog whose canonical names are ORC-reserved. The spec ships 39 of 40 backgrounds; full breadth deliberately excludes this one."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Angelkin",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Bestial Manifestation",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Brine May",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Callow May",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Changeling Lore",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Dream May",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Grimspawn",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Hag Claws",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Hag's Sight",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Halo",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Hellspawn",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Lawbringer",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Musetouched",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Nephilim Eyes",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Nephilim Lore",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Nimble Hooves",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Pitborn",
         "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
       },
       {
-        "category": "ancestry_feats_l1",
+        "category": "ancestry_feats",
         "name": "Slag May",
         "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and excluded by name from the common-only scope (data-scope brief), so their heritage-gated feats are excluded with them even where the ground truth marks the feat itself common."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Accursed Claws",
+        "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Called",
+        "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Hag Magic",
+        "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Mist Child",
+        "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Occult Resistance",
+        "reason": "Changeling heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Blessed Blood (Nephilim)",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Celestial Magic",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Celestial Mercy",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Divine Countermeasures",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Divine Declaration",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Divine Wings",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Eternal Wings (Nephilim)",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Extraplanar Supplication",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Fiendish Magic",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Nephilim Resistance",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Scion of Many Planes",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Skillful Tail",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Slip Sideways",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Summon Nephilim Kin",
+        "reason": "Nephilim heritage feat: the Changeling and Nephilim versatile heritages are uncommon and out of scope, so their feats are too."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Adaptive Adept",
+        "reason": "Needs a spell chosen from lists the app does not ship, and spellcasting of 3rd rank, which no shipped class reaches."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Multitalented",
+        "reason": "Gives a multiclass dedication feat. Archetypes are not in the app."
+      },
+      {
+        "category": "ancestry_feats",
+        "name": "Otherworldly Acumen",
+        "reason": "Needs a 2nd-rank spell chosen from lists the app does not ship."
+      },
+      {
+        "category": "fighter_feats",
+        "name": "Advanced Weapon Training",
+        "reason": "Applies to advanced weapons, and the app ships none."
       }
     ],
     "waivers": [
@@ -286,6 +409,106 @@
         "id": "kit.wizard",
         "reason": "Class kits exist only in the book; Foundry ships no class-kit pack. Contents (staff, adventurer's pack, writing set; crossbow-with-bolts option) and prices hand-verified against Player Core pg. 269.",
         "state_hash": "de0c7ca9a356c8e95f47dd5fc315d1ed9c4722c135f859165cca7d73ed210eff"
+      },
+      {
+        "id": "heritage.halfling.hillock",
+        "reason": "The sheet has no value for this, so it is stated in the text: extra Hit Points when resting overnight.",
+        "state_hash": "d161d0e3ce7d959bb9d0b33dd1f624c7c0772bca39dca41ef537b87c3d27401d"
+      },
+      {
+        "id": "feat.ancestry.elf.ancestral-longevity",
+        "reason": "The skill is chosen again each day during preparations, so it is decided in play and stays text.",
+        "state_hash": "3b8b2d0459adcd363ee6a1cdbd4f1d2c64e2b06e195a76400e0b05e51b3a1c28"
+      },
+      {
+        "id": "feat.ancestry.elf.expert-longevity",
+        "reason": "The skill is chosen again each day during preparations, so it is decided in play and stays text.",
+        "state_hash": "3dc5e61783743754536755cef7d96e3a30b0faa48eaae14fbea4c3cd6f90d89d"
+      },
+      {
+        "id": "feat.ancestry.goblin.burn-it",
+        "reason": "Applies only to fire damage from spells and alchemical items, which the sheet does not calculate.",
+        "state_hash": "51b769f005a2226bb27439bff3346cdf38eea888a9640db3283333f3571babdb"
+      },
+      {
+        "id": "feat.ancestry.goblin.goblin-weapon-familiarity",
+        "reason": "No weapon with the goblin trait ships, so there is nothing it could change.",
+        "state_hash": "5198da97f1e990c3de85fce63caac76b7c6b9e5240104207bc267cee4a3e45f3"
+      },
+      {
+        "id": "feat.ancestry.gnome.animal-accomplice",
+        "reason": "It gives a familiar. The app has no familiars, and the source models one through its Pet feat.",
+        "state_hash": "d08c43d5ebb52b6f62d2945cbfd35a25668fe6adc7444d2b255b33817369d976"
+      },
+      {
+        "id": "feat.ancestry.leshy.seedpod",
+        "reason": "The attack is calculated. What remains is the critical specialization a level 5 leshy adds on a critical hit, which is decided in play.",
+        "state_hash": "5b997340d0e4c963409cb42352f5a2aeac1ab022b07a0a62a8285cf42ff55a4e"
+      },
+      {
+        "id": "feat.ancestry.orc.defy-death",
+        "reason": "The sheet has no value for this, so it is stated in the text: the recovery check DC.",
+        "state_hash": "1b415d3a250adf0e3547f844a8a72d64799f73b5086addbf7068be15cdfa85b1"
+      },
+      {
+        "id": "feat.ancestry.elf.martial-experience",
+        "reason": "Only a character untrained in some weapon gains anything. The only class that reaches level 5 is already trained in all of them.",
+        "state_hash": "aee56bd5996647bbd919d78984562b77026f1c8e1d1c47e2c961fad71c91d2d0"
+      },
+      {
+        "id": "feat.class.fighter.agile-grace",
+        "reason": "The sheet has no value for this, so it is stated in the text: the multiple attack penalty.",
+        "state_hash": "93ecc14a8e8a4649e8f1649e404820cff8f608c657338b3f8daa141ed2dedddb"
+      },
+      {
+        "id": "feat.class.fighter.master-of-many-styles",
+        "reason": "The source record serves two classes and lists each one's own prerequisite. Ours names the Fighter's, Opening Stance.",
+        "state_hash": "4783895fb818be344ba1e56359d3a09c501892959d69830dcfcbf8d67b5a1f60"
+      },
+      {
+        "id": "feat.general.toughness",
+        "reason": "The Hit Points are calculated. The sheet has no value for the recovery check DC, which is stated in the text.",
+        "state_hash": "ee66b3d9db6e3eb9f29e972df729e2df67dad401ebdc13035e690671e31e66cd"
+      },
+      {
+        "id": "feat.general.incredible-initiative",
+        "reason": "The sheet has no value for this, so it is stated in the text: initiative, which is rolled with a skill or Perception chosen in play.",
+        "state_hash": "4ba279058a0c13757dcfdba00215e616705bd0653c7848f892b865079ae2ff95"
+      },
+      {
+        "id": "feat.general.diehard",
+        "reason": "The sheet has no value for this, so it is stated in the text: the dying value at which a character dies.",
+        "state_hash": "21556da592214ac5eec41beb87bd0afeb1d90d6a87a0f7c4e353f87ca287807c"
+      },
+      {
+        "id": "feat.general.fast-recovery",
+        "reason": "The sheet has no value for this, so it is stated in the text: Hit Points regained by resting.",
+        "state_hash": "1920b687c077d6f1c3aa879c97b5305e7cdf90ecebcad9e9ea04dce99560d78f"
+      },
+      {
+        "id": "feat.general.pet",
+        "reason": "The app has no pets or familiars. The text says what the pet can do.",
+        "state_hash": "66631c8dfc51e55d4231cdb497904871f7af03ec88953e9cee51b2c96715aafa"
+      },
+      {
+        "id": "feat.skill.assurance",
+        "reason": "It replaces a roll with a fixed result when the player chooses to, so it is decided in play.",
+        "state_hash": "25b30f92cad725fab1e88ba4a5d263d382edcb19592b67ba3993fd6c31ff3acf"
+      },
+      {
+        "id": "feat.skill.dubious-knowledge",
+        "reason": "\"A skill with the Recall Knowledge action\" is spelled out as the skills that have it.",
+        "state_hash": "5d2e47d727e2e4f6f9a77593cffe1561b1a677c550a649842a45320ff4f91510"
+      },
+      {
+        "id": "feat.skill.automatic-knowledge",
+        "reason": "\"A skill with the Recall Knowledge action\" is spelled out as the skills that have it, and the choice offers only ones Assurance applies to.",
+        "state_hash": "78f7c460e41d8e88b3bca6dd9fa43b83383d5a7276b4df0dd36497b7d4b2b298"
+      },
+      {
+        "id": "feat.general.incredible-investiture",
+        "reason": "The sheet has no value for this, so it is stated in the text: the number of invested items.",
+        "state_hash": "b4fb1e70955e0b03910bda8c04621252357409b568870616b9dc95b47158a409"
       }
     ]
   },
@@ -298,6 +521,105 @@
         "reason": "The SRD 5.2.1 names this score-generation method 'Point Cost' (SRD p. 21); the spec (chargen-dnd req 3) calls it Point Buy and the record's name is that display label, so the record is matched to the source by its kind rather than its name. The budget and the score-to-cost table agree.",
         "state_hash": "3dd2b319abb3a7585906f635dd0d7a71a79aecb73f05a5eb8d427cb56376b2f1"
       }
-    ]
+    ],
+    "effect_reviews": {
+      "feat.origin.alert": {
+        "calculated": [
+          "initiative_proficiency"
+        ],
+        "reason": "The Initiative bonus is permanent and on the sheet. The swap happens in play."
+      },
+      "feat.origin.magic-initiate": {
+        "calculated": [
+          "spell_choices_unsupported"
+        ],
+        "reason": "The app ships no D&D spells, so the sheet says the choices are not handled."
+      },
+      "feat.origin.savage-attacker": {
+        "calculated": [],
+        "reason": "Rerolling damage dice happens in play and changes no sheet value."
+      },
+      "feat.origin.skilled": {
+        "calculated": [
+          "choose_skills_or_tools"
+        ],
+        "reason": "Its whole benefit is the proficiencies it asks for."
+      },
+      "feat.style.archery": {
+        "calculated": [
+          "ranged_attack_bonus"
+        ],
+        "reason": "The attack bonus is permanent for ranged weapons."
+      },
+      "feat.style.defense": {
+        "calculated": [
+          "armor_class_bonus_armored"
+        ],
+        "reason": "The Armor Class bonus applies whenever armor is worn, which the sheet knows."
+      },
+      "feat.style.great-weapon-fighting": {
+        "calculated": [],
+        "reason": "Replacing low damage dice happens in play; the printed damage dice do not change."
+      },
+      "feat.style.two-weapon-fighting": {
+        "calculated": [],
+        "reason": "Applies only to the extra attack of the Light property, which the sheet does not list separately."
+      },
+      "feat.general.ability-score-improvement": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "Its whole benefit is the score increase."
+      },
+      "feat.general.grappler": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.combat-prowess": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.dimensional-travel": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.fate": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.irresistible-offense": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.spell-recall": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Everything else it does happens in play, so it stays text."
+      },
+      "feat.boon.night-spirit": {
+        "calculated": [
+          "ability_increase"
+        ],
+        "reason": "The score increase is permanent. Invisibility and resistance depend on the light."
+      },
+      "feat.boon.truesight": {
+        "calculated": [
+          "ability_increase",
+          "truesight"
+        ],
+        "reason": "Both the score increase and the sense are permanent."
+      }
+    }
   }
 }

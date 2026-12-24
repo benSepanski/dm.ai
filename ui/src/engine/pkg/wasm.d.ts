@@ -147,7 +147,7 @@ export type SlotId = string;
 /**
  * A single character as fetched by ID.
  */
-export type CharacterView = ({ state: "draft" } & DraftView) | { state: "finalized"; id: CharacterId; sheet: SheetView; version_status: VersionStatus; version: number; next_level?: number; revision_pending?: boolean } | { state: "leveling"; id: CharacterId; sheet: SheetView; draft: DraftView } | { state: "flagged_draft"; id: CharacterId; name: string; sheet: SheetView; version: number; status: VersionStatus };
+export type CharacterView = ({ state: "draft" } & DraftView) | { state: "finalized"; id: CharacterId; sheet: SheetView; version_status: VersionStatus; version: number; next_level?: number; awaiting_levels?: boolean; revision_pending?: boolean } | { state: "leveling"; id: CharacterId; sheet: SheetView; draft: DraftView } | { state: "flagged_draft"; id: CharacterId; name: string; sheet: SheetView; version: number; status: VersionStatus };
 
 /**
  * A stable rules-data record ID, e.g. `ancestry.dwarf`.
@@ -566,6 +566,10 @@ export interface LevelUpView {
      */
     deltas: SheetDiff[];
     /**
+     * What the finished levels still lack, or keep from older rules.
+     */
+    notices?: Notices;
+    /**
      * The tail's decisions, described — what abandon discards (the
      * clear-confirmation shape, so the existing dialog renders it).
      */
@@ -585,13 +589,33 @@ export interface QuickBuildResult {
  * The result of replaying an older-known character's log against current
  * rules data.
  */
-export type ReplayOutcome = { kind: "identical" } | { kind: "divergent"; differences: SheetDiff[] } | { kind: "replay_error"; message: string; failing_decision: DecisionId; slot: SlotId; would_reopen?: ClearedDecision[] };
+export type ReplayOutcome = { kind: "identical" } | { kind: "divergent"; differences: SheetDiff[]; notices?: Notices } | { kind: "replay_error"; message: string; failing_decision: DecisionId; slot: SlotId; would_reopen?: ClearedDecision[] };
 
 /**
  * Uniform error body for everything that is not a typed outcome.
  */
 export interface ApiError {
     message: string;
+}
+
+/**
+ * What a finished character carries that today's rules would not let it
+ * finish with, in words. Nothing here is ever removed.
+ */
+export interface Notices {
+    /**
+     * Missed choices the next level-up asks for, and must have answered.
+     */
+    asked_next: string[];
+    /**
+     * Missed choices no level-up will ask for: only reopening their own
+     * level does.
+     */
+    reopen: string[];
+    /**
+     * Picks today's rules would refuse, and answers nothing asks for.
+     */
+    kept: string[];
 }
 
 /**

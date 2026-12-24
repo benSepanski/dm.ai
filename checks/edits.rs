@@ -5,7 +5,7 @@ use engine_core::revision;
 #[test]
 fn incomplete_creation_cannot_pass_full_build_validation() {
     let rs = ruleset_pf2e::embedded();
-    assert!(revision::validate_levels(rs.as_ref(), &[], &[]).is_err());
+    assert!(revision::validate_levels(rs.as_ref(), &[], &Default::default(), &[]).is_err());
 }
 
 #[path = "revision_helpers.rs"]
@@ -21,7 +21,9 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
         ("pf2e", "torvald"),
         ("pf2e", "elyse"),
         ("pf2e", "krivvy"),
+        ("pf2e", "torvald-20"),
         ("dnd5e", "brannock-3"),
+        ("dnd5e", "brannock-20"),
         ("dnd5e", "ysolde-3"),
     ] {
         let rs: std::sync::Arc<dyn engine_core::Ruleset> = if system == "pf2e" {
@@ -36,7 +38,8 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
             .unwrap(),
         )
         .unwrap();
-        revision::validate_levels(rs.as_ref(), &log, &[]).unwrap_or_else(|e| panic!("{name}: {e}"));
+        revision::validate_levels(rs.as_ref(), &log, &Default::default(), &[])
+            .unwrap_or_else(|e| panic!("{name}: {e}"));
         for (i, (_, end)) in revision::stage_ranges(rs.as_ref(), &log).iter().enumerate() {
             let (cut, boundary) = revision::reopen(rs.as_ref(), &log, i as u32 + 1).unwrap();
             assert_eq!(cut, log[..*end]);
@@ -48,7 +51,7 @@ fn every_fixture_validates_at_each_level_and_reopening_preserves_exact_prefix() 
             d.order = i as u32;
         }
         assert!(
-            revision::validate_levels(rs.as_ref(), &bad, &[]).is_err(),
+            revision::validate_levels(rs.as_ref(), &bad, &Default::default(), &[]).is_err(),
             "name hidden at final level: {name}"
         );
     }

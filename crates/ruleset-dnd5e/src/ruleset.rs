@@ -86,6 +86,10 @@ impl Ruleset for Dnd5eRuleset {
         let state = self.state(log)?;
         Ok(crate::next_level(&self.data, &state))
     }
+    fn top_level(&self) -> u32 {
+        let caps = self.data.classes.iter().map(|c| c.level_cap());
+        caps.max().unwrap_or(1)
+    }
     fn advance_slot(&self, level: u32) -> SlotId {
         SlotId::new(mechanics::slot_level_advance(level))
     }
@@ -131,17 +135,17 @@ impl Ruleset for Dnd5eRuleset {
 // The shipped rules data, embedded at compile time: the same files every
 // runtime sees. A corrupt file is a build-time refusal (the checks parse
 // it; the first `embedded()` call would panic otherwise).
-const RULES_MANIFEST: &str = include_str!("../../../rules-data/dnd5e/manifest.json");
-const RULES_SKILLS: &str = include_str!("../../../rules-data/dnd5e/skills.json");
-const RULES_SCORES: &str = include_str!("../../../rules-data/dnd5e/scores.json");
-const RULES_SPECIES: &str = include_str!("../../../rules-data/dnd5e/species.json");
-const RULES_BACKGROUNDS: &str = include_str!("../../../rules-data/dnd5e/backgrounds.json");
-const RULES_FEATS: &str = include_str!("../../../rules-data/dnd5e/feats.json");
-const RULES_CLASSES: &str = include_str!("../../../rules-data/dnd5e/classes.json");
-const RULES_SUBCLASSES: &str = include_str!("../../../rules-data/dnd5e/subclasses.json");
-const RULES_EQUIPMENT: &str = include_str!("../../../rules-data/dnd5e/equipment.json");
+const RULES_MANIFEST: &str = include_str!(concat!(env!("OUT_DIR"), "/manifest.json"));
+const RULES_SKILLS: &str = include_str!(concat!(env!("OUT_DIR"), "/skills.json"));
+const RULES_SCORES: &str = include_str!(concat!(env!("OUT_DIR"), "/scores.json"));
+const RULES_SPECIES: &str = include_str!(concat!(env!("OUT_DIR"), "/species.json"));
+const RULES_BACKGROUNDS: &str = include_str!(concat!(env!("OUT_DIR"), "/backgrounds.json"));
+const RULES_FEATS: &str = include_str!(concat!(env!("OUT_DIR"), "/feats.json"));
+const RULES_CLASSES: &str = include_str!(concat!(env!("OUT_DIR"), "/classes.json"));
+const RULES_SUBCLASSES: &str = include_str!(concat!(env!("OUT_DIR"), "/subclasses.json"));
+const RULES_EQUIPMENT: &str = include_str!(concat!(env!("OUT_DIR"), "/equipment.json"));
 const RULES_SHIPPED_VERSIONS: &str =
-    include_str!("../../../rules-data/dnd5e/shipped-versions.json");
+    include_str!(concat!(env!("OUT_DIR"), "/shipped-versions.json"));
 
 /// The embedded files as the parser takes them.
 pub fn embedded_files() -> RulesDataFiles<'static> {

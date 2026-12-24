@@ -51,6 +51,9 @@ pub struct Config {
     /// Reasons live in the config file; the reverse sweep skips these so a
     /// future claims_full_breadth=true does not demand out-of-scope records.
     pub spec_exclusions: BTreeSet<(String, String)>,
+    /// For a source that states effects only in prose: which effects a
+    /// person decided each feat has, and why the rest is text.
+    pub effect_reviews: BTreeMap<String, Vec<String>>,
 }
 
 pub struct Waiver {
@@ -124,10 +127,26 @@ fn load_config(system: System) -> Result<Config, String> {
             spec_exclusions.insert((category.to_string(), normalize_name(name)));
         }
     }
+    let mut effect_reviews = BTreeMap::new();
+    if let Some(map) = value["effect_reviews"].as_object() {
+        for (id, review) in map {
+            if review["reason"].as_str().unwrap_or("").is_empty() {
+                return Err(format!("effect review for '{id}' has no reason"));
+            }
+            let types = review["calculated"]
+                .as_array()
+                .ok_or_else(|| format!("effect review for '{id}' lists no effects"))?
+                .iter()
+                .filter_map(|t| t.as_str().map(str::to_string))
+                .collect();
+            effect_reviews.insert(id.clone(), types);
+        }
+    }
     Ok(Config {
         overrides,
         waivers,
         spec_exclusions,
+        effect_reviews,
     })
 }
 

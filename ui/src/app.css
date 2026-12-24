@@ -1074,6 +1074,41 @@ li.option-group-heading {
 .level-up-bar {
   margin: 0.5rem 0 1rem;
 }
+.level-finished {
+  max-width: 34rem;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+.level-finished-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+.kept-notices {
+  margin: 0.8rem 0;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--accent);
+}
+.kept-notices h3 {
+  margin: 0 0 0.3rem;
+}
+.kept-notices p {
+  margin: 0.4rem 0 0;
+}
+.kept-notices p + ul {
+  margin-top: 0.6rem;
+}
+.kept-notices ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.checklist-carried {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+}
 .level-cap-note {
   color: var(--ink-soft);
   font-size: 0.9rem;
@@ -1221,23 +1256,6 @@ li.option-group-heading {
   font-size: 0.85rem;
 }
 
-/* Narrow screens: let the diff table size its columns by content — the
-   fixed shares squeeze the level columns into letter-by-letter wraps. */
-@media (max-width: 600px) {
-  .version-diff {
-    table-layout: auto;
-  }
-  .version-diff thead th:nth-child(1),
-  .version-diff thead th:nth-child(2),
-  .version-diff thead th:nth-child(3) {
-    width: auto;
-  }
-  .version-diff td.version-old,
-  .version-diff td.version-new {
-    min-width: 5.5em;
-  }
-}
-
 /* Revision work stays distinct from the playable baseline at every width. */
 .revision-page { max-width: 1440px; margin: auto; padding: 1rem; }
 .revision-header, .revision-review, .revision-reference, .revision-history {
@@ -1256,30 +1274,24 @@ li.option-group-heading {
 .saved-roll { border-top: 1px solid var(--border, #766d6040); padding: .5rem 0; }
 @media (max-width: 600px) { .revision-page { padding: .5rem; } .revision-review { padding: .65rem; } }
 
-/* Long correction explanations remain readable on a phone. Preserve the
-   value labels while giving each revision value a full line. */
+/* Before/after tables stack on a phone: the value's name, then both numbers
+   side by side with their headings, then the reason on its own line. */
 @media (max-width: 600px) {
-  .dm-menu .version-diff,
-  .revision-review .version-diff,
-  .revision-history .version-diff,
-  .dm-menu .version-diff tbody,
-  .revision-review .version-diff tbody,
-  .revision-history .version-diff tbody { display: block; }
-  .dm-menu .version-diff thead,
-  .revision-review .version-diff thead,
-  .revision-history .version-diff thead { display: none; }
-  .dm-menu .version-diff tr,
-  .revision-review .version-diff tr,
-  .revision-history .version-diff tr { display: block; margin-bottom: .8rem; }
-  .dm-menu .version-diff th,
-  .revision-review .version-diff th,
-  .revision-history .version-diff th,
-  .dm-menu .version-diff td,
-  .revision-review .version-diff td,
-  .revision-history .version-diff td { display: block; width: auto; max-width: none; overflow-wrap: break-word; }
-  .dm-menu .version-diff td::before,
-  .revision-review .version-diff td::before,
-  .revision-history .version-diff td::before { content: attr(data-heading) ": "; font-weight: 600; color: var(--ink); }
+  .version-diff,
+  .version-diff tbody { display: block; }
+  .version-diff thead { display: none; }
+  .version-diff tr { display: block; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+  .version-diff th,
+  .version-diff td { display: block; border: none; padding: 0.1rem 0; overflow-wrap: break-word; }
+  .version-diff td.version-old,
+  .version-diff td.version-new { display: inline-block; margin-right: 1.2rem; }
+  .version-diff td:empty { display: none; }
+  .version-diff td.version-old::before,
+  .version-diff td.version-new::before {
+    content: attr(data-heading) ": ";
+    font-weight: 600;
+    color: var(--ink);
+  }
 }
 
 /* ---- DM abilities ---- */

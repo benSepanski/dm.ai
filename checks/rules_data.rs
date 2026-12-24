@@ -448,16 +448,16 @@ fn name_pools_cover_every_shipped_ancestry_and_species() {
 /// defines every level through the shipped cap (the ruleset's integrity
 /// check refuses otherwise — asserted here as data facts), fixed features
 /// are records with namespaced IDs, a caster's slot table reaches the cap,
-/// and the level-3 world's cap is exactly 3.
+/// and each class stops exactly where it should.
 #[test]
 fn advancement_tables_reach_the_shipped_cap() {
     let data = checks::load_rules_data();
-    let cap = data.max_advancement_level();
-    assert_eq!(
-        cap, 3,
-        "the level-3 world: every class advances to exactly 3"
-    );
     for class in &data.classes {
+        let cap = match class.id.as_str() {
+            "class.fighter" => 20,
+            "class.wizard" => 3,
+            other => panic!("{other}: say what level it reaches"),
+        };
         let levels: Vec<u32> = class.advancement.iter().map(|a| a.level).collect();
         assert_eq!(
             levels,
@@ -513,7 +513,7 @@ fn advancement_tables_reach_the_shipped_cap() {
 }
 
 /// 5.5e advancement data as JSON facts: every class's advancement runs
-/// 2..=3 contiguously, fixed features carry `feature.` IDs, and every
+/// 2..=20 contiguously, fixed features carry `feature.` IDs, and every
 /// subclass record cross-references a shipped class.
 #[test]
 fn dnd5e_advancement_tables_reach_the_shipped_cap() {
@@ -537,7 +537,11 @@ fn dnd5e_advancement_tables_reach_the_shipped_cap() {
             .iter()
             .map(|a| a["level"].as_u64().unwrap())
             .collect();
-        assert_eq!(levels, vec![2, 3], "{id}: advancement must run 2..=3");
+        assert_eq!(
+            levels,
+            (2..=20).collect::<Vec<u64>>(),
+            "{id}: advancement must run 2..=20"
+        );
         for adv in class["advancement"].as_array().unwrap() {
             for feature in adv["features"].as_array().into_iter().flatten() {
                 assert!(

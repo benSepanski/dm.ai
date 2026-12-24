@@ -16,6 +16,32 @@
         "id": "feature.champion.remarkable-athlete",
         "name": "Remarkable Athlete",
         "text": "Thanks to your athleticism, you have Advantage on Initiative rolls and Strength (Athletics) checks. In addition, immediately after you score a Critical Hit, you can move up to half your Speed without provoking Opportunity Attacks."
+      },
+      {
+        "level": 7,
+        "id": "feature.champion.additional-fighting-style",
+        "name": "Additional Fighting Style",
+        "text": "You gain another Fighting Style feat of your choice.",
+        "fighting_style_choice": true
+      },
+      {
+        "level": 10,
+        "id": "feature.champion.heroic-warrior",
+        "name": "Heroic Warrior",
+        "text": "The thrill of battle drives you toward victory. During combat, you can give yourself Heroic Inspiration whenever you start your turn without it."
+      },
+      {
+        "level": 15,
+        "id": "feature.champion.superior-critical",
+        "name": "Superior Critical",
+        "text": "Your attack rolls with weapons and Unarmed Strikes can now score a Critical Hit on a roll of 18-20 on the d20.",
+        "replaces": "feature.champion.improved-critical"
+      },
+      {
+        "level": 18,
+        "id": "feature.champion.survivor",
+        "name": "Survivor",
+        "text": "You attain the pinnacle of resilience in battle, giving you these benefits. Defy Death. You have Advantage on Death Saving Throws. Moreover, when you roll 18-20 on a Death Saving Throw, you gain the benefit of rolling a 20 on it. Heroic Rally. At the start of each of your turns, you regain Hit Points equal to 5 plus your Constitution modifier if you are Bloodied and have at least 1 Hit Point."
       }
     ],
     "source": {

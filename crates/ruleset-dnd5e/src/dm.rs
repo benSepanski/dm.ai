@@ -33,6 +33,7 @@ pub(crate) fn sort_effect(effect: &Effect) -> Result<(), String> {
     match effect {
         Effect::InitiativeProficiency
         | Effect::RangedAttackBonus { .. }
+        | Effect::Truesight { .. }
         | Effect::ArmorClassBonusArmored { .. } => Ok(()),
         Effect::ChooseSkillsOrTools { count } => Err(format!(
             "proficiency in {count} skills or tools of your choice; grant skill training separately"
@@ -40,13 +41,17 @@ pub(crate) fn sort_effect(effect: &Effect) -> Result<(), String> {
         Effect::SpellChoicesUnsupported => {
             Err("spells of your choice; write them in the ability's text".into())
         }
+        Effect::AbilityIncrease { .. } => {
+            Err("a score increase of your choice; adjust the score separately".into())
+        }
     }
 }
 
 /// Whether the build holds this content by its own choices.
 fn held(state: &Dnd5eState, data: &RulesData, id: &str) -> bool {
-    state.feats(data).iter().any(|(feat, _, _)| feat == id)
-        || state.is_proficient_in_skill(id, data)
+    // Another copy of a repeatable feat is never the one the build holds.
+    let once = data.feat(id).is_some_and(|f| !f.repeatable);
+    (once && state.feats(data).iter().any(|f| f.id == id)) || state.is_proficient_in_skill(id, data)
 }
 
 /// A copy of the state with the abilities' effects laid over it.
@@ -74,7 +79,7 @@ pub(crate) fn overlay(
             if !proficient.iter().any(|p| p.id == id) {
                 dm.trained.push(id.to_string());
             }
-        } else if data.feat(id).is_some() && !feats.iter().any(|(feat, _, _)| feat == id) {
+        } else if data.feat(id).is_some() && !feats.iter().any(|f| f.id == id) {
             dm.feats.push(id.to_string());
         }
     }
@@ -89,11 +94,7 @@ fn grant_options(data: &RulesData) -> Vec<GrantOption> {
         out.push(GrantOption {
             content: f.id.clone(),
             name: f.name.clone(),
-            kind: if f.is_origin() {
-                "Origin feat".into()
-            } else {
-                "Fighting Style feat".into()
-            },
+            kind: f.category_name().into(),
             text: f.text.clone(),
             calculated: sorted.iter().any(Result::is_ok),
             not_applied: sorted.into_iter().filter_map(Result::err).collect(),

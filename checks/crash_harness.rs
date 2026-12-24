@@ -573,24 +573,16 @@ fn level_transitions_under_sigkill_are_prior_or_next_state() {
                 .collect();
             let Some(slot) = open.first() else { break };
             let slot_id = slot["id"].as_str().unwrap().to_string();
-            let o = slot["options"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .find(|o| o["available"] == true)
-                .unwrap()["id"]
-                .as_str()
-                .unwrap()
-                .to_string();
+            let selection = leveling::first_selection(slot);
             n += 1;
-            let c = leveling::confirm_option(
+            let (_, c) = leveling::post_json(
                 &client,
                 &server.url,
-                &id,
-                draft["version"].as_u64().unwrap(),
-                &format!("fin-{cycle}-{n}"),
-                &slot_id,
-                &o,
+                &format!("/api/characters/{id}/confirm"),
+                json!({ "version": draft["version"], "decision": {
+                    "id": format!("fin-{cycle}-{n}"), "slot": slot_id,
+                    "selection": selection, "source": "player"
+                }}),
             );
             assert_eq!(c["outcome"], "confirmed", "{c}");
             draft = c["draft"].clone();
@@ -894,9 +886,17 @@ fn revision_lifecycle_under_sigkill(kind: &str) {
         .timeout(REPLY_LIMIT)
         .build()
         .unwrap();
+    // Only a character who rolled can re-roll; everything else is tried on
+    // the longest build there is.
+    let (name, top) = match kind {
+        "roll" => ("ysolde-3", 3),
+        // Level 20 itself asks for nothing.
+        "confirm" => ("brannock-20", 19),
+        _ => ("brannock-20", 20),
+    };
     for delay in [0, 3, 10] {
         let dir = tempfile::tempdir().unwrap();
-        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let id = r::fixture(dir.path(), "dnd5e", name);
         let mut s = TestServer::spawn(dir.path());
         let mut v = r::view(&c, &s, &id);
         if kind != "start" && kind != "details" {
@@ -906,7 +906,7 @@ fn revision_lifecycle_under_sigkill(kind: &str) {
                 &id,
                 &mut v,
                 "setup",
-                json!({"kind":"start","level":if kind=="continue"{2}else{3}}),
+                json!({"kind":"start","level":if kind=="continue"{top-1}else{top}}),
             );
         }
         if kind == "roll" {
@@ -1043,7 +1043,7 @@ fn ability_change_under_sigkill(kind: &str) {
     let rs = a::ruleset("dnd5e");
     for delay in [0, 3, 10] {
         let dir = tempfile::tempdir().unwrap();
-        let id = r::fixture(dir.path(), "dnd5e", "ysolde-3");
+        let id = r::fixture(dir.path(), "dnd5e", "brannock-20");
         let mut s = TestServer::spawn(dir.path());
         let boon = a::always("Boon", "score.str", 2);
         if kind != "add" {

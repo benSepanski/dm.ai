@@ -186,6 +186,18 @@ export function SlotCard({
             Change…
           </button>
         )}
+        {confirmed !== null && editing && slot.status === 'illegal' && slot.kind.kind !== 'roll' && (
+          // A saved choice that no longer fits may have nothing left to
+          // pick instead, so it can always simply be taken off.
+          <button
+            type="button"
+            className="slot-change"
+            onClick={onRequestChange}
+            disabled={busy}
+          >
+            Remove…
+          </button>
+        )}
       </header>
       <MetersRow meters={gauges} />
       {ack !== null && (

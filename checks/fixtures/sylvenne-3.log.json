@@ -53,66 +53,76 @@
   },
   {
     "id": "golden-6",
-    "slot": "pf2e.boosts.background-choice",
+    "slot": "pf2e.background.choice.1",
     "selection": {
       "kind": "option",
-      "value": "attr.int"
+      "value": "pick:Woodworking"
     },
     "source": "player",
     "order": 5
   },
   {
     "id": "golden-7",
-    "slot": "pf2e.boosts.background-free",
+    "slot": "pf2e.boosts.background-choice",
     "selection": {
       "kind": "option",
-      "value": "attr.cha"
+      "value": "attr.int"
     },
     "source": "player",
     "order": 6
   },
   {
     "id": "golden-8",
-    "slot": "pf2e.class",
+    "slot": "pf2e.boosts.background-free",
     "selection": {
       "kind": "option",
-      "value": "class.wizard"
+      "value": "attr.cha"
     },
     "source": "player",
     "order": 7
   },
   {
     "id": "golden-9",
-    "slot": "pf2e.class.key-attribute",
+    "slot": "pf2e.class",
     "selection": {
       "kind": "option",
-      "value": "attr.int"
+      "value": "class.wizard"
     },
     "source": "player",
     "order": 8
   },
   {
     "id": "golden-10",
-    "slot": "pf2e.class.thesis",
+    "slot": "pf2e.class.key-attribute",
     "selection": {
       "kind": "option",
-      "value": "thesis.spell-substitution"
+      "value": "attr.int"
     },
     "source": "player",
     "order": 9
   },
   {
     "id": "golden-11",
-    "slot": "pf2e.class.school",
+    "slot": "pf2e.class.thesis",
     "selection": {
       "kind": "option",
-      "value": "school.battle-magic"
+      "value": "thesis.spell-substitution"
     },
     "source": "player",
     "order": 10
   },
   {
     "id": "golden-12",
+    "slot": "pf2e.class.school",
+    "selection": {
+      "kind": "option",
+      "value": "school.battle-magic"
+    },
+    "source": "player",
+    "order": 11
+  },
+  {
+    "id": "golden-13",
     "slot": "pf2e.class.spellbook.cantrips",
     "selection": {
       "kind": "options",
@@ -130,10 +140,10 @@
       ]
     },
     "source": "player",
-    "order": 11
+    "order": 12
   },
   {
-    "id": "golden-13",
+    "id": "golden-14",
     "slot": "pf2e.class.spellbook.rank1",
     "selection": {
       "kind": "options",
@@ -148,20 +158,20 @@
       ]
     },
     "source": "player",
-    "order": 12
+    "order": 13
   },
   {
-    "id": "golden-14",
+    "id": "golden-15",
     "slot": "pf2e.skills.class-choice",
     "selection": {
       "kind": "option",
       "value": "skill.arcana"
     },
     "source": "player",
-    "order": 13
+    "order": 14
   },
   {
-    "id": "golden-15",
+    "id": "golden-16",
     "slot": "pf2e.skills.trained",
     "selection": {
       "kind": "options",
@@ -175,10 +185,10 @@
       ]
     },
     "source": "player",
-    "order": 14
+    "order": 15
   },
   {
-    "id": "golden-16",
+    "id": "golden-17",
     "slot": "pf2e.boosts.free",
     "selection": {
       "kind": "options",
@@ -190,10 +200,10 @@
       ]
     },
     "source": "player",
-    "order": 15
+    "order": 16
   },
   {
-    "id": "golden-17",
+    "id": "golden-18",
     "slot": "pf2e.ancestry.languages",
     "selection": {
       "kind": "options",
@@ -205,27 +215,27 @@
       ]
     },
     "source": "player",
-    "order": 16
+    "order": 17
   },
   {
-    "id": "golden-18",
+    "id": "golden-19",
     "slot": "pf2e.equipment.kit",
     "selection": {
       "kind": "option",
       "value": "kit.wizard"
     },
     "source": "player",
-    "order": 17
+    "order": 18
   },
   {
-    "id": "golden-19",
+    "id": "golden-20",
     "slot": "pf2e.details.name",
     "selection": {
       "kind": "text",
       "value": "Sylvenne"
     },
     "source": "player",
-    "order": 18
+    "order": 19
   },
   {
     "id": "level-2-advance",
@@ -235,7 +245,7 @@
       "value": "advance.2"
     },
     "source": "player",
-    "order": 19
+    "order": 20
   },
   {
     "id": "s-l2-cf",
@@ -245,7 +255,7 @@
       "value": "feat.class.wizard.conceal-spell"
     },
     "source": "player",
-    "order": 20
+    "order": 21
   },
   {
     "id": "s-l2-sf",
@@ -255,7 +265,7 @@
       "value": "feat.skill.arcane-sense"
     },
     "source": "player",
-    "order": 21
+    "order": 22
   },
   {
     "id": "s-l2-sb",
@@ -268,7 +278,7 @@
       ]
     },
     "source": "player",
-    "order": 22
+    "order": 23
   },
   {
     "id": "level-3-advance",
@@ -278,7 +288,7 @@
       "value": "advance.3"
     },
     "source": "player",
-    "order": 23
+    "order": 24
   },
   {
     "id": "s-l3-gf",
@@ -288,7 +298,7 @@
       "value": "feat.general.fleet"
     },
     "source": "player",
-    "order": 24
+    "order": 25
   },
   {
     "id": "s-l3-si",
@@ -298,7 +308,7 @@
       "value": "skill.arcana"
     },
     "source": "player",
-    "order": 25
+    "order": 26
   },
   {
     "id": "s-l3-sb",
@@ -311,6 +321,6 @@
       ]
     },
     "source": "player",
-    "order": 26
+    "order": 27
   }
 ]

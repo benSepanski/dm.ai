@@ -258,6 +258,38 @@ impl Increase {
     }
 }
 
+/// The scores one feat raised, and by how much.
+pub type ScoreIncrease = Vec<(Ability, u32)>;
+
+/// `increase.str2` or `increase.str1-dex1`.
+pub fn score_increase_id(increase: &[(Ability, u32)]) -> OptionId {
+    let parts: Vec<String> = increase
+        .iter()
+        .map(|(a, n)| format!("{}{n}", a.key()))
+        .collect();
+    OptionId::new(format!("increase.{}", parts.join("-")))
+}
+
+pub fn parse_score_increase(id: &OptionId) -> Option<ScoreIncrease> {
+    id.as_str()
+        .strip_prefix("increase.")?
+        .split('-')
+        .map(|part| {
+            let digits = part.find(|c: char| c.is_ascii_digit())?;
+            let (key, amount) = part.split_at(digits);
+            Some((Ability::from_key(key)?, amount.parse().ok()?))
+        })
+        .collect()
+}
+
+pub fn score_increase_label(increase: &[(Ability, u32)]) -> String {
+    increase
+        .iter()
+        .map(|(a, n)| format!("{} +{n}", a.name()))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
 /// How a background's equipment offer was taken.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackgroundEquipment {
@@ -294,8 +326,14 @@ pub struct Dnd5eState {
     pub class_skills: Vec<String>,
     pub fighting_style: Option<String>,
     pub masteries: Vec<String>,
-    /// Skill or tool IDs chosen through a `choose_skills_or_tools` feat.
+    /// Skill or tool IDs chosen through the creation feats that ask.
     pub skilled_picks: Vec<String>,
+    /// What each level's own choices added, by level.
+    pub level_feats: BTreeMap<u32, String>,
+    pub level_increases: BTreeMap<u32, ScoreIncrease>,
+    pub level_skills: BTreeMap<u32, Vec<String>>,
+    pub level_styles: BTreeMap<u32, String>,
+    pub level_masteries: BTreeMap<u32, Vec<String>>,
     /// The chosen class package ID, or the class's gold-alternative ID.
     pub equipment_package: Option<String>,
     pub name: Option<String>,
@@ -339,6 +377,28 @@ pub enum HitPointsChoice {
 
 pub const HP_OPTION_FIXED: &str = "hp.fixed";
 pub const HP_OPTION_ROLL: &str = "hp.roll";
+
+/// One feat the character holds.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HeldFeat {
+    pub id: String,
+    /// What gave it: the background, the species, or the class or subclass.
+    pub source: String,
+    pub name: String,
+    /// The level it was taken at (1 in creation).
+    pub level: u32,
+}
+
+impl HeldFeat {
+    /// The feat as a source of something else: "Skilled (level 8)".
+    pub fn as_source(&self) -> String {
+        if self.level == 1 {
+            self.name.clone()
+        } else {
+            format!("{} (level {})", self.name, self.level)
+        }
+    }
+}
 
 /// One skill or tool proficiency and where it came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -427,9 +487,51 @@ impl Dnd5eState {
     }
 
     fn unfloored_score(&self, ability: Ability, data: &RulesData) -> Option<i32> {
-        let base = self.base_score(ability)? as i32;
-        let inc = self.increases(data).get(&ability).copied().unwrap_or(0);
-        Some(base + inc + self.dm.scores.get(&ability).copied().unwrap_or(0))
+        let own = self.own_score(ability, data)? as i32;
+        Some(own + self.dm.scores.get(&ability).copied().unwrap_or(0))
+    }
+
+    /// The score the character's own choices give, which is what limits and
+    /// prerequisites read: a DM ability never moves it.
+    pub fn own_score(&self, ability: Ability, data: &RulesData) -> Option<u32> {
+        let base = self.base_score(ability)?;
+        let background = self.increases(data).get(&ability).copied().unwrap_or(0);
+        let feats: u32 = self
+            .score_increases(data)
+            .filter(|(_, a, _)| *a == ability)
+            .map(|(_, _, n)| n)
+            .sum();
+        Some(base + background.max(0) as u32 + feats)
+    }
+
+    /// The character's own score as it stood on reaching a level, before that
+    /// level's own increase.
+    pub fn score_reaching(&self, level: u32, ability: Ability, data: &RulesData) -> u32 {
+        let since: u32 = self
+            .score_increases(data)
+            .filter(|(l, a, _)| *l >= level && *a == ability)
+            .map(|(_, _, n)| n)
+            .sum();
+        self.own_score(ability, data).unwrap_or(0) - since
+    }
+
+    /// Every increase a held feat gave, (level, ability, amount).
+    pub fn score_increases<'a>(
+        &'a self,
+        data: &'a RulesData,
+    ) -> impl Iterator<Item = (u32, Ability, u32)> + 'a {
+        self.level_increases
+            .iter()
+            .filter(|(level, _)| self.increase_offer(**level, data).is_some())
+            .flat_map(|(level, picks)| picks.iter().map(|(a, n)| (*level, *a, *n)))
+    }
+
+    /// What the feat taken at a level lets the player raise, if anything.
+    pub fn increase_offer<'a>(&self, level: u32, data: &'a RulesData) -> Option<&'a Effect> {
+        data.feat(self.level_feats.get(&level)?)?
+            .effects
+            .iter()
+            .find(|e| matches!(e, Effect::AbilityIncrease { .. }))
     }
 
     /// The modifier of the final score; an unassigned ability counts as 10
@@ -438,27 +540,53 @@ impl Dnd5eState {
         modifier_of(self.score(ability, data).unwrap_or(10))
     }
 
-    /// Every feat the character holds, (feat ID, source label, display
-    /// name): the background's origin feat, the species' chosen origin
-    /// feat, and the Fighting Style feat.
-    pub fn feats(&self, data: &RulesData) -> Vec<(String, String, String)> {
+    /// Every feat the character holds: the background's origin feat, the
+    /// species' chosen origin feat, the Fighting Style feat, then what each
+    /// level added.
+    pub fn feats(&self, data: &RulesData) -> Vec<HeldFeat> {
         let mut out = Vec::new();
         if let Some(b) = self.background.as_ref().and_then(|id| data.background(id)) {
-            out.push((b.feat.clone(), b.name.clone(), b.feat_label(data)));
+            out.push(HeldFeat {
+                id: b.feat.clone(),
+                source: b.name.clone(),
+                name: b.feat_label(data),
+                level: 1,
+            });
         }
-        if let (Some(feat), Some(sp)) = (
-            self.species_feat.as_ref().and_then(|id| data.feat(id)),
-            self.species.as_ref().and_then(|id| data.species(id)),
-        ) {
-            out.push((feat.id.clone(), sp.name.clone(), feat.name.clone()));
-        }
-        if let (Some(feat), Some(class)) = (
-            self.fighting_style.as_ref().and_then(|id| data.feat(id)),
-            self.class_name.as_ref(),
-        ) {
-            out.push((feat.id.clone(), class.clone(), feat.name.clone()));
+        let mut hold = |id: Option<&String>, source: Option<&String>, level: u32| {
+            if let (Some(feat), Some(source)) = (id.and_then(|id| data.feat(id)), source) {
+                out.push(HeldFeat {
+                    id: feat.id.clone(),
+                    source: source.clone(),
+                    name: feat.name.clone(),
+                    level,
+                });
+            }
+        };
+        let species = self.species.as_ref().and_then(|id| data.species(id));
+        hold(self.species_feat.as_ref(), species.map(|s| &s.name), 1);
+        hold(self.fighting_style.as_ref(), self.class_name.as_ref(), 1);
+        let subclass = self.subclass.as_ref().and_then(|id| data.subclass(id));
+        for level in 2..=self.level() {
+            hold(
+                self.level_feats.get(&level),
+                self.class_name.as_ref(),
+                level,
+            );
+            hold(
+                self.level_styles.get(&level),
+                subclass.map(|s| &s.name),
+                level,
+            );
         }
         out
+    }
+
+    /// Every weapon whose mastery the character can use, in pick order.
+    pub fn all_masteries(&self) -> impl Iterator<Item = &String> {
+        self.masteries
+            .iter()
+            .chain(self.level_masteries.values().flatten())
     }
 
     /// Every feat whose effects apply, (feat ID, display name): the held
@@ -467,14 +595,14 @@ impl Dnd5eState {
         let granted = self.dm.feats.iter().filter_map(|id| data.feat(id));
         self.feats(data)
             .into_iter()
-            .map(|(id, _, name)| (id, name))
+            .map(|f| (f.id, f.name))
             .chain(granted.map(|f| (f.id.clone(), f.name.clone())))
             .collect()
     }
 
     pub fn effects(&self, data: &RulesData) -> Vec<Effect> {
         let held = self.feats(data);
-        let held = held.iter().filter_map(|(id, _, _)| data.feat(id));
+        let held = held.iter().filter_map(|f| data.feat(&f.id));
         let granted = self.dm.feats.iter().filter_map(|id| data.feat(id));
         held.flat_map(|f| f.effects.iter())
             .chain(
@@ -490,15 +618,36 @@ impl Dnd5eState {
         self.effects(data).iter().any(pred)
     }
 
-    /// The number of `choose_skills_or_tools` picks the held feats grant.
-    pub fn skilled_pick_count(&self, data: &RulesData) -> u32 {
-        self.effects(data)
-            .iter()
-            .filter_map(|e| match e {
-                Effect::ChooseSkillsOrTools { count } => Some(*count),
-                _ => None,
+    /// How many skills or tools the feats taken at a level let the player
+    /// choose, and the feat to name for it. Creation's feats share one slot.
+    pub fn skill_picks_at(&self, level: u32, data: &RulesData) -> Option<(u32, String)> {
+        let asking: Vec<(u32, String)> = self
+            .feats(data)
+            .into_iter()
+            .filter(|f| f.level == level)
+            .filter_map(|f| {
+                let count = data.feat(&f.id)?.skill_or_tool_choices();
+                (count > 0).then(|| (count, f.as_source()))
             })
-            .sum()
+            .collect();
+        let name = asking.first()?.1.clone();
+        Some((asking.iter().map(|(n, _)| n).sum(), name))
+    }
+
+    /// Everything chosen through feats that ask, (skill or tool ID, source).
+    fn feat_picks(&self, data: &RulesData) -> Vec<Proficiency> {
+        let mut out = Vec::new();
+        let levels = std::iter::once((1, &self.skilled_picks))
+            .chain(self.level_skills.iter().map(|(l, picks)| (*l, picks)));
+        for (level, picks) in levels.filter(|(_, picks)| !picks.is_empty()) {
+            if let Some((_, source)) = self.skill_picks_at(level, data) {
+                out.extend(picks.iter().map(|id| Proficiency {
+                    id: id.clone(),
+                    source: source.clone(),
+                }));
+            }
+        }
+        out
     }
 
     /// Skill proficiencies in canonical precedence: background, species,
@@ -531,21 +680,11 @@ impl Dnd5eState {
                 });
             }
         }
-        let feat_name = self
-            .feats(data)
-            .iter()
-            .filter_map(|(id, _, _)| data.feat(id))
-            .find(|f| f.skill_or_tool_choices() > 0)
-            .map(|f| f.name.clone())
-            .unwrap_or_default();
-        for pick in &self.skilled_picks {
-            if data.skill(pick).is_some() {
-                out.push(Proficiency {
-                    id: pick.clone(),
-                    source: feat_name.clone(),
-                });
-            }
-        }
+        out.extend(
+            self.feat_picks(data)
+                .into_iter()
+                .filter(|p| data.skill(&p.id).is_some()),
+        );
         for skill in &self.dm.trained {
             out.push(Proficiency {
                 id: skill.clone(),
@@ -568,21 +707,11 @@ impl Dnd5eState {
                 source: b.name.clone(),
             });
         }
-        let feat_name = self
-            .feats(data)
-            .iter()
-            .filter_map(|(id, _, _)| data.feat(id))
-            .find(|f| f.skill_or_tool_choices() > 0)
-            .map(|f| f.name.clone())
-            .unwrap_or_default();
-        for pick in &self.skilled_picks {
-            if data.tool(pick).is_some() {
-                out.push(Proficiency {
-                    id: pick.clone(),
-                    source: feat_name.clone(),
-                });
-            }
-        }
+        out.extend(
+            self.feat_picks(data)
+                .into_iter()
+                .filter(|p| data.tool(&p.id).is_some()),
+        );
         out
     }
 
@@ -834,6 +963,24 @@ pub fn slot_level_advance(level: u32) -> String {
 pub fn slot_level_subclass(level: u32) -> String {
     format!("dnd5e.level.{level}.subclass")
 }
+/// The feat a level lets the player take, and what that feat asks.
+pub fn slot_level_feat(level: u32) -> String {
+    format!("dnd5e.level.{level}.feat")
+}
+pub fn slot_level_increase(level: u32) -> String {
+    format!("dnd5e.level.{level}.feat.increase")
+}
+pub fn slot_level_skills(level: u32) -> String {
+    format!("dnd5e.level.{level}.feat.skills")
+}
+/// The further Fighting Style feat a subclass gives at a level.
+pub fn slot_level_style(level: u32) -> String {
+    format!("dnd5e.level.{level}.style")
+}
+/// The further weapon masteries a level adds.
+pub fn slot_level_masteries(level: u32) -> String {
+    format!("dnd5e.level.{level}.masteries")
+}
 /// The unrequired hit-die roll slot of a level (dnd-dice): absent, the
 /// class's fixed value applies.
 pub fn slot_level_hit_die(level: u32) -> String {
@@ -931,6 +1078,11 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData, effects: &AbilityEffec
             if let Some(dv) = sp.darkvision {
                 line.push_str(&format!(" · Darkvision {dv} ft."));
             }
+            for e in state.effects(data) {
+                if let Effect::Truesight { feet } = e {
+                    line.push_str(&format!(" · Truesight {feet} ft."));
+                }
+            }
             summary.push(line);
         }
     }
@@ -981,6 +1133,14 @@ pub fn derive_sheet(state: &Dnd5eState, data: &RulesData, effects: &AbilityEffec
         }
         if let (Some(inc), Some(bg)) = (increases.get(&ability), background) {
             parts.push(format!("+{inc} ({})", bg.name));
+        }
+        for (level, _, n) in state
+            .score_increases(data)
+            .filter(|(_, a, _)| *a == ability)
+        {
+            let feat = state.level_feats.get(&level).and_then(|id| data.feat(id));
+            let name = feat.map(|f| f.name.as_str()).unwrap_or_default();
+            parts.push(format!("+{n} ({name}, level {level})"));
         }
         if let Some(raw) = state.unfloored_score(ability, data).filter(|raw| *raw < 1) {
             parts.push(format!("= {raw}, never below 1"));
@@ -1355,7 +1515,7 @@ fn attack_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
         if let Some(r) = &weapon.range {
             detail.push_str(&format!(" (range {r})"));
         }
-        let chosen = state.masteries.contains(&weapon.id);
+        let chosen = state.all_masteries().any(|id| *id == weapon.id);
         detail.push_str(&format!(
             "; mastery: {}{}",
             weapon.mastery,
@@ -1377,6 +1537,11 @@ fn feature_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
     let level = state.level();
     let class = state.class.as_ref().and_then(|id| data.class(id));
     let mut out = Vec::new();
+    // The text gives the first number; the sheet adds it once it has grown.
+    let used = |uses: &Option<crate::data::Growth>| {
+        let grown = uses.as_ref().filter(|u| u.at(level) > u.first());
+        grown.map_or(String::new(), |u| format!(" · {} uses", u.at(level)))
+    };
     if let Some(c) = class {
         for f in &c.features {
             let (value, detail) = if c.fighting_style_feature.as_deref() == Some(f.id.as_str()) {
@@ -1386,8 +1551,7 @@ fn feature_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
                 }
             } else if c.weapon_mastery_feature.as_deref() == Some(f.id.as_str()) {
                 let chosen: Vec<String> = state
-                    .masteries
-                    .iter()
+                    .all_masteries()
                     .filter_map(|id| data.weapon(id))
                     .map(|w| format!("{} ({})", w.name, w.mastery))
                     .collect();
@@ -1400,27 +1564,50 @@ fn feature_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
                     f.text.clone(),
                 )
             } else {
-                (format!("{} 1", c.name), f.text.clone())
+                (format!("{} 1{}", c.name, used(&f.uses)), f.text.clone())
             };
             out.push(entry(&f.name, value, Some(detail)));
         }
-        for (lvl, id) in &state.granted_features {
-            if let Some(f) = c.feature(id) {
-                out.push(entry(
-                    &f.name,
-                    format!("{} {lvl}", c.name),
-                    Some(f.text.clone()),
-                ));
+        let granted: Vec<_> = state
+            .granted_features
+            .iter()
+            .filter_map(|(at, id)| Some((*at, c.feature(id)?)))
+            .collect();
+        for (at, f) in &granted {
+            if granted
+                .iter()
+                .any(|(_, g)| g.replaces.as_ref() == Some(&f.id))
+            {
+                continue;
             }
+            out.push(entry(
+                &f.name,
+                format!("{} {at}{}", c.name, used(&f.uses)),
+                Some(f.text.clone()),
+            ));
         }
     }
     if let Some(sc) = state.subclass.as_ref().and_then(|id| data.subclass(id)) {
-        for f in sc.features.iter().filter(|f| f.level <= level) {
-            out.push(entry(
-                &f.name,
-                format!("{} {}", sc.name, f.level),
-                Some(f.text.clone()),
-            ));
+        let reached = || sc.features.iter().filter(|f| f.level <= level);
+        for f in reached() {
+            if reached().any(|g| g.replaces.as_ref() == Some(&f.id)) {
+                continue;
+            }
+            let (mut value, mut detail) = (format!("{} {}", sc.name, f.level), f.text.clone());
+            if f.fighting_style_choice {
+                match state
+                    .level_styles
+                    .get(&f.level)
+                    .and_then(|id| data.feat(id))
+                {
+                    Some(feat) => {
+                        value = feat.name.clone();
+                        detail = format!("{} — {}", feat.text, f.text);
+                    }
+                    None => value = "not yet chosen".to_string(),
+                }
+            }
+            out.push(entry(&f.name, value, Some(detail)));
         }
     }
     if let Some(sp) = state.species.as_ref().and_then(|id| data.species(id)) {
@@ -1442,34 +1629,53 @@ fn feature_entries(state: &Dnd5eState, data: &RulesData) -> Vec<SheetEntry> {
             }
         }
     }
-    for (id, source, display) in state.feats(data) {
-        let Some(feat) = data.feat(&id) else {
+    for held in state.feats(data) {
+        let Some(feat) = data.feat(&held.id) else {
             continue;
         };
-        if feat.is_fighting_style() {
-            // Rendered under the class's Fighting Style feature above.
+        let by_level = state.level_feats.contains_key(&held.level);
+        if feat.is_fighting_style() && !by_level {
+            // Rendered under the feature that gave it above.
             continue;
         }
-        let mut value = format!("origin feat from {source}");
+        let mut value = if held.level == 1 {
+            format!("origin feat from {}", held.source)
+        } else {
+            format!("feat from {} {}", held.source, held.level)
+        };
         if feat.effects.contains(&Effect::SpellChoicesUnsupported) {
             value.push_str(" · spell choices not yet supported");
         }
+        if state.increase_offer(held.level, data).is_some() {
+            value.push_str(&match state.level_increases.get(&held.level) {
+                Some(raised) => format!(" · {}", score_increase_label(raised)),
+                None => " · choice not made".to_string(),
+            });
+        }
         if feat.skill_or_tool_choices() > 0 {
+            let source = held.as_source();
             let picks: Vec<String> = state
-                .skilled_picks
+                .feat_picks(data)
                 .iter()
+                .filter(|p| p.source == source)
                 .map(|p| {
-                    data.skill(p)
+                    data.skill(&p.id)
                         .map(|s| s.name.clone())
-                        .or_else(|| data.tool(p).map(|t| t.name.clone()))
-                        .unwrap_or_else(|| p.clone())
+                        .or_else(|| data.tool(&p.id).map(|t| t.name.clone()))
+                        .unwrap_or_else(|| p.id.clone())
                 })
                 .collect();
             if !picks.is_empty() {
                 value.push_str(&format!(" · {}", picks.join(", ")));
             }
         }
-        out.push(entry(display, value, Some(feat.text.clone())));
+        // Two copies of one feat are told apart by their level.
+        let label = if feat.repeatable {
+            held.as_source()
+        } else {
+            held.name
+        };
+        out.push(entry(label, value, Some(feat.text.clone())));
     }
     if let Some(b) = state.background.as_ref().and_then(|id| data.background(id)) {
         let tool = data

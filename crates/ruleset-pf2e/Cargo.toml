@@ -3,6 +3,7 @@ name = "ruleset-pf2e"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+build = "../embed_rules.rs"
 
 [dependencies]
 types = { workspace = true }

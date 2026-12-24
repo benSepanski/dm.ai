@@ -258,7 +258,11 @@
       {
         "type": "choose_skills",
         "count": 1,
-        "source_label": "Skilled Human heritage"
+        "source_label": "Skilled Human heritage",
+        "rank": {
+          "1": "trained",
+          "5": "expert"
+        }
       }
     ],
     "source": {
@@ -417,6 +421,11 @@
     "name": "Nomadic Halfling",
     "text": "Your ancestors have traveled from place to place for generations, never content to settle down. You gain two additional languages of your choice, chosen from among the languages available to you, and every time you take the Multilingual feat, you gain another new language.",
     "effects": [
+      {
+        "type": "more_languages_from",
+        "feat": "feat.skill.multilingual",
+        "count": 1
+      },
       {
         "type": "bonus_languages",
         "count": 2
@@ -590,6 +599,11 @@
       {
         "type": "speed_bonus",
         "value": -5
+      },
+      {
+        "type": "movement",
+        "mode": "swim",
+        "value": 20
       }
     ],
     "source": {
@@ -640,6 +654,10 @@
           "skill.intimidation"
         ],
         "source_label": "Battle-Ready Orc"
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.intimidating-glare"
       }
     ],
     "source": {
@@ -655,7 +673,17 @@
     "ancestry": "ancestry.orc",
     "name": "Deep Orc",
     "text": "Your calloused hands and red eyes speak to a life spent in the deep darkness of mountain caverns, where you learned to battle on rocky cliffs and survive with minimal resources. You gain the Terrain Expertise skill feat for underground terrain and the Combat Climber skill feat.",
-    "effects": [],
+    "effects": [
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.terrain-expertise",
+        "applies_to": "Underground"
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.skill.combat-climber"
+      }
+    ],
     "source": {
       "book": "Pathfinder Player Core",
       "page": 71,
@@ -687,6 +715,10 @@
       {
         "type": "ancestry_hp_override",
         "value": 12
+      },
+      {
+        "type": "grant_feat",
+        "feat": "feat.general.diehard"
       }
     ],
     "source": {

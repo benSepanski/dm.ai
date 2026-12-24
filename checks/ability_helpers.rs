@@ -52,7 +52,8 @@ fn choose_completing(rs: &Rs, log: &[Decision], slot: &str) -> Vec<Decision> {
         .unwrap()
 }
 
-/// Complete characters of every class in both games at levels 1–3.
+/// Complete characters of every class in both games at levels 1–3, and both
+/// Fighters at 20.
 pub fn builds() -> Vec<(String, Rs, Vec<Decision>)> {
     let mut out = Vec::new();
     for (system, name) in [("dnd5e", "ysolde-3"), ("pf2e", "sylvenne-3")] {
@@ -94,6 +95,10 @@ pub fn builds() -> Vec<(String, Rs, Vec<Decision>)> {
         fighter = choose(&rs, &fighter, slot, option);
     }
     out.push(("torvald at level 3".into(), rs, fighter));
+    for (system, name) in [("pf2e", "torvald"), ("dnd5e", "brannock")] {
+        let full = log(&format!("{name}-20"));
+        out.push((format!("{name} at level 20"), ruleset(system), full));
+    }
     for (name, rs, log) in &out {
         let view = rs.engine().project(log, &[]).unwrap();
         assert!(view.can_finalize, "{name}: {:?}", view.checklist);

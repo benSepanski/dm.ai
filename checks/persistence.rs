@@ -70,7 +70,7 @@ fn documents_round_trip_a_versioned_schema() {
     let path = dir.path().join(format!("characters/{id}.json"));
     let doc: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
     assert_eq!(doc["schema_version"], 8);
-    assert_eq!(doc["rules_version"], "pf2e-pc.0.4.0");
+    assert_eq!(doc["rules_version"], "pf2e-pc.0.5.0");
     assert_eq!(doc["log"].as_array().unwrap().len(), 2); // name + ancestry
 
     // A fresh server round-trips it.
@@ -453,10 +453,10 @@ fn verify_reports_tampered_pending_levels_and_malformed_tails() {
     let (code, _) = TestServer::run_verify(dir.path(), &[]);
     assert_eq!(code, 0, "a healthy pending level verifies");
 
-    // (a) A tampered pending decision: point the class feat at a wizard feat.
+    // (a) A tampered pending decision: name a feat no rules ever had.
     let mut doc: Value = serde_json::from_str(&clean).unwrap();
     let last = doc["log"].as_array().unwrap().len() - 1;
-    doc["log"][last]["selection"]["value"] = Value::from("feat.class.wizard.conceal-spell");
+    doc["log"][last]["selection"]["value"] = Value::from("feat.class.fighter.no-such-feat");
     std::fs::write(&path, serde_json::to_string_pretty(&doc).unwrap()).unwrap();
     let (code, out) = TestServer::run_verify(dir.path(), &[]);
     assert_ne!(code, 0, "{out}");
@@ -781,6 +781,19 @@ fn v7_histories_load_untouched_and_keep_their_stored_form() {
     let (code, out) = TestServer::run_verify(dir.path(), &[]);
     assert_eq!(code, 0, "{out}");
 
+    // A correction waits for the rules update to be settled first.
+    let v = r::view(&c, &s, "recorded");
+    let (code, body) = r::lv::post_json(
+        &c,
+        &s.url,
+        "/api/characters/recorded/version/repin",
+        json!({"version": v["version"]}),
+    );
+    assert_eq!(
+        (code, &body["outcome"]),
+        (200, &json!("resolved")),
+        "{body}"
+    );
     let mut v = r::view(&c, &s, "recorded");
     r::apply(
         &c,

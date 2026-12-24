@@ -333,6 +333,11 @@ pub struct FeatPage {
     pub name: String,
     /// "origin" | "fighting-style" | "general" | "epic-boon"
     pub category: String,
+    /// The printed prerequisite, empty when there is none.
+    pub prerequisite: String,
+    pub repeatable: bool,
+    /// The printed sentences that raise ability scores.
+    pub increase: String,
 }
 
 pub struct ClassPage {
@@ -877,8 +882,25 @@ fn load_feat(srd: &mut Srd, text: &str) {
         .trim()
         .to_lowercase()
         .replace(' ', "-");
-    srd.feats
-        .insert(normalize_name(&name), FeatPage { name, category });
+    let prerequisite = line
+        .split_once("(Prerequisite: ")
+        .and_then(|(_, rest)| rest.split_once(')'))
+        .map(|(p, _)| p.to_string())
+        .unwrap_or_default();
+    let increase = text
+        .split(['\n', '.'])
+        .map(str::trim)
+        .filter(|s| s.contains("ability score") || s.contains(" score by "))
+        .collect::<Vec<_>>()
+        .join(". ");
+    let page = FeatPage {
+        category,
+        prerequisite,
+        repeatable: text.contains("**Repeatable."),
+        increase,
+        name: name.clone(),
+    };
+    srd.feats.insert(normalize_name(&name), page);
 }
 
 fn load_class(srd: &mut Srd, text: &str) {

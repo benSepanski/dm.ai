@@ -119,18 +119,11 @@ test('walk 9 — the bump: divergent replay flags for review, accept; identical 
     return (await res.json()) as Record<string, unknown>;
   };
   const make = async (name: string): Promise<string> => {
-    const draft = await api('/api/characters', { name });
-    const id = draft['id'] as string;
-    const confirm = await api(`/api/characters/${id}/confirm`, {
-      version: draft['version'],
-      decision: {
-        id: `${id}-fixture`,
-        slot: 'pf2e.ancestry',
-        selection: { kind: 'option', value: 'ancestry.goblin' },
-        source: 'player',
-      },
-    });
-    expect(confirm['outcome']).toBe('confirmed');
+    const built = await api('/api/characters/quick-build', { request_id: name, name });
+    const draft = built['draft'] as { id: string; version: number };
+    const id = draft.id;
+    const done = await api(`/api/characters/${id}/finalize`, { version: draft.version });
+    expect(done['outcome']).toBe('finalized');
     return id;
   };
   const divergentId = await make('Diver');

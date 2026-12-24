@@ -199,11 +199,6 @@
           "detail": "Your ancestors have traveled from place to place for generations, never content to settle down. You gain two additional languages of your choice, chosen from among the languages available to you, and every time you take the Multilingual feat, you gain another new language."
         },
         {
-          "label": "Titan Slinger",
-          "value": "ancestry feat",
-          "detail": "You have learned how to use your sling to fell enormous creatures. When you hit on an attack with a weapon of the sling group against a Large or larger creature, increase the size of the weapon damage die by one step."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -214,6 +209,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Titan Slinger",
+          "value": "ancestry feat",
+          "detail": "You have learned how to use your sling to fell enormous creatures. When you hit on an attack with a weapon of the sling group against a Large or larger creature, increase the size of the weapon damage die by one step."
+        },
+        {
           "label": "Snagging Strike",
           "value": "class feat",
           "detail": "Make a Strike while keeping one hand free to snag your opponent. On a hit, the target is off-guard until the start of your next turn or until it's no longer within reach of your free hand, whichever comes first."
@@ -221,7 +221,7 @@
         {
           "label": "Assurance (Survival)",
           "value": "skill feat — Nomad",
-          "detail": "You wandered wide stretches of wilderness, at home wherever you set camp. Your Lore relates to one terrain you traveled in."
+          "detail": "Even in the worst circumstances, you can perform basic tasks. Choose a skill you're trained in. You can forgo rolling a check for that skill to instead receive a result of 10 + your proficiency bonus (do not apply any other bonuses, penalties, or modifiers)."
         }
       ]
     },

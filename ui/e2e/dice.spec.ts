@@ -20,6 +20,7 @@ import {
   placeScores,
   sideSheetEntry,
   slot,
+  finishLevel,
 } from './helpers';
 import { expectSaneLayout } from './layout';
 import { TestServer } from './server';
@@ -354,7 +355,7 @@ test('the hit die: rolled at level 2 with a kept reroll, abandoned with the leve
   await expect(page.locator('.wizard')).toBeVisible();
   await confirmOption(page, 'dnd5e.level.2.hit-points', 'Take the fixed value');
   await expect(page.getByTestId('diff-marker-Hit Points')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Finalize level 2' }).click();
+  await finishLevel(page, 2, 'sheet');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.sheet-summary').first()).toHaveText('Human Fighter 2');
   const hp2 = sectionEntry(sheet, 'Combat', 'Hit Points');
@@ -379,7 +380,7 @@ test('the hit die: rolled at level 2 with a kept reroll, abandoned with the leve
   await expect(die3.locator('.roll-set')).toHaveCount(1);
   await expect(die3.locator('.roll-set .roll-totals')).toHaveText('7');
   await expect(die3.locator('.roll-set .option-badge')).toHaveText('entered');
-  await page.getByRole('button', { name: 'Finalize level 3' }).click();
+  await finishLevel(page, 3, 'sheet');
   await expect(sheet).toBeVisible();
   const hp3 = sectionEntry(sheet, 'Combat', 'Hit Points');
   await hp3.getByRole('button', { name: 'breakdown for Hit Points' }).click();

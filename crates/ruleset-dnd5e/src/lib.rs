@@ -85,6 +85,12 @@ pub fn engine(data: Arc<RulesData>) -> Dnd5eEngine {
         Box::new(move |state, effects| mechanics::derive_sheet(state, &d_sheet, effects)),
         dm::rules(&data),
     )
+    .with_slot_titles(Box::new(move |state, slot| {
+        let class = data.class(state.class.as_ref()?)?;
+        let level = state.level();
+        let choice = class.advancement_at(level)?.feat_choice.as_ref()?;
+        (slot.as_str() == mechanics::slot_level_feat(level)).then(|| choice.name.clone())
+    }))
 }
 
 /// The manifest version string ("dnd5e-srd.0.1.0") — what characters pin.
@@ -104,6 +110,7 @@ pub use mechanics::SLOT_CLASS as CLASS_SLOT_ID;
 pub use mechanics::SLOT_NAME as NAME_SLOT_ID;
 pub use mechanics::SLOT_SPECIES as SPECIES_SLOT_ID;
 pub use mechanics::{
-    advance_level_of, slot_level_advance, slot_level_hit_die, slot_level_hit_points,
-    slot_level_subclass, step_level,
+    advance_level_of, slot_level_advance, slot_level_feat, slot_level_hit_die,
+    slot_level_hit_points, slot_level_increase, slot_level_masteries, slot_level_skills,
+    slot_level_style, slot_level_subclass, step_level,
 };

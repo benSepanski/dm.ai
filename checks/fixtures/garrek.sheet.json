@@ -131,7 +131,7 @@
         {
           "label": "Diplomacy",
           "value": "+3",
-          "detail": "3 trained + 0 Cha · from Skilled Human heritage"
+          "detail": "3 trained + 0 Cha · from Skilled Human"
         },
         {
           "label": "Intimidation",
@@ -194,11 +194,6 @@
           "detail": "You become trained in one skill of your choice. At 5th level, you become an expert in that skill."
         },
         {
-          "label": "Cooperative Nature",
-          "value": "ancestry feat",
-          "detail": "The short human life span lends perspective on teamwork. You gain a +4 circumstance bonus on checks to Aid."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -209,6 +204,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Cooperative Nature",
+          "value": "ancestry feat",
+          "detail": "The short human life span lends perspective on teamwork. You gain a +4 circumstance bonus on checks to Aid."
+        },
+        {
           "label": "Sudden Charge",
           "value": "class feat",
           "detail": "With a quick sprint, you dash up to your foe and swing: Stride twice, and if you end your movement within melee reach of at least one enemy, make a melee Strike against that enemy. You can use Sudden Charge while Burrowing, Climbing, Flying, or Swimming instead of Striding if you have the corresponding movement type."
@@ -216,7 +216,7 @@
         {
           "label": "Intimidating Glare",
           "value": "skill feat — Warrior",
-          "detail": "You lived your life by the sword, either as a mercenary or a warrior defending your people."
+          "detail": "You can Demoralize with a mere glare. When you do, Demoralize loses the auditory trait and gains the visual trait, and you don't take a penalty if the creature doesn't understand your language."
         }
       ]
     },

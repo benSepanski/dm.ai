@@ -79,7 +79,7 @@ fn illegal_confirms_are_rejected_and_append_nothing() {
     assert!(reasons[0]["message"]
         .as_str()
         .unwrap()
-        .contains("does not belong"));
+        .contains("not offered here"));
 
     // 3. Unknown option ID.
     let outcome = confirm_raw(
@@ -476,8 +476,11 @@ fn level_up_routes_refuse_everything_below_the_marker_and_out_of_order() {
     // after finalize is refused too.
     let view = complete_level(&client, url, &id);
     assert_eq!(view["state"], "finalized");
-    let view = complete_level(&client, url, &id);
-    assert!(view["next_level"].is_null(), "at the cap: {view}");
+    let mut view = complete_level(&client, url, &id);
+    while !view["next_level"].is_null() {
+        view = complete_level(&client, url, &id);
+    }
+    assert_eq!(view["level"].as_u64().unwrap_or(20), 20, "at the cap");
     let (status, body) = post_json(
         &client,
         url,
@@ -503,7 +506,7 @@ fn level_up_routes_refuse_everything_below_the_marker_and_out_of_order() {
     assert!(final_view["sheet"]["summary"][0]
         .as_str()
         .unwrap()
-        .contains("Fighter 3"));
+        .contains("Fighter 20"));
 }
 
 // ---- dnd-dice: the roll route and the origin rules ------------------------

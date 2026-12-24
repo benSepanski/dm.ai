@@ -192,7 +192,7 @@ fn verify(
         if c.rules_version != rules_version {
             // Older-known pins replay against current data; unknown pins
             // cannot. The version guard's load-time statuses, in print.
-            match version::status_for(engine, known, c) {
+            match version::status_for(rs.as_ref(), known, c) {
                 types::VersionStatus::KeptOld {
                     pinned,
                     evaluated_against,
@@ -211,7 +211,7 @@ fn verify(
                             c.id, c.sheet.name
                         );
                     }
-                    types::ReplayOutcome::Divergent { differences } => {
+                    types::ReplayOutcome::Divergent { differences, .. } => {
                         failures += 1;
                         println!(
                             "OLD-DIVER {} ({}): pins older known version '{pinned}'; replay against current '{rules_version}' diverges — flagged for review, the stored sheet remains what the app loads",

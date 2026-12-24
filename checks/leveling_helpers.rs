@@ -117,6 +117,25 @@ pub fn confirm_option(
     outcome
 }
 
+/// The first legal answer to a slot (Multi slots: the first `count`).
+pub fn first_selection(slot: &Value) -> Value {
+    let available: Vec<&Value> = slot["options"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|o| o["available"] == true)
+        .map(|o| &o["id"])
+        .collect();
+    match slot["kind"]["kind"].as_str() {
+        Some("multi") => {
+            let count = slot["kind"]["count"].as_u64().unwrap_or(1) as usize;
+            json!({ "kind": "options", "value": available.iter().take(count).collect::<Vec<_>>() })
+        }
+        Some("text") => json!({ "kind": "text", "value": "Testing" }),
+        _ => json!({ "kind": "option", "value": available.first().expect("an available option") }),
+    }
+}
+
 /// Fill every open slot of a pending level with its first available option
 /// (Multi slots: the first `count` available), then finalize the level.
 /// Returns the finalized character view.
@@ -133,22 +152,7 @@ pub fn complete_level(client: &reqwest::blocking::Client, url: &str, id: &str) -
             .collect();
         let Some(slot) = open.first() else { break };
         let slot_id = slot["id"].as_str().unwrap().to_string();
-        let available: Vec<String> = slot["options"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|o| o["available"] == true)
-            .map(|o| o["id"].as_str().unwrap().to_string())
-            .collect();
-        let selection = match slot["kind"]["kind"].as_str() {
-            Some("multi") => {
-                let count = slot["kind"]["count"].as_u64().unwrap_or(1) as usize;
-                json!({ "kind": "options", "value": available.iter().take(count).collect::<Vec<_>>() })
-            }
-            _ => {
-                json!({ "kind": "option", "value": available.first().expect("an available option") })
-            }
-        };
+        let selection = first_selection(slot);
         n += 1;
         let (status, outcome) = post_json(
             client,

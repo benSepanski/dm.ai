@@ -199,11 +199,6 @@
           "detail": "You're able to bounce back from injuries easily. Your maximum HP from your ancestry is 10 instead of 6. When you fall, reduce the falling damage as though you had fallen half the distance."
         },
         {
-          "label": "Goblin Song",
-          "value": "ancestry feat",
-          "detail": "One action. You sing an annoying goblin song: attempt a Performance check against the Will DCs of up to two enemies within 30 feet. On a success the target takes a –1 status penalty to Perception checks and Will saves for 1 round (crit: 1 minute)."
-        },
-        {
           "label": "Reactive Strike",
           "value": "Fighter feature",
           "detail": "Reaction. Trigger: a creature within your reach uses a manipulate action or a move action, makes a ranged attack, or leaves a square during a move action it's using. Make a melee Strike against the triggering creature. If your attack is a critical hit and the trigger was a manipulate action, you disrupt that action. This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to it."
@@ -214,6 +209,11 @@
           "detail": "General feat (granted). Reaction. Trigger: while you have your shield raised, you would take physical damage from an attack. Your shield prevents damage up to its Hardness; you and the shield each take any remaining damage."
         },
         {
+          "label": "Goblin Song",
+          "value": "ancestry feat",
+          "detail": "One action. You sing an annoying goblin song: attempt a Performance check against the Will DC of one enemy within 30 feet, or of up to two enemies if you're an expert in Performance, four if you're a master and eight if you're legendary. On a success the target takes a –1 status penalty to Perception checks and Will saves for 1 round (critical success: 1 minute). On a critical failure it is immune to Goblin Song for 1 hour."
+        },
+        {
           "label": "Exacting Strike",
           "value": "class feat",
           "detail": "You make a controlled attack, accounting fully for your momentum. Make a Strike; it gains the following failure effect: this attack doesn't count toward your multiple attack penalty."
@@ -221,7 +221,7 @@
         {
           "label": "Pickpocket",
           "value": "skill feat — Street Urchin",
-          "detail": "You eked out a living by picking pockets on the streets of a major city."
+          "detail": "You can Steal or Palm an Object that's closely guarded, such as in a pocket, without taking the –5 penalty. If you're a master in Thievery, you can attempt to Steal from a creature in combat or on guard, taking 2 actions and a –5 penalty."
         }
       ]
     },

@@ -2,9 +2,9 @@
 // panel showing old vs new values with the explicit resolution actions
 // (re-pin / accept / keep-old / resolve-errors). Nothing here computes game
 // values — every difference and label arrives from the server's flag.
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { VersionAction } from './api';
-import type { SheetDiff, VersionStatus } from './engine';
+import type { Notices, SheetDiff, VersionStatus } from './engine';
 
 /** Before/after sheet values, rendered verbatim from the server's diff —
  * the one component for every "what changed" table (version review, the
@@ -72,6 +72,70 @@ export function SheetDiffTable({
   );
 }
 
+function NoticeList({ items, children }: { items: string[]; children: ReactNode }) {
+  if (items.length === 0) {
+    return null;
+  }
+  return (
+    <>
+      <ul>
+        {items.map((n, i) => (
+          <li key={i}>{n}</li>
+        ))}
+      </ul>
+      <p>{children}</p>
+    </>
+  );
+}
+
+/** What a finished build still lacks and what it keeps from older rules,
+ * in the server's words, with where to act on it. `leveling` is the
+ * level-up itself, where the missed choices are being asked. */
+export function KeptNotices({
+  notices,
+  leveling = false,
+}: {
+  notices: Notices | undefined;
+  leveling?: boolean;
+}) {
+  const { asked_next = [], reopen = [], kept = [] } = notices ?? {};
+  return (
+    <>
+      {asked_next.length + reopen.length > 0 && (
+        <section className="kept-notices" aria-label="Still to choose">
+          <h3>Still to choose</h3>
+          <NoticeList items={asked_next}>
+            {leveling ? (
+              <>
+                Choose in the <strong>Unfinished from earlier levels</strong> step. You need to
+                answer to finish this level.
+              </>
+            ) : (
+              <>
+                You&apos;ll be asked at your next level-up, and you&apos;ll need to answer to
+                finish that level.
+              </>
+            )}
+          </NoticeList>
+          <NoticeList items={reopen}>
+            {leveling ? 'You can finish this level first. Then use ' : 'To choose, use '}
+            <strong>Edit character</strong> on the sheet and reopen that level.
+          </NoticeList>
+        </section>
+      )}
+      {kept.length > 0 && (
+        <section className="kept-notices" aria-label="Kept from older rules">
+          <h3>Kept from older rules</h3>
+          <NoticeList items={kept}>
+            Today&apos;s rules wouldn&apos;t allow these picks, but your character keeps them. You
+            don&apos;t need to do anything.
+          </NoticeList>
+        </section>
+      )}
+    </>
+  );
+}
+
 /** Small roster badge; renders nothing when the pin is current. */
 export function VersionBadge({ status }: { status: VersionStatus }) {
   if (status.status === 'current') {
@@ -87,7 +151,9 @@ export function VersionBadge({ status }: { status: VersionStatus }) {
     status.outcome.kind === 'identical'
       ? 'Data updated — re-pin available'
       : status.outcome.kind === 'divergent'
-        ? 'Review: values changed'
+        ? status.outcome.differences.length > 0
+          ? 'Review: values changed'
+          : 'Review: choices to check'
         : 'Review: replay failed';
   return <span className="version-badge version-review">{label}</span>;
 }
@@ -165,18 +231,23 @@ export function VersionFlagPanel({
 
       {outcome.kind === 'divergent' && (
         <>
-          <p>
-            Replaying against the current data changes the values below. The stored sheet is
-            untouched until you accept; accepting records the old values in the file.
-          </p>
-          <SheetDiffTable
-            differences={outcome.differences}
-            oldHeading="Stored (old)"
-            newHeading="Current data (new)"
-          />
+          {outcome.differences.length > 0 && (
+            <>
+              <p>
+                Replaying against the current data changes the values below. The stored sheet is
+                untouched until you accept; accepting records the old values in the file.
+              </p>
+              <SheetDiffTable
+                differences={outcome.differences}
+                oldHeading="Stored (old)"
+                newHeading="Current data (new)"
+              />
+            </>
+          )}
+          <KeptNotices notices={outcome.notices} />
           <div className="version-actions">
             <button type="button" className="confirm" disabled={busy} onClick={() => onResolve('accept')}>
-              Accept new values
+              {outcome.differences.length > 0 ? 'Accept new values' : 'Move to the current rules'}
             </button>
             {!isDraft && (
               <button type="button" disabled={busy} onClick={() => onResolve('keep-old')}>

@@ -110,7 +110,17 @@ pub fn run(records: &[OurRecord], config: &Config) -> Result<Pass, String> {
     // the reverse sweep.
     let mut seen: BTreeSet<String> = BTreeSet::new();
     for record in records {
-        let (found, outcome) = compare(record, &source, &ctx, &mut seen)?;
+        let (found, mut outcome) = compare(record, &source, &ctx, &mut seen)?;
+        if record.kind == Kind::DndFeat {
+            let ours: Vec<String> = record.value["effects"]
+                .as_array()
+                .map(|a| a.iter().map(|e| str_of(&e["type"]).to_string()).collect())
+                .unwrap_or_default();
+            outcome.fields_checked.push("effects_reviewed");
+            if config.effect_reviews.get(&record.id) != Some(&ours) {
+                outcome.mismatches.push("effects_reviewed");
+            }
+        }
         matched.push(Matched { found, outcome });
     }
 
@@ -280,6 +290,8 @@ fn reverse_sweep(
     for (category, wanted) in [
         ("origin_feats", "origin"),
         ("fighting_styles", "fighting-style"),
+        ("general_feats", "general"),
+        ("epic_boons", "epic-boon"),
     ] {
         emit(
             category,
@@ -514,6 +526,72 @@ fn background(our: &Value, entry: &srd::BackgroundEntry, ctx: &Ctx) -> Outcome {
     }
 }
 
+/// Our prerequisites in the source's own wording.
+fn printed_prerequisites(list: &Value) -> String {
+    let name = |a: &Value| ability_name(str_of(a)).to_string();
+    let printed = |p: &Value| match str_of(&p["kind"]) {
+        "level" => format!("Level {}+", p["level"]),
+        "score" => {
+            let names: Vec<String> = p["any_of"]
+                .as_array()
+                .map(|a| a.iter().map(name).collect())
+                .unwrap_or_default();
+            format!("{} {}+", names.join(" or "), p["at_least"])
+        }
+        "feature" => format!("{} Feature", str_of(&p["feature"]).replace('-', " ")),
+        other => format!("unknown kind {other}"),
+    };
+    let all: Vec<String> = list
+        .as_array()
+        .map(|a| a.iter().map(printed).collect())
+        .unwrap_or_default();
+    all.join(", ")
+}
+
+fn ability_name(key: &str) -> &str {
+    match key {
+        "str" => "Strength",
+        "dex" => "Dexterity",
+        "con" => "Constitution",
+        "int" => "Intelligence",
+        "wis" => "Wisdom",
+        "cha" => "Charisma",
+        other => other,
+    }
+}
+
+/// Whether a score increase gives what the printed sentences say: which
+/// scores, each way of raising them, and the limit.
+fn raises_as_printed(effect: &Value, printed: &str) -> bool {
+    let from = str_vec(&effect["from"]);
+    let any = from.len() == 6;
+    let scores = if any {
+        printed.contains("one ability score of your choice")
+    } else {
+        ["str", "dex", "con", "int", "wis", "cha"]
+            .iter()
+            .all(|key| printed.contains(ability_name(key)) == from.iter().any(|f| f == key))
+    };
+    let ways = effect["ways"].as_array().is_some_and(|ways| {
+        ways.iter().all(|way| {
+            let amounts: Vec<i64> = way
+                .as_array()
+                .map(|a| a.iter().map(i64_of).collect())
+                .unwrap_or_default();
+            match amounts.as_slice() {
+                [n] => printed.contains(&format!("by {n}")),
+                [1, 1] => printed.contains("two ability scores of your choice by 1"),
+                _ => false,
+            }
+        }) && ways.len() == 1 + usize::from(printed.contains("two ability scores"))
+    });
+    let max = effect["max"].to_string();
+    scores
+        && ways
+        && (printed.contains(&format!("maximum of {max}"))
+            || printed.contains(&format!("above {max}")))
+}
+
 fn feat(our: &Value, page: &srd::FeatPage) -> Outcome {
     let mut mm = Vec::new();
     check(
@@ -521,8 +599,42 @@ fn feat(our: &Value, page: &srd::FeatPage) -> Outcome {
         "category",
         str_of(&our["category"]) == page.category,
     );
+    check(
+        &mut mm,
+        "prerequisites",
+        squash(&printed_prerequisites(&our["prerequisites"])) == squash(&page.prerequisite),
+    );
+    check(
+        &mut mm,
+        "repeatable",
+        our["repeatable"].as_bool().unwrap_or(false) == page.repeatable,
+    );
+    let raises: Vec<&Value> = our["effects"]
+        .as_array()
+        .map(|a| {
+            a.iter()
+                .filter(|e| e["type"] == "ability_increase")
+                .collect()
+        })
+        .unwrap_or_default();
+    check(
+        &mut mm,
+        "score_increase",
+        match raises.as_slice() {
+            [] => page.increase.is_empty(),
+            [one] => raises_as_printed(one, &page.increase),
+            _ => false,
+        },
+    );
     Outcome {
-        fields_checked: vec!["existence", "name", "category"],
+        fields_checked: vec![
+            "existence",
+            "name",
+            "category",
+            "prerequisites",
+            "repeatable",
+            "score_increase",
+        ],
         mismatches: mm,
     }
 }
@@ -660,6 +772,38 @@ fn class(our: &Value, page: &srd::ClassPage, ctx: &Ctx) -> Outcome {
             .is_some_and(|f| sorted_norm(f) == sorted_norm(feature_names(&our["features"]))),
     );
     let subclass_marker = squash(&format!("{} Subclass", page.name));
+    // The table repeats a feature when its uses grow, prints "Subclass
+    // feature" where a subclass adds one (compared with the subclass), and
+    // names the feature that gives a feat.
+    let growing: Vec<(&Value, String)> = our["features"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .chain(
+            our["advancement"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .flat_map(|l| l["features"].as_array().into_iter().flatten()),
+        )
+        .filter(|f| f["uses"].is_object())
+        .map(|f| (&f["uses"], str_of(&f["name"]).to_string()))
+        .collect();
+    let printed_uses = |level: i64, name: &str| -> Option<i64> {
+        let t = table?;
+        let col = t.column("Class Features")?;
+        let row = t
+            .rows
+            .iter()
+            .find(|r| r[0].trim().parse::<i64>().ok() == Some(level))?;
+        let (_, rest) = row[col].split_once(&format!("{name} ("))?;
+        match rest.split_whitespace().next()? {
+            "one" => Some(1),
+            "two" => Some(2),
+            "three" => Some(3),
+            _ => None,
+        }
+    };
     let advancement_ok = our["advancement"].as_array().is_some_and(|levels| {
         levels.iter().all(|l| {
             let Some(level) = l["level"].as_i64() else {
@@ -671,28 +815,62 @@ fn class(our: &Value, page: &srd::ClassPage, ctx: &Ctx) -> Outcome {
             let their_choice = theirs.iter().any(|f| squash(f) == subclass_marker);
             let their_names: Vec<&String> = theirs
                 .iter()
-                .filter(|f| squash(f) != subclass_marker)
+                .filter(|f| squash(f) != subclass_marker && squash(f) != "subclassfeature")
                 .collect();
+            let mut our_names = feature_names(&l["features"]);
+            our_names.extend(l["feat_choice"]["name"].as_str().map(str::to_string));
+            // Uses that grow here without a column of their own.
+            for (uses, name) in &growing {
+                let step = uses[level.to_string()].as_i64();
+                if step.is_some() && table.is_some_and(|t| t.column(name).is_none()) {
+                    if !our_names.contains(name) {
+                        our_names.push(name.clone());
+                    }
+                    if step != printed_uses(level, name) {
+                        return false;
+                    }
+                }
+            }
             l["subclass_choice"].as_bool().unwrap_or(false) == their_choice
-                && sorted_norm(their_names) == sorted_norm(feature_names(&l["features"]))
+                && sorted_norm(their_names) == sorted_norm(our_names)
         })
     });
     check(&mut mm, "advancement", advancement_ok);
 
-    if let Some(col) = table.and_then(|t| t.column("Weapon Mastery")) {
-        fields.push("weapon_mastery_count");
-        let at_l1 = table.and_then(|t| {
-            t.rows
+    // Numbers with a column of their own, at every level we ship.
+    let cap = our["advancement"]
+        .as_array()
+        .and_then(|a| a.iter().filter_map(|l| l["level"].as_i64()).max())
+        .unwrap_or(1);
+    let as_column = |steps: &Value, header: &str| -> bool {
+        let Some((t, col)) = table.and_then(|t| Some((t, t.column(header)?))) else {
+            return false;
+        };
+        (1..=cap).all(|level| {
+            let ours = (1..=level)
+                .rev()
+                .find_map(|l| steps[l.to_string()].as_i64());
+            let theirs = t
+                .rows
                 .iter()
-                .find(|r| r[0].trim() == "1")
-                .and_then(|r| r[col].trim().parse::<i64>().ok())
-        });
+                .find(|r| r[0].trim().parse::<i64>().ok() == Some(level))
+                .and_then(|r| r[col].trim().parse::<i64>().ok());
+            ours.is_some() && ours == theirs
+        })
+    };
+    if table.is_some_and(|t| t.column("Weapon Mastery").is_some()) {
+        fields.push("weapon_mastery_count");
         check(
             &mut mm,
             "weapon_mastery_count",
-            our["weapon_mastery_count"].as_i64() == at_l1,
+            as_column(&our["weapon_mastery_count"], "Weapon Mastery"),
         );
     }
+    fields.push("uses");
+    let columns_match = growing.iter().all(|(uses, name)| {
+        table.is_none_or(|t| t.column(name).is_none()) || as_column(uses, name)
+    });
+    check(&mut mm, "uses", columns_match);
 
     fields.extend(["equipment_packages", "gold_alternative"]);
     let packages = srd::parse_choice_packages(&core("Starting Equipment"));

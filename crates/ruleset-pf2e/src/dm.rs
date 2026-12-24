@@ -7,6 +7,7 @@ use std::sync::Arc;
 use engine_core::{AbilityEffects, AbilityRules, AdjustableValue};
 use types::{AbilityTarget, GrantOption};
 
+use crate::build::{Lore, Sourced};
 use crate::data::{Effect, RulesData, SpellRecord};
 use crate::mechanics::{capitalize, DmOverlay, Pf2eState, ALL_ATTRIBUTES};
 
@@ -35,11 +36,19 @@ fn sort_effect(effect: &Effect) -> Result<(), String> {
         | Effect::SpeedBonus { .. }
         | Effect::IgnoreArmorSpeedPenalty
         | Effect::Sense { .. }
+        | Effect::BulkLimit { .. }
+        | Effect::MoreLanguagesFrom { .. }
         | Effect::SenseUpgrade { .. }
         | Effect::UnarmedAttack { .. }
         | Effect::GrantSkills { .. }
         | Effect::GrantLore { .. }
-        | Effect::ProficiencyOverride { .. } => Ok(()),
+        | Effect::GrantFeat { .. }
+        | Effect::ProficiencyOverride { .. }
+        | Effect::ArmorTraining { .. }
+        | Effect::WeaponDamageByRank { .. }
+        | Effect::WeaponFamiliarity { .. }
+        | Effect::UntrainedSkillBonus { .. }
+        | Effect::Movement { .. } => Ok(()),
         Effect::ChooseSkills { count, .. } => Err(format!(
             "training in {count} skill{} of your choice; grant the training separately",
             if *count == 1 { "" } else { "s" }
@@ -50,47 +59,37 @@ fn sort_effect(effect: &Effect) -> Result<(), String> {
         Effect::ChooseFromCatalog { .. } => {
             Err("another feat of your choice; grant that feat separately".into())
         }
+        Effect::AdoptAncestry => {
+            Err("an ancestry of your choice; grant that ancestry's feats separately".into())
+        }
+        Effect::InheritHeritage { .. } => {
+            Err("a heritage of your choice; write its benefits in the ability's text".into())
+        }
+        Effect::Specialize { .. } => {
+            Err("what it applies to; write that in the ability's text".into())
+        }
+        Effect::ChooseWeaponGroup { .. } => {
+            Err("a weapon group of your choice; add a modifier for it".into())
+        }
         Effect::ChooseProficiencyOverride { targets, rank, .. } => Err(format!(
-            "{rank} proficiency in your choice of {}; add a modifier for it",
-            targets.join(", ")
+            "{} proficiency in your choice of {}; add a modifier for it",
+            rank.at(1).map_or("improved", |r| r.label()),
+            targets
+                .iter()
+                .map(|t| t.name())
+                .collect::<Vec<_>>()
+                .join(", ")
         )),
-        Effect::BonusLanguages { count } => Err(format!(
+        Effect::BonusLanguages { count, .. } => Err(format!(
             "{count} more language{}; write them in the ability's text",
             if *count == 1 { "" } else { "s" }
         )),
     }
 }
 
-/// The effects of a granted feat; `None` when the ID is not a feat.
-fn feat_effects<'a>(data: &'a RulesData, id: &str) -> Option<(&'a str, &'a [Effect])> {
-    if let Some(f) = data.general_feat(id) {
-        return Some((&f.name, &f.effects));
-    }
-    if let Some(f) = data.ancestry_feat(id) {
-        return Some((&f.name, &f.effects));
-    }
-    data.class_feat(id).map(|f| (f.name.as_str(), &[][..]))
-}
-
 /// Whether the build holds this content by its own choices.
 fn held(state: &Pf2eState, data: &RulesData, id: &str) -> bool {
-    let is = |o: &Option<String>| o.as_deref() == Some(id);
     let within = |v: &[String]| v.iter().any(|x| x == id);
-    let leveled = |v: &[(u32, String)]| v.iter().any(|(_, x)| x == id);
-    let background_feat = || {
-        state
-            .background
-            .as_ref()
-            .and_then(|b| data.background(b))
-            .is_some_and(|b| {
-                b.skill_feat == id
-                    || state
-                        .background_skill_choice
-                        .as_ref()
-                        .and_then(|s| b.skill_feat_by_choice.get(s))
-                        .is_some_and(|f| f == id)
-            })
-    };
     let focus_spell = || {
         state
             .school
@@ -98,17 +97,52 @@ fn held(state: &Pf2eState, data: &RulesData, id: &str) -> bool {
             .and_then(|s| data.school(s))
             .is_some_and(|s| s.focus_spell == id)
     };
-    is(&state.ancestry_feat)
-        || is(&state.class_feat)
-        || within(&state.bonus_class_feats)
-        || within(&state.chosen_general_feats)
-        || leveled(&state.level_class_feats)
+    // A repeatable feat the DM grants is another copy, not the same one.
+    (state.build.held.iter().any(|h| h.id == id) && !data.repeatable(id))
         || within(&state.spellbook_cantrips)
         || within(&state.spellbook_rank1)
-        || leveled(&state.spellbook_added)
+        || state.spellbook_added.iter().any(|(_, x)| x == id)
         || (data.skill(id).is_some() && state.is_trained(id))
-        || background_feat()
         || focus_spell()
+}
+
+/// Lay one granted feat's effects over the copy, following the feats it
+/// grants in turn. What it would ask the player is left out and named on
+/// the ability instead.
+fn lay(out: &mut Pf2eState, dm: &mut DmOverlay, data: &RulesData, id: &str) {
+    let Some((name, _, effects)) = data.any_feat(id) else {
+        return;
+    };
+    for effect in effects.iter().filter(|e| sort_effect(e).is_ok()) {
+        match effect {
+            // Fixed training is "at least trained", never a second grant
+            // that would earn a replacement pick.
+            Effect::GrantSkills { skills, .. } => dm
+                .trained
+                .extend(skills.iter().filter(|s| !out.is_trained(s)).cloned()),
+            Effect::GrantLore {
+                name: lore,
+                increases_at,
+            } => {
+                let rank = crate::build::lore_rank(increases_at, out.level() as u32);
+                match out.build.lores.iter_mut().find(|l| l.name == *lore) {
+                    Some(l) => l.rank = l.rank.max(rank),
+                    None => out.build.lores.push(Lore {
+                        name: lore.clone(),
+                        source: name.to_string(),
+                        rank,
+                        increases: 0,
+                    }),
+                }
+            }
+            Effect::GrantFeat { feat, .. } if !held(out, data, feat) => lay(out, dm, data, feat),
+            Effect::GrantFeat { .. } => {}
+            other => out.build.effects.push(Sourced {
+                effect: other.clone(),
+                source: name.to_string(),
+            }),
+        }
+    }
 }
 
 /// A copy of the state with the abilities' effects laid over it.
@@ -131,24 +165,7 @@ pub(crate) fn overlay(state: &Pf2eState, data: &RulesData, effects: &AbilityEffe
         if data.skill(id).is_some() {
             dm.trained.push(id.to_string());
         }
-        let Some((name, feat)) = feat_effects(data, id) else {
-            continue;
-        };
-        for effect in feat.iter().filter(|e| sort_effect(e).is_ok()) {
-            match effect {
-                // Fixed training is "at least trained", never a second
-                // grant that would earn a replacement pick.
-                Effect::GrantSkills { skills, .. } => dm
-                    .trained
-                    .extend(skills.iter().filter(|s| !state.is_trained(s)).cloned()),
-                Effect::GrantLore { name: lore } => {
-                    if !out.lores.iter().any(|(l, _)| l == lore) {
-                        out.lores.push((lore.clone(), name.to_string()));
-                    }
-                }
-                other => out.effects.push(other.clone()),
-            }
-        }
+        lay(&mut out, &mut dm, data, id);
     }
     out.dm = dm;
     out
@@ -216,7 +233,7 @@ fn grant_options(data: &RulesData) -> Vec<GrantOption> {
             &f.name,
             format!("Class feat · {class} · level {}", f.level),
             text,
-            &[],
+            &f.effects,
         ));
     }
     for f in &data.ancestry_feats {

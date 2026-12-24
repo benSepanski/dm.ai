@@ -7,6 +7,7 @@ export function Checklist({
   onJump,
   pendingCount = 0,
   completionAction = "finalize",
+  carried = false,
 }: {
   entries: ChecklistEntry[];
   onJump: (entry: ChecklistEntry) => void;
@@ -14,6 +15,9 @@ export function Checklist({
    * finalize" while any exist, and the banner must not claim it is. */
   pendingCount?: number;
   completionAction?: string;
+  /** The playable build already had whatever is listed, so none of it holds
+   * up this correction. */
+  carried?: boolean;
 }) {
   if (entries.length === 0) {
     return (
@@ -30,6 +34,11 @@ export function Checklist({
   const incomplete = entries.filter((e) => e.severity === 'incomplete');
   return (
     <div className="checklist" data-testid="checklist">
+      {carried && (
+        <p className="checklist-carried">
+          Your playable character already has these, so you can still {completionAction}.
+        </p>
+      )}
       {illegal.length > 0 && (
         <section>
           <h3 className="checklist-heading illegal">Against the rules</h3>

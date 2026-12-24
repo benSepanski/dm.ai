@@ -1,12 +1,12 @@
 {
   "claims_full_breadth": true,
-  "generated": "2026-09-05",
+  "generated": "2026-12-23",
   "missing_from_data": {
     "ancestries": {
       "count": 0,
       "names": []
     },
-    "ancestry_feats_l1": {
+    "ancestry_feats": {
       "count": 0,
       "names": []
     },
@@ -18,7 +18,7 @@
       "count": 0,
       "names": []
     },
-    "fighter_feats_l1": {
+    "fighter_feats": {
       "count": 0,
       "names": []
     },
@@ -26,7 +26,7 @@
       "count": 0,
       "names": []
     },
-    "general_feats_l1": {
+    "general_feats": {
       "count": 0,
       "names": []
     },
@@ -38,7 +38,7 @@
       "count": 0,
       "names": []
     },
-    "skill_feats_l1": {
+    "skill_feats": {
       "count": 0,
       "names": []
     },
@@ -48,8 +48,16 @@
     }
   },
   "overrides_used": [
+    "feat.ancestry.elf.tree-climber",
+    "feat.ancestry.gnome.fey-world-adept",
     "feat.ancestry.gnome.fey-world-magic",
+    "feat.ancestry.halfling.irrepressible",
     "feat.ancestry.orc.tusks",
+    "feat.class.fighter.dueling-dance",
+    "feat.class.fighter.guardians-deflection",
+    "feat.class.fighter.improved-twin-riposte",
+    "feat.class.fighter.ricochet-stance",
+    "feat.class.fighter.twinned-defense",
     "feat.class.wizard.cantrip-expansion",
     "feat.class.wizard.conceal-spell",
     "feat.class.wizard.energy-ablation",
@@ -996,7 +1004,7 @@
         "attacks",
         "defenses"
       ],
-      "file_hash": "8090ed1d450f3b12b7cf0ca73cf3c671fc71cd28fe0e13addf6bab6ffc463b43",
+      "file_hash": "cb390b0c44c8e9ffc1af40c02b299397fbfcbb0d5075dd2d7da2b640f4da925c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1012,7 +1020,7 @@
         "attacks",
         "defenses"
       ],
-      "file_hash": "b47ef30d356052d1ce4456635d9b5e78741cd0d2241faddf30fb06d04002e543",
+      "file_hash": "f8a7eb92d76292ddc1f3adb08b33e2ae841917f2f4b4e58dc04dfb5ce0172b1d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1023,9 +1031,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "a87fd13758de2e990162d449ae7ec2c2e6bcb1baa61c20c3e1129b774c3bd362",
+      "file_hash": "503a29cc350f698235f75ce2de6ba3501a613be02a498d777e5b828387a44979",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1036,9 +1046,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d17d51ce9d4d17cd6240bde288a6878e268ad58f3f1f778c85f30d7a59d045a2",
+      "file_hash": "2802548a24c0b44ff22ec5654b3cdb24d78d3d26d8a9aac376b5b11267477f3a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.aiuvarin.inspire-imitation": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1bc8efcec7e72bee6804fec5377a9ec646ffd52d8eed0739e01597d6b5f78d03",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.aiuvarin.supernatural-charm": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "8ed3a64f4f16b0dd934f250565c1d48a54c9779ddd8de95d192ebf225d1eb196",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1049,7 +1091,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "436d766aee53ffb7c9a17ab8635cd6bc65761932e3c1e4e0bd113adefe1a8a8c",
       "mismatches": [],
@@ -1062,9 +1106,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "6d8b23df897dcc6dafe453db84fe1f8f27a46b2c5aa759955fdce313e3658f0c",
+      "file_hash": "69ca379f0e7540ee6c16beb0749ada5792cdcac45cff698eecd59fc3b7792544",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.boulder-roll": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "91f29f458ca7f0cb7cce81c2bca3cdeb57d5a5b4bf4c6c0ad24c638976e6a425",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.defy-the-darkness": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "27da1ce2375915cdf69ddf702ee0afc6d60d4f458d56269624b3468949b495bc",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1075,7 +1151,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "e9c93140d3a28b45a474487dee2c45c37e8ec697cd8384caf673f091a84ae5b9",
       "mismatches": [],
@@ -1088,9 +1166,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "835738c7e752d3761de5d693d5e9cb6144ed9bb0c4f48ce011315cb51ec17d97",
+      "file_hash": "7b6cad66f032a394f3b9bb34aae2824cdb7b12b98b8e5d9bf7fdd7e6a765c436",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.dwarven-reinforcement": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "63ed3b78d20a3ea9bdad18cd59dedb937d0f5a097239c242e7c9308a4069c145",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1101,9 +1196,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "3bae9eb597a245ba4de0899b712a9cf52a38795c1cf7cc0f25d702b732871b80",
+      "file_hash": "837d318748dd98f1b6af50a3741174583c08812010ae8af454b896f30d6a20d4",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.echoes-in-stone": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "960b8e3280b7047edb9660d50e43e992273809deba9fcbbee0666db444ec994f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.march-the-mines": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "27f707c790549194b5962fce7a1cfd47a5a5f40262810e8595d178cde394ba3c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1114,9 +1241,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "459030808b70333dcee0cc8010a171997884fe99254f113821572577023bab79",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.mountains-stoutness": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "02d168d699caa2fa65ef7e86da24766533595aeed5dfee8151a8f90d5cd434f8",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1127,9 +1271,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "b68053bac897b6acd99c76c2c818a84337d16f130382af32c1281728c348cf04",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.stone-bones": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "bd55de358f20cdf97dfc6bcb987fb5dabc7e3a6641991ca4dc1731c0c25e9a2e",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1140,9 +1301,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "5de6decf13e37f28e8be20a92abcf7e0ba4c3510cf0cd709ff535c2963e8b75f",
+      "file_hash": "d2549c9733c26ed1f863beba1a9758fa176f4d8432f0e18a2ccdbf1ab6f68d28",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.stonewalker": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0b2cf6886e829d5813e63a3cea49a9aec4542fd6f2139193112415194246145f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.stonewall": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7c5a9d61a4a75d8452decb0a4d85e4835421144deb75b8321c28259e0792a741",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.dwarf.telluric-power": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "a8a00e567083142fdce9e420c3a1f3219d2efe5c237de13cbd8d0db0f7fdf8a4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1153,9 +1361,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "148044abcb66e2f91b5b943b1e07bd42226fbeed5e15109ad1d676175826d24c",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.ageless-patience": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "d5a1cdba93632d43df19e75fe7052fb0a203e7b8203b06707df1a2dda55262bf",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1166,9 +1391,61 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "3ce6ac6b6d2aa4049522d013486b58814e3fa7b6327ca06a2caaa9499d300822",
+      "file_hash": "25bf9c6907f8f672e7ae94cd8bf9d9efa18feede55ad43741307a4ca48a5430b",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The skill is chosen again each day during preparations, so it is decided in play and stays text.",
+        "state_hash": "3b8b2d0459adcd363ee6a1cdbd4f1d2c64e2b06e195a76400e0b05e51b3a1c28"
+      }
+    },
+    "feat.ancestry.elf.ancestral-suspicion": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "fd1ab1b86cd577793d96e45cd03935d9cc07ffc544cf07b5ad33f74276327544",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.avenge-ally": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7466c5467eed68ae19e81a36d6af8cea9d8171f0d764af6b7561665935da7b68",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.elf-step": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "dc4f8c111d11df6b83e7e92a62525867184b81cab6906cffbfd2c6cb31a320f2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1179,9 +1456,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d207efbb3cc701462c16e1861d00cfecb5c1c1e04ce33b49736ca13bd7e27627",
+      "file_hash": "b48c53d556728e69ec84489a117a0d905583c15f3bf723255fc0e4665e6241d1",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1192,12 +1471,34 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "bb58c5a0ddd2fa3bd51d3e1d6c3db1232ac7e4061541313b526fc47266c22762",
+      "file_hash": "13f93101cb3da2d9318d0ed63b3f9da3bf55e982b664adfaefefc6ec7fa6b968",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
+    },
+    "feat.ancestry.elf.expert-longevity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "bfc372e89f796a83f21433246c89f16018ab84e0f1c2c9fb88ed75705d2802a5",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The skill is chosen again each day during preparations, so it is decided in play and stays text.",
+        "state_hash": "3dc5e61783743754536755cef7d96e3a30b0faa48eaae14fbea4c3cd6f90d89d"
+      }
     },
     "feat.ancestry.elf.forlorn": {
       "fields_checked": [
@@ -1205,12 +1506,49 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "5b9eb6a36b91d6eaa9e8cc2104f1ebf240d7491e186248cc25c0bed72d110190",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
+    },
+    "feat.ancestry.elf.magic-rider": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "4656501278b9078f2ea1766c9aa717dc3c44bbff2606c783cc181ef321815b77",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.martial-experience": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "13130d2173281c349c1f0b7c8c91951e727e31fe13c27291a1a96dc32ca4abdc",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "Only a character untrained in some weapon gains anything. The only class that reaches level 5 is already trained in all of them.",
+        "state_hash": "aee56bd5996647bbd919d78984562b77026f1c8e1d1c47e2c961fad71c91d2d0"
+      }
     },
     "feat.ancestry.elf.nimble-elf": {
       "fields_checked": [
@@ -1218,7 +1556,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "0865905d05d6aa83a250c1e7967246f7df3ddfc5dd70c7d54a262158dce5be61",
       "mismatches": [],
@@ -1231,9 +1571,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "2235ede5fe46c83b1f6c9394298e0243c2d19c04a27b364de5d138169a586b9b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.tree-climber": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "412939876b42a75fba87ac11371406774bd172d85c50a3fe4573e9fe6183adfd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.elf.universal-longevity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "915989c6c4a46dfc709a9996f02e578066b0c5299f4f13419f3ec7915718f186",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1244,9 +1616,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "5aeb475db98714d594dd93f61d38862fdc8ee9ecfb0fd783d112b1a7e5524dc2",
+      "file_hash": "434d06717a40cb57f54e961c9afff65660396f5db6ac7b94711f0835fa008cbf",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1257,12 +1631,19 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "be2d55522b0b07d6d2ba0449d84d348e76166d0a75d8d43f53f1be401a837375",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "It gives a familiar. The app has no familiars, and the source models one through its Pet feat.",
+        "state_hash": "d08c43d5ebb52b6f62d2945cbfd35a25668fe6adc7444d2b255b33817369d976"
+      }
     },
     "feat.ancestry.gnome.animal-elocutionist": {
       "fields_checked": [
@@ -1270,9 +1651,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "190cd659fc54f5c981dced102e527a795594e7b59749354a0e4a46971a978f4b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.cautious-curiosity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "3b5e6297ec78538d08feb3855cc7b9cde26d598d1d34b50c14ac0802c89ff15e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.energized-font": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "f19cf66209f073e097d910ef6af6e9b02c928a8b233dbb65633ca2edbdd9fb34",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1283,9 +1696,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "153e59e9364165de58aa53244d5f698dace24413401cbd865e50c5462eb9885d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.fey-world-adept": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "4467f9e956252e86299e0c4caa1684b8b19b1991907c3f0e15c72a7df60f3278",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1296,7 +1726,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "667e5c2b34c2bc9f71e18ec347ae264255e357b4f13667f91e1805ad343439bb",
       "mismatches": [],
@@ -1309,9 +1741,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "f19c5fa65a13733d3c76aa23a48d52f8911dbc3bcf5ff1f2b5660f00ee4b836b",
+      "file_hash": "b83c773abd605f9ff5b5ff52d31aaa9d0ce8dc6f65db2bc8c9f0f39156b6ff6d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1322,9 +1756,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "76195784f66dc28c21233b57166388466ebf9fdf477759ee031387ef34a6633a",
+      "file_hash": "6251e3e313f8e92bd15c34395f2efb54ca1b2b9920cde8637443d61c2b2fda9f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1335,9 +1771,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "6748870ecf70e95da27ffe8a6bac026ac03f489dc5af10bf3bad971383f18d40",
+      "file_hash": "818e3f71be8e26298ab9661fd6e83d3c40267e0a2d7044ab1bd75963448161d2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.instinctive-obfuscation": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "dbdad8d69e2feb8c562e4f64867398e8486fbd9474d418de9c754a9ddd8166fb",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.life-leap": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "8f83338d46afcb580ecd18790595160ffac742305371dece91fb9af0e793fab7",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.project-persona": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "14668d241bbfd1c14ad70c84ff40ec58e3c60eb2bf59a2268e62970c40bfb820",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1348,9 +1831,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "69ff368962791656f1bbdea5389ff5acf15ffb1e2bb56250f05d0aac2f3a2f2c",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.gnome.vivacious-conduit": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "d979dace17801b39949993b615f101004e633ae0398e36ad85e72f142ff6f8b3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1361,9 +1861,31 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "ec221df0833650cdfd3f57fa9be148876a45ef6911e4c7d943f589723aba3903",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "Applies only to fire damage from spells and alchemical items, which the sheet does not calculate.",
+        "state_hash": "51b769f005a2226bb27439bff3346cdf38eea888a9640db3283333f3571babdb"
+      }
+    },
+    "feat.ancestry.goblin.cave-climber": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7332a2883f0fdb3051e3573a15f968297f6562a9943aff149ceb29cc477bbce2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1374,9 +1896,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "3ef9a169f2232bc7717911b6a7bb3012dbd701866a60e64135c4e40f850d3adb",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.cling": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "18f1a0957d182d0903378defb581dad1107c4373328976a0d7728d8da8164882",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1387,9 +1926,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "17e5bbb35d81c0a872ad3404ca971933cb969fe9b013a37638191b372ce11514",
+      "file_hash": "3f021850660169888b4d619d794eeb30fbacd79c52a5e9353dcadd78ea0457dd",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1400,7 +1941,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "52e5da04dbde42fec096eba9c893dc3e4bdc63c114fe3793eb557ac7aedcd551",
       "mismatches": [],
@@ -1413,9 +1956,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "feddc0f2f352f2bef03787942e6980b5d1fb4c702fad0f54b49912ef31757609",
+      "file_hash": "f464c3ae97e153dbab46a6d38b9af2975f5d4b215135187f5079d97b58340a39",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1426,12 +1971,19 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "95ebd49f50601b704910a51405cfdbca02c9f18b92694f71f7220a717abd641a",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "No weapon with the goblin trait ships, so there is nothing it could change.",
+        "state_hash": "5198da97f1e990c3de85fce63caac76b7c6b9e5240104207bc267cee4a3e45f3"
+      }
     },
     "feat.ancestry.goblin.junk-tinker": {
       "fields_checked": [
@@ -1439,9 +1991,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "22181fd2c2c0bd67dfb98d21118463e190fbff65eadc258ad5f406e97a660113",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.kneecap": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0b621850d86afa298fc4cf8249c7bcdde38f7456cffb25540fac318a9a6e750d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.loud-singer": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "6d004e34360c3693fec787f867b439b98e3bcb5a7cac783f28b86c875fe8453d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.reckless-abandon": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "4364ac2bc509ade5b01e2cebff78d3b1db861b8d4d0fc2cf1223d7865855785e",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1452,9 +2051,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "4b608915c00c71f27dcff5cd9236f6312e0447776a2aae84abe4c8532942170f",
+      "file_hash": "6a263ef06a5e5d8e420549abbd7a9c6247c0899f1f24b558cfcff54fea172e20",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.skittering-scuttle": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "3b766557aaf5876676133582d04b93fa696d31e8d46b7c3f2bd87d369a6f31a0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.vandal": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "6b9333928fd66b2ff30ba177c69704347911906d13f0a13bd54768e97556e674",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1465,9 +2096,71 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "3bab1e17c6bcf323eb9f165ea7d9f92f33e98031b0b7ac4eb088803f89a462a5",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.goblin.very-very-sneaky": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "2e9aa2e5134779b87b72fd9a0d5489d8d297e6cbeac140cbb681bc2d66259d21",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.ceaseless-shadows": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c3ed6211ed11617e95876e75bbcadfce258fcd6e7d07c20bc3e1473fbe3efdcf",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.cultural-adaptability": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7fbcf22f6333c0479e91b9264d0cac23c917abc868b56094dcbb66fd114f244a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.dance-underfoot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "b7c73db96190ce437f76244b8f87eb8df23c67e00aec1b0256d6381a44c40b4e",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1478,7 +2171,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "40b006286ea839328be96b4aa9aac92bc489e63b83e1d7fe6b6c7c31e165d68a",
       "mismatches": [],
@@ -1491,9 +2186,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "5fa9ccaec554da7ba1aaad1320871732a6832178ecfa673d9362cfc8fc6071b1",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.guiding-luck": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "cb3d9a029f90f7384c10c122264f4b5539d38d03af76130b714ca735f17468b7",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1504,9 +2216,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "6e03073e7ea201b5abf09e25c3988bb6d922d900948cfb4ac1052501c693b0b6",
+      "file_hash": "7f38ca9512f425ec7d1352089278e32aa89caaf6289c90fce57aee01cfeff610",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1517,7 +2231,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "2ad68608a37cf356fb1ab37910cb0b085301091897f53688cb8e7f13f1450e00",
       "mismatches": [],
@@ -1530,9 +2246,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "f6529feee71907e9d1b81a9169f8d65588a19e2978a84d06cac7a277393fd203",
+      "file_hash": "78532c74289b4a9f118920e9c95169117fb294cc23a6dc9bc1999fc44faa5839",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.irrepressible": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "65b5ccaa638e6242c13bc7d69caf560af61e9356dfab0d68eae75157a4ab64e2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1543,9 +2276,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "e2c869cb13194b7010e7e5adf306c6f8b2b569f4ae0233e420e0d1bfc245e2f1",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.shadow-self": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "3b8d9738248d4ef662baec5a2a0a955cdea79d56ff2af90812a7957a3c48c4d2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.step-lively": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "20569cc6411bc41fcd9975520857b3d84adad0a28b3c596422a1e5982229dfa2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1556,7 +2321,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "54049d8c61690e2c0e1d4087bd749d3747d02a6a25aaa74d41876c041fb2040b",
       "mismatches": [],
@@ -1569,9 +2336,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "168b5f84df98c129d993f64d7d43f486e9551f54bce67ec8ca4b86a845d240e2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.toppling-dance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1d7aaabf2b16e852f1e5a6c0d775513584b89752a3a1080ce21ad62148cc5f20",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1582,9 +2366,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "4434e036aa328014380ff98f7807bbcabaaa2648dd55972ee5ed826b99686cce",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.halfling.unhampered-passage": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9078f17c3424558376eacbfd4a36c7a5e4698b0ca786131fed7fb6714c20bfa6",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1595,7 +2396,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "25039164f4cd8b5fa821df60987c2e2f3f1ac80b0f7e28a621fbb2fd0703434a",
       "mismatches": [],
@@ -1608,9 +2411,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "4991d03e638f5ef677bdbda45f2434cb93d066b557868429835c2a06bea9c836",
+      "file_hash": "1c76650c7ce53be1f1cc1e0aea069a967375e28fe49319f3f04ae43ba2d895c8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.advanced-general-training": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "df4df390d84cce111ec375a813780139f38d2b5e7db8c472c0d0c1467940441d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.bounce-back": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "62ba98697242cf906aec71ee25cd5f82b870776305656bc45fb287f0abe4212b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.clever-improviser": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1fc7d78acf856da16e3aeae7ff290a7efd4768fd00fcfd10e28dd142ffc63c57",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1621,9 +2471,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "786c935b679603d079eddcd650611207127220b12f3748896617b11059dfdf65",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.cooperative-soul": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "83dbf4d07c9ce2a3a34c9a366264704ef2ec7fda67415f4b0ae7fa447c408896",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1634,9 +2501,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "101067fcdf821ad251bf09afa003b5996c56febf08026e4819f160521956a2ca",
+      "file_hash": "2497cd49474a26e823d0f2d153c6b604b01eac9d17227e49a6109c92fe50636a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.group-aid": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "b86eb56528a1f22c2c47081d24cbf083ddc4b3700d2fe1c962aa80a60047e36f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.hardy-traveler": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "fb04b36c3adc9939edb709703a2ff6ababbaca23d2f8ca4e51b8ffc1cdb71ea5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1647,9 +2546,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "1bf01043cca4d36153f8909bc9749727f99dd4aa26c90bb47224ef75b2be3db5",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.heroic-presence": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c285951ea505a4edbb473e982d8c3125f1212903cb337fc66e7c6ea8580a0c0f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.incredible-improvisation": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "891876e3494c5d025c5d22d3fc9cbe0409c5763bd07ce9213799c488845c0f81",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1660,7 +2591,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "7d828964c8fb15f0e104058f608aa95e5cff3e44f8b1708c1db88df3a822002f",
       "mismatches": [],
@@ -1673,9 +2606,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "8b7df4fe514bff5c15f47e70905522688aced02a98b2c1ea93283137fdab5702",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.sense-allies": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "fad138a44ee23588719b10733a96a357f1e54af4a22dc7b5cb06dd09eda10ce3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.human.stubborn-persistence": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1c1acc6f8a80c1e22a298093e5570617702729aa8c6c4cce2e687a228ee7f8d6",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1686,9 +2651,86 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "42abd5418c2f54933815fb38e99825532297bd8639074330e05a3d24cca47d61",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.anchoring-roots": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "51a4dfbdcc432fb5b56247311502cc95c9b1679b0bd56ced63d538b4a047d210",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.bark-and-tendril": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9d8eda93e5cca8790740fce1901cb8663ff811f48f046bc8e038eb3b1791fccc",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.call-of-the-green-man": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "635146a270296770cb7f5cf376c8e33a370495765846976b4760e8a24aece01f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.cloak-of-poison": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0d82a34aa8e906bb7b6cdbe99e369b7a36f03cc91c8cf25e75d155c7a12d0bf0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.flourish-and-ruin": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9a606a14800e6323856580c1a50e5c361fbf05242f13722e4582a3fed8eeb59b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1699,9 +2741,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "1da6861ea5274b65d4a119ea9f6e7dda7c6d4a9355d78924752077724f63dbf1",
+      "file_hash": "29caadb3a161597ae71812c4e72682746e04ca698506fd648025ea3db3bada45",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1712,9 +2756,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "7c20a0d52763e5118de4fb3fc0a8319924c3d6bf3749b02cbf54012173ad6761",
+      "file_hash": "771ad719ea820ac729bc2a3bbfd9028e2a7dc13518726d96cb27656bd3ca5986",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.leshy-glide": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "637c2c492522b72a66f27f83f80beb653e9734cca53863d70932981ebc0f2e44",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1725,9 +2786,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "58df64244bcf4d42456c887db6fedabe39fd4844f4ea86249372dd2302f4dfa5",
+      "file_hash": "c09c590d7d19180de8f35da29aa14957cd71eaa2534a11c4361b762284a230a5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1738,9 +2801,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "499e1747084c346fd640a14ad3750b9371e0db85d4f7d9150a676780af906bf9",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.lucky-keepsake": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7e1cfb0336022f1229bd2e89039062a7ecc88c0baa0d316f928b6299a7f7520e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.regrowth": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "80c9e5dbd1d9481b4cf6c4adaa612ddd831fe8801adeeb8262af270ad9f7bf9f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.ritual-reversion": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "2918d91a6400544b306182850d81d24da2f728bd2ba765dd79eb1a64782f3d00",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1751,12 +2861,19 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "7a28457eb96ef1befa48258bc160605871725890647c9e1e3f1b383790367633",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The attack is calculated. What remains is the critical specialization a level 5 leshy adds on a critical hit, which is decided in play.",
+        "state_hash": "5b997340d0e4c963409cb42352f5a2aeac1ab022b07a0a62a8285cf42ff55a4e"
+      }
     },
     "feat.ancestry.leshy.shadow-of-the-wilds": {
       "fields_checked": [
@@ -1764,9 +2881,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "21e9b462db5659cbee754f6ee291813e51e6f5d69bed17a4256db4ff7e38adc3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.solar-rejuvenation": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "5851e2f7d4781754541a65308574329c6f6432a824a818d2d1b27d9692282b06",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.speak-with-kindred": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c838fbfd3dbd8748964597d9c4f45261b29eedcda5e98908399863d90adbd7ed",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.leshy.thorned-seedpod": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "a00281f1e36df1cbeba68bd54cdcbdfc941b29c2d592536388fb592ee62c661b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1777,9 +2941,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "6c3bf8c5f0652dbde4a12dc67108598a5cb00e5f9108ba178fae77f15d96f444",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.athletic-might": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "a4af4a8e59aeb36121493067aac94625ec690b1f947b76d3b8f46f3b611e993e",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1790,9 +2971,61 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "60e8104054282daa83e3d28bd196e2df7ee5865ae673d711113e1a96f507115c",
+      "file_hash": "ae4133edf9e88080f504c825ef9a83255b952e7171cc6664c634b39241989993",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.bloody-blows": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1858cc2ef6cf9880d5634be33b5c41685952e1a23fa7ebf0039ca8f8d974b0e0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.defy-death": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "6fda5bb20c83d77670cdbf82dfaa1663cff5365835ab41440fcafc08dca81de8",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: the recovery check DC.",
+        "state_hash": "1b415d3a250adf0e3547f844a8a72d64799f73b5086addbf7068be15cdfa85b1"
+      }
+    },
+    "feat.ancestry.orc.ferocious-beasts": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "dd2e4e6dec606cbb6168c216e57efcf2ee23348855a6ffeb4a9526cf54d775a1",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1803,9 +3036,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "7642be498cd0260aca087b7a449f769dc8f036744054719a4638fe8db445f0b1",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.incredible-ferocity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0b7b5ba523fb4b279fd09d3772bd80766f77ed88270d3ee0055bb069594fa436",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1816,7 +3066,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "304b1734d16d88078f3172e3a6cf44879b1bddf2914c6a1a58e568fe0322ac65",
       "mismatches": [],
@@ -1829,7 +3081,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "090826b9627aba24522561f3932c16d58da093b0a2be4246380c56c8d7118c8a",
       "mismatches": [],
@@ -1842,9 +3096,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "9551e609f66fdd97a024f3a1c516c54433fba9ba5e89a9322d5caaf8e0be4495",
+      "file_hash": "9cfeeb1bb0035cabe87f80de5e1ccd3b7971003b66159fa5b22ce2851fd0c960",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1855,7 +3111,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "2a8810d9f33f2649986b050e5f0a34e9c10cd1d869bb736efc7b0620de983e00",
       "mismatches": [],
@@ -1868,9 +3126,71 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "ca217286b60cd5ddef664e540265582b8bb30f2d2a7350641d715197aff52586",
+      "file_hash": "9551a6d0dc77d5679b58e6eec1d3d0aeb66a9225f1672dfeb76276b809e18543",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.pervasive-superstition": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "774785ff186b1bdbf92cdcc58cf2758f5d76db075ce8b69d68a0936ff71bf923",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.rampaging-ferocity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c5e97e7412994c06f8916816feefb97ad871f0deed85757b5964ea5397641c70",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.scar-thick-skin": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "71565e63f7cf6521c8f37859ace729850ac9efc08667e3abd186e5aba3071861",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.spell-devourer": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "a34748cbd5dd3f1faa2f59d20cedcaa304031002c7fe1cd2b912e4f35f01d8d3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1881,9 +3201,43 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "de8d3ffbfba7695c4ea72d52281cc01deb47794c067a82e8a87f2e31db8556a0",
+      "file_hash": "ce9047dd690ab2f7d79703d0fa56d688c148bb95462c0828ed6bdee360dfca1b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.ancestry.orc.undying-ferocity": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "480c78fa8784c006a63c0a0baba09d8b2a3ddeb4f2ba25023c39ffd9a669adef",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.advantageous-assault": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "219aa26b22ebed2216d74f5ce39e50777c105db37cfad9018f4696f0b99cd1af",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1895,10 +3249,136 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
-      "file_hash": "66ba8f8d3fd53848f4884acbe4ccc54eccd3cdda1dcc921ccbc3f2e27a868b04",
+      "file_hash": "13896ca1a232c5121c4739e1e193dde438aabcbf9d1b1facb62a9d28405aac08",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.agile-grace": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "2b7a9e81d7c7c849d4de702952a56ef81af96e3de637983acf86842a71307634",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: the multiple attack penalty.",
+        "state_hash": "93ecc14a8e8a4649e8f1649e404820cff8f608c657338b3f8daa141ed2dedddb"
+      }
+    },
+    "feat.class.fighter.assisting-shot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "a828d7e72d7b27c2749a0282baed867ff498ffe3ae5935071f4e6eaf4b72e993",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.barreling-charge": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "0204dcbae7da537a5e34468d74475b8259e38be86537ae192645f697395f0cba",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.blade-brake": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "de049728d33608cafe7f70612ddbb1caade372b7d5723b1030e92b252562ae4e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.blind-fight": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "25ffe615a30e84e1b879ef6bfeab84e5c861eb2613879b0fc42527c7c6d8c47e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.boundless-reprisals": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "5a244858e277a1c9ea8c0333eca3b0676cfba4ed7400be8cad49b28810226bdd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.brutal-finish": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "80e746605402a98cce50d29895fb068d58417e6c3ce569a8d91a0bdbc64d3305",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1910,10 +3390,29 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "e2a7caece0222e0ad35b86a0a1546596301e1f177fbbf802b3cbfafe96ecb491",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.certain-strike": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "1a586352101c197059cacd3d9927a9f7f0df5c981a9378e60064d12362a6f436",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1925,6 +3424,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -1940,10 +3441,216 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
-      "file_hash": "633ab4728782c5fdc1fdc93822f5270773a3d05e4894752d60045e7e46129ccc",
+      "file_hash": "35bd298113a2d732bf831b976f673628109f84a206cd5d96d412ee836fa023e2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.crashing-slam": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "084aef766fb9fd79fe227e4fbf45694966e8fc0abeba9d304b3205d92b73f606",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.cut-from-the-air": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "daaa15824c63846ee647ae2bdf34b0e8e8dff5deda1aa0dc3b94783976ae9176",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.dashing-strike": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "9c171d85839e49e517a1f5597aedb85f4b513f29fe9694fd36e56a6900d33fbd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.dazing-blow": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "2467d1e5be5c01e44b7286fcd9722e552d52613449b741d651bd6305a0f20c93",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.debilitating-shot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "36416766bd8ec753bd457460cc6a111d77f7b2fbe8ba3f2f8deaecdeb603ee3d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.desperate-finisher": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "b9875dd3dbb199c08a0b95990bee7a26efeee32774fbb16ce28e1121c9d41b3a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.determination": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "0279030ac017f68d3b7e2dec074d9b7f8b700e7cc04e50e10072ea8fa95e5ad7",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.disarming-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "c18d614d2d19f34ab40d247df3d490b649a4b67fdc117c00c9d709ec31c7ee38",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.disarming-twist": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "50129f8c531a81eb31e9858059e460b0c38ddb01b730bf3677a33c936b4a1fe2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.disorienting-opening": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "8b9a0f7dbc94a6b0be81d1133ad5de6af88010ab98d57c16e2579bf86b7e46a3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.disruptive-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "ea2db9395bf1f0f79b304115044f2d8c59205877b5faf8dd61c92488b29c38da",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.double-shot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "28c8b61141ada8c03b6d4ef4b4137e04ded4a6a96c0cea5f14fa50f490a66c7c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1955,10 +3662,46 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "908c6fc866e9bbed4b3dd480b56fc42e6395eec6e3c1865234dbaff8c6bc0341",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.dual-handed-assault": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "ea87d8bfea2024c2017698fa6fa2456f6d1906ab3d8daa05ae3f90243bc7356a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.dueling-dance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "8c90bba1b7e124d3ccf11c22162e90b8d40c59432d6f125998df95b9a405f116",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1970,10 +3713,29 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "f8d977ee291b6f8ec35c2bad6c1cf2d87960726e6c7b8dcb07bb48620c14a001",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.dueling-riposte": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "1584ed09c31b60c8535548ac8b5324fe3167e399c21dd21334138df5a2f5808c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1985,10 +3747,250 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "fd47a587fbd60a1fab4d29e8151239d9d522498d89b50e1cac8efbe316774697",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.fearsome-brute": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "37ce773d793bd547f20722b08f18e041e37afd1abd7bbae63ebdb8b15248d187",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.felling-strike": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "0ad8349915004a86eb885cb0b10b377e94ebca795617f3baf49ee5be9ad06153",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.flinging-charge": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "e0f4c17af215dfb713976ab5432ab21a0f460e2886d778c3f9a2cc9243c24bdd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.flinging-shove": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "28be4dbe893babab91551c96ff45513c6a7c0383b634146a04d61457ec3fedf3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.furious-focus": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "870b0d99d733200049771f1cf9053ff14ab33952df4edc1417b3d7bc0dbc62a5",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.graceful-poise": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "7e5e804b65da2c9b6e6a2da753c752e5ef2d0519b0aec68061b44d5abab8395a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.guardians-deflection": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "aa5f4778f6bc458d37af4dd1fda27cdca1efb12f407a649f92876721f78ff2e8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.guiding-finish": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "64e5ad440df527c80784e17e71f049a30e2e3b0ab9cd1c062e72e80977ffa5be",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.guiding-riposte": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "45573f98c77cefa23ae35e309dca97666fdcecbecd78c32e1721677e9c28620e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.impossible-volley": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "6338241b3b8163f06da4925c2149a08e3bdadd189e1d6694e66a57601b310e96",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.improved-dueling-riposte": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "58ce3499343ee20fad5365e764a7b488c733778a6e436f5abfd5d6ed990db593",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.improved-twin-riposte": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "9c8a6dd63b33f43762f3fa37894d23b4bb77641a6415a83c4da17ee38526320f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.incredible-aim": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "12c5437fa3e5f7171ba7c991e0dba03ea842b5a72250351b10b93beeeb650a25",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.incredible-ricochet": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "d97ee1d80a721cd3fed226ae60a08d1998f06d4390f68bbdae6145a20580c78c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2000,10 +4002,29 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "cef9c2a8b1289d2e96bceff0068790811fcc1c9a8f2068423542a6f77ba8a59f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.lightning-swap": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "26bb93002efd167a82532415ecc585157e3079aa910f539546200ef6179e791b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2015,10 +4036,170 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
-      "file_hash": "ef8d85aa34af331bf888bf9d2220451fe9dc33910f280e6d0f54d6447ebfe0ce",
+      "file_hash": "a8f05a442cb24806765fa1d1a41eaf838b1733dd58c2b31b19bb92979e2e1d08",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.lunging-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "b3500326b7ffc61330c40f1c245a1a8365c49e77f18a26cf56c463b3ce90986c",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.master-of-many-styles": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "39c37968be45761fdc160362d47370c691c7385f0fe34c89ca0fa18cf65d72fa",
+      "mismatches": [
+        "prerequisites"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The source record serves two classes and lists each one's own prerequisite. Ours names the Fighter's, Opening Stance.",
+        "state_hash": "4783895fb818be344ba1e56359d3a09c501892959d69830dcfcbf8d67b5a1f60"
+      }
+    },
+    "feat.class.fighter.mirror-shield": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "bac98b865100b1411b5af5121a328acbd0d23f2d57b2f01651799059d508df38",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.mobile-shot-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "7aff9c0e59a2e330539813e55ba200cde5b74aa358972836316d14839af86383",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.multishot-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "cfaf29a71089b5580c584e4cdc2f330b96ccd87d79d8340cdfc2db75f7cfb875",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.opening-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "5943c89b6b2bdb6182df3a04e7c6ef75aa3e8b0382b86b07e4271dd5981ea3b3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.overwhelming-blow": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "59313d5f90718ea098206a47957bd1ba5d60d99c40680ed6832e8d3e6b15b0f7",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.paragons-guard": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "af5a70e7dcf5e6da948987318ce956baa06b3072249d05b2f08037b1d276a4b2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.parting-shot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "d8896e96132cdb7e180307bfdcc40e3d390d37085062443cd4beda123f03c359",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2030,10 +4211,80 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "0c5544c5e65397f62869c3a4ec038b535d96bc14f2d9f6b795f9b50c6ee13e9a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.positioning-assault": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "cd8147029dc85a0c0ca721ecad99e6891ad0dac677e8340aa9fa3acbe75d39e0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.powerful-shove": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "5867bc177a9b916e9178748b515b3446cac996502d1d23354cd352ca3c0e99f8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.quick-reversal": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "c009e01c32b44902c0f43ee682c519d473769dacfc6659a1651ea5ce75738309",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.quick-shield-block": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "3825ebacf1e0384eeace6759e09905cb20d07eca214dbc4cbe64c5fc0d7ad343",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2045,10 +4296,216 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "c52a1e93f33c7791e5fa6692e644f649e1460f11d96aed89fc7c7a4377ca1df0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.rebounding-toss": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "b8b35c34f79eba86a26424e967d6085f3495eddcfbcfe0867b24db196fdffabd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.reflexive-shield": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "69e919f682a4403c9f42abdcf39a276e3055ca84c3ba4096cf9753bee4c7b28e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.resounding-bravery": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "a792b30929d3577469ed7165598fb0d5d8cd6cc5d510d64d268619e160f7ade5",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.revealing-stab": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "8aa7964bf82b612b270529c1909c6980b2a087f1413ebbfde90d6e19512ab841",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.ricochet-stance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "753bba95dceaba2ddbf0d53e59de9d3f2821be6abaed7ba471948f5f349d8fff",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.savage-critical": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "9d122857aed49673c2a574f70a4730c5fad32844615779c5a5a2dbec6ec05bfb",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.shatter-defenses": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "6342dfb78cbcc8ab096496654735c178b4a4a2358bd400824585eb8faf61f4eb",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.shield-warden": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "da66ad4e205f04a18aeff0f637cafd6b42695fc28ed77f930347d5403a90ff60",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.shielded-stride": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "ee987f65ec92a68efdb23cb19663243d198bcc45f131b298c2c785460172742d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.slam-down": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "ce61e75d06be7ae7d1908d20df0ba913b2a5b32a7c95683cb6f9886f8290b7bc",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.sleek-reposition": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "cf469f365ef0216a16e2daac4a71f38d82c8728e96174fdeba50c8fb0064685a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.smash-from-the-air": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "a8bc1849ebdcf9392354f56fb930f034e7c1cd3721865b60ebc84942dd71f1a8",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2060,6 +4517,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -2075,10 +4534,165 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
       "file_hash": "b846008e8a8d6104dd26a2286ffe652214f02b3a47e18b54a850b5e292e9b37c",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.sudden-leap": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "282156079d4a9ec0447756ec8c57294a0d1491e6d9dd0be4141cb584473979dc",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.swipe": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "c3ac6c049b030cf53be295bfd4b68a73ef20af58ef61ae22c953d21f1791d1fd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.tactical-reflexes": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "2172e8da393bb0ae327247630fb8e6fcac0d424952bd5a6ab2a614bdd645df77",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.triple-shot": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "a60c0e9826e27e85e99232804aa559f1dcf667970a9e1b7ba28c61854e7c10e6",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.twin-parry": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "2d0e6f65363e9cbd517285fbcc28c47886e849bfda70276f19f5a6b7e5c62c10",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.twin-riposte": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "9bae59459eed5e078508543ad395a9fb32e30a10489fb602f58191a5fa301201",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.twinned-defense": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "a1c3494a8f34c4909d6c5ff88bc06482f9b5ea83b588a04478a3ee285de9dc38",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.two-weapon-flurry": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "09f48cfc3bcfcf8207fc0987b071d0b37b9594ab42c7b6be87660346f0486232",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.ultimate-flexibility": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "f5e8598b2434438c044751a669bb11b2682bc46f66f8b4fea35c49dc8c816e1b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2090,10 +4704,29 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
-      "file_hash": "bc66f4df59df4727c9686ee3d2d29e65d2d098b0cadb8fa837a17ce796e411f5",
+      "file_hash": "78b487761943c7dcb305ada86c33cb953b653ef733ca7141ec8a4f13d707c4f9",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.class.fighter.weapon-supremacy": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects",
+        "traits",
+        "actions"
+      ],
+      "file_hash": "c57eae2fb80fad01928b4cc57abf10366d97f981cdd75567a91ef2e20a473baf",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2105,6 +4738,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -2120,6 +4755,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -2135,6 +4772,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -2150,6 +4789,8 @@
         "level",
         "category",
         "prerequisites",
+        "repeatable",
+        "effects",
         "traits",
         "actions"
       ],
@@ -2164,9 +4805,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "aea625bc76b7425f91ba06b0edc5223f0be6dfc44257c27a689cb7b53dc53f45",
+      "file_hash": "22879cafd283a677767594c60bdda9fdb44b2424f8151c638018dc42f06a0434",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.general.ancestral-paragon": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c1eb0501136bb8a05d8bef9048227e03ec166349b8b94220007c3c175a817017",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2177,9 +4835,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d4433e93d5680afd85acf69fe755dbc336d5451c1bea56d996e2d9fe621a4cb6",
+      "file_hash": "f53cd12c00c253cf900e1490d6294748dd22b81a642e68315d59a27e3048bdef",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2190,7 +4850,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "17fe0de5445a745ec6656b9bba28d6b1c60648628a8d38d4daaf8300b0c45adf",
       "mismatches": [],
@@ -2203,9 +4865,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "c95a9c767cadca301e6989f4e622731e4d9fb65e7fec90a3a201e540ca41bb9c",
+      "file_hash": "117c5f9766e7f81c51e703b768e022f7cab6996a4ab1600f7dad74ce2e1654f5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2216,9 +4880,31 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "2746359539f69379e8195972cdad91e826bc5666c823ac37297727b024b54bc9",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: the dying value at which a character dies.",
+        "state_hash": "21556da592214ac5eec41beb87bd0afeb1d90d6a87a0f7c4e353f87ca287807c"
+      }
+    },
+    "feat.general.expeditious-search": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "4b5c1a21da81b5411e6883fabf40dd47f500ce0a8a1c3c80e351cead0106766a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2229,12 +4915,19 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "1399d30a04827722229d1a8ce1ee8a6334bc471453e8a9248639c0c83752148e",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: Hit Points regained by resting.",
+        "state_hash": "1920b687c077d6f1c3aa879c97b5305e7cdf90ecebcad9e9ea04dce99560d78f"
+      }
     },
     "feat.general.feather-step": {
       "fields_checked": [
@@ -2242,7 +4935,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "13166ac632aa5719eb120d0160cb1240708243410f9a0d9a38f962812ae7ef5d",
       "mismatches": [],
@@ -2255,7 +4950,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "0024aa3a66e3e0b73d263e61da84b4a4bddf19f8a5e305ced40dace63a2f2dfc",
       "mismatches": [],
@@ -2268,12 +4965,39 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "1afe4d0e904fe100602e1e42407c37d744f9595bc4eb13d03f2d80e5f383e12f",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: initiative, which is rolled with a skill or Perception chosen in play.",
+        "state_hash": "4ba279058a0c13757dcfdba00215e616705bd0653c7848f892b865079ae2ff95"
+      }
+    },
+    "feat.general.incredible-investiture": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "aca864ca13e9ba077e2793b460159b5af90c88e123bc55f039993c86f29ea9c1",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: the number of invested items.",
+        "state_hash": "b4fb1e70955e0b03910bda8c04621252357409b568870616b9dc95b47158a409"
+      }
     },
     "feat.general.pet": {
       "fields_checked": [
@@ -2281,9 +5005,31 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "78fd67db74853543a5f0ccb81afb31e2e0de10d9d1b57313188b756b2c3571f0",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The app has no pets or familiars. The text says what the pet can do.",
+        "state_hash": "66631c8dfc51e55d4231cdb497904871f7af03ec88953e9cee51b2c96715aafa"
+      }
+    },
+    "feat.general.prescient-consumable": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "ab2def17039c8648459540a036939fa3875cf996c497bdd363569fc6574ee26f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2294,9 +5040,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "c73bca19a1985c0ac45df4e1fde484b99d254cf33c60bcff8d7356b8fe4a0002",
+      "file_hash": "5add94fad17fe1690120dbee7165d1032399f2ac8afb645e562d47abb97a0cd3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2307,7 +5055,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "d1c6dbe86699c63c51c04e6a2a8f06236cdbd4275bed6ce1479dac0263b41b0d",
       "mismatches": [],
@@ -2320,7 +5070,9 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "307b1aa92ffc9c5dde5a150618a7e766830c4416f64984f7d0a8345b57bf8709",
       "mismatches": [],
@@ -2333,12 +5085,19 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
       "file_hash": "8aceeb2a62aa60820121ac30ea554a1ecc14e075493488838a9b0b26a3a8c70b",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The Hit Points are calculated. The sheet has no value for the recovery check DC, which is stated in the text.",
+        "state_hash": "ee66b3d9db6e3eb9f29e972df729e2df67dad401ebdc13035e690671e31e66cd"
+      }
     },
     "feat.general.untrained-improvisation": {
       "fields_checked": [
@@ -2346,9 +5105,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "80b5f932bf8d6f886aa11f5e2c6043ac53dd9c782cf1960d1509c78fa46d63f9",
+      "file_hash": "ccd89ad331d2b37c423dbc9249b74f770d5b3bcb91ed183ecd7b15ac70afbe78",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2359,9 +5120,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "35dd314910122ba2051b4279f90cdcdcea19584e7a8090dcb577eb175971d4f5",
+      "file_hash": "8e23bf2b1911cb3aeb2c53a5d5582b15798ed97e63b9d3b7e8b4f55b46c5d94b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2372,9 +5135,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "99be68f2385f0fa8a91816a3bb603b8e6841f1c56ef7b357302fb9e96890ad1b",
+      "file_hash": "a17990413a220bbe54e2a9ccaae6f38a8c8f14a6a978130df4faab17e155f31d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.advanced-first-aid": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "451d04d50489dc54372d08f08129b643191ff2651df343650bc56250889ba93f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2385,9 +5165,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "26aa69ed1be60fe9af77a1551b76b486a457ab46d7d1750fd23ed69708abf206",
+      "file_hash": "cd4b00eb646e329bc5954ca142825af58aaac5c7d96b4412110031fff665edd8",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2398,9 +5180,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "e8eb5dac61eea21d0f1cb67911c6c10f2da5ba56f9c18a356fa009151c2a02b1",
+      "file_hash": "6eddb65af18d2f41c37dda9c4e59ba74ac2001249607555ca52219a5cfd59db5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2411,12 +5195,39 @@
         "name",
         "level",
         "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "40793600eb0826c49878a607cdda82e1f086202af6b7e2f4b1c14664e7ec1aae",
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "It replaces a roll with a fixed result when the player chooses to, so it is decided in play.",
+        "state_hash": "25b30f92cad725fab1e88ba4a5d263d382edcb19592b67ba3993fd6c31ff3acf"
+      }
+    },
+    "feat.skill.automatic-knowledge": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9c5e5db9e3815d5fdd99758f30c3a0a95018c6d54157b7908066f3e71002adda",
+      "mismatches": [
         "prerequisites"
       ],
-      "file_hash": "99709b644c2246dba71c1eb426adaf3e01fe56ebe13e24cdad43a2166b09d579",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "verdict": "waived",
+      "waiver": {
+        "reason": "\"A skill with the Recall Knowledge action\" is spelled out as the skills that have it, and the choice offers only ones Assurance applies to.",
+        "state_hash": "78f7c460e41d8e88b3bca6dd9fa43b83383d5a7276b4df0dd36497b7d4b2b298"
+      }
     },
     "feat.skill.bargain-hunter": {
       "fields_checked": [
@@ -2424,9 +5235,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "fcf6b2c2d92be9948738e355ae1e3f1a5883bdc6928996d2e89f549407c258d4",
+      "file_hash": "e84708539d782ee699ebef23351918e0e0e304ba78d508cf060e5d98e9fee1e7",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.battle-cry": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0ab66725c03a82978ec5fa700d443ac5c7d8c65c1e7e0d679ecaeb6b6a104929",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2437,9 +5265,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "445ba041e4651a536495e3a338ae4c233b33ebb71770614fba44139ce15151dd",
+      "file_hash": "decad53e486543bd8acf93b480a7efb767841660d05365eba902cbbe9c8614df",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.bizarre-magic": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9821f689ef41ddb9fa81a817b4f48a5330d65697bcbbd349d46d4ad2054d4dd0",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.bonded-animal": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c9cfc6f51e2f48f8e115bd244c6b685bd758fcb760ff6dc376ed412a5d75cfa9",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.break-curse": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "17bcf7ce58308e5e9d011008399442e8bae3ce8743d1ce00ce5025982a1716d0",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2450,9 +5325,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "26ca9b02dd2c26397ce4af0b03271c837ab9b9e661db7ac18e272eac35c7c2a2",
+      "file_hash": "a3a1ad159a4d571a66a9b663f7cc523baaefd8cc91efc35f86320993cc53b810",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2463,9 +5340,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "729e6e86215b1c1c8d2a70b66f5cf212fc598d7c5e86d9c3120e23e95350e78f",
+      "file_hash": "94234b50b2887c1a2b59c16f85e3be4282b05af57029a502df1a2cc769efadfe",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.cloud-jump": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "bf3bab33861f7f61a9cccdfe847321d5f3d8b6b26c1bbf6109ca5d8a500f048f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2476,9 +5370,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "b29230a04aaa631ad1ed997b23905d0bd3da31f5375e5856dc288b8e32141950",
+      "file_hash": "888f023473f609150e28458442a45216c569c2fd39b8c5dfc7e069e0275dc67f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.communal-crafting": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "daf1dae6213327e2fce116a5ef4e0a884265dbf06426f59995ee34c3d8d4d917",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.confabulator": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "cb47862bcf9b27808a55d630760bc5f226e545c088e0b89aa94da1f656f04f33",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.continual-recovery": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "6403bb863de22ae8431715d60e5d90520acfe22228b85683048a5240af7cfd51",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2489,9 +5430,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "8eb0606e5a8e12527e1565df5c248c79606f112d1098d936f343ffe3c0acf846",
+      "file_hash": "254709b2059af7ceb7e9a89cd2ff5ff0cfc7dc0b85de4b1481ef6172e0bd53a6",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.craft-anything": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "122b8b991f33671c1b82eab989c05af507c879e49b0ca55db3911d7a97a24636",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.divine-guidance": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "26ff81b7f92043386a58a1117221540ec6ba640b2afa4439a938c9aeac24ca31",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2502,12 +5475,19 @@
         "name",
         "level",
         "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9164355ce9e8667d1e00859bd2c602bf31dc9a9076f1a0ef7afe1e7c3f21be9c",
+      "mismatches": [
         "prerequisites"
       ],
-      "file_hash": "d7bfd841ffd0d1737dc58d35fe3f024d2b5bc73c8d43df3446079348fc375c3c",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "verdict": "waived",
+      "waiver": {
+        "reason": "\"A skill with the Recall Knowledge action\" is spelled out as the skills that have it.",
+        "state_hash": "5d2e47d727e2e4f6f9a77593cffe1561b1a677c550a649842a45320ff4f91510"
+      }
     },
     "feat.skill.experienced-professional": {
       "fields_checked": [
@@ -2515,9 +5495,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "8f4db51f9fa6368710ac64f1730f8ebfc5418be4e1ef1a52d8771287646f5fb5",
+      "file_hash": "1001519ba2ba96c6483be460f0d1c60e9d7a61023ce39d5b933f22f345b6d468",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2528,9 +5510,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "045d7ed00e8ff950654350e3622bde07a9b964713d6328ad15dee575a32d839f",
+      "file_hash": "af8a5171bda5049f8dc4d39d5a0e4ff676f99792c13047ef912350a6047fa3fe",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2541,9 +5525,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "aff224d615a4422a7099cc0f785619d0d321e884095a0cd9b0c5ddd7d97893c4",
+      "file_hash": "72d698dabfb00861c41a441e6a082c1e58575bcde0acf3fe7dfad119c6c56d63",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2554,9 +5540,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "c47bf16d1a65761dadab52c2f3bac9bc40e126430587f7f99adfdb874b1bb22a",
+      "file_hash": "cf8ff09bd92713ac032ced189e985043d5ff272060e743b623512fe6c238f1c3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.foil-senses": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "41aa0739d5e0f68a2a20c853863d6fe41e04042261c6444d52b66855de3ffe99",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2567,9 +5570,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "6506201a691829544fbbd43acbe16716c1167622b9de19d830ca68578445dd31",
+      "file_hash": "8ef524bc9c39dcee53de16c58173dc06dec6fc933148cad0863b5886de1c2376",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.glad-hand": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "391e46e79d06bdb43789efd43c0ec9efc9a8f05cf09933dbbe7b963479c17ca9",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2580,9 +5600,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "e7cbaa7cd7e4e62f683b3131b02267cb323ba880f34f210e12d5b341003a3f33",
+      "file_hash": "137946d67d6f3a29d21cf65ca25b640ae4fb64320c32963e02ad516238ac31a5",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2593,9 +5615,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "88c9a13c425cf7038a860f7c5fbead64a200856eec8a8e2a1b8d10e9953769c0",
+      "file_hash": "b6526aafe27257bb3dd6ba659b281a2d352f7e4a99d4ec2d70f7421759079eaa",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2606,9 +5630,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "b5b237846edb9c8873105ffee551efb7de1c1ffc54bcddf9dfa15c98f99187f0",
+      "file_hash": "672653e1a94b3d5f38dfb11e13ac886357fd0fddedc75cb8327a29e2ecde9a20",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2619,9 +5645,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "4816aa22e6d17c14ee1a68e582cd748be77853f07fa0eea35e1537484e48b2c0",
+      "file_hash": "891c276ca40add79fa0cccf0c4478b0de541eefc6e552d4067183dae944cf8bd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.impeccable-crafting": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "896d67551761664ebe9d3e7b497a476da1eaa42a8f642d4984fe348f8b2aeb07",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2632,9 +5675,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "110fdf21c1902e4faeaa8d5612731a454f8db163ad5979df27ef4bf2a16e5330",
+      "file_hash": "dba9ff63f72346daa679d11779efcaa27bb264daa7d9b9e3840cf27c99148b2c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2645,9 +5690,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "b1bbce950fa5301a323d228609f07e57c8dcba0366f882a4b6cb4ddd736926d5",
+      "file_hash": "295d6cf96a8ec8d652deb9e06cee7a8341c03e205723d9c82eb98fb541d9aa7c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2658,9 +5705,191 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "7b4bda406e75d6a6201c44ce4c76fa69e3e909c1a925ad56ade1e7c8e81d416b",
+      "file_hash": "f6ed5802416ce05e9e2127aa81932dcfa3c5488593826542c8a28523938b54cd",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.inventor": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "e6ad0ce1db062b69012d954ded19a00a7e01dab7e74e6991cd9ecd131357f669",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.kip-up": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "2dc4a9312bae21206e6776eab0fb5e39d4e46b9d37bdbe2da73ee77e506a936a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.lasting-coercion": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "259ecde11a8adb0e050e191cc2465a7bcd68f1d331cec346d57a6145e610a2ea",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-codebreaker": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "7005f91a0eb1beb82b1e40955ff322aaf3b6188b0d86f88ac9fed39ea35ac34e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-linguist": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "d109a34633ace41f7dfac8016901d69dd68c3e773ad83773b123e79674ce74d8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-medic": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "4d5fd94dc6713e0900b2b1fb9c871c7ada14944cc9924d4b7784e92302e11e9e",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-negotiation": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "661278d5c9e57f126529a12141173a968a4b21f249fafb12db9332cbd680d335",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-performer": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "74f809e11674767e2f9c0f98d2e6fad4b4da99ea94737126b33c54ffad5b188d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-professional": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "0ee76b785ee7fb64eade4c8637200786bb04f470917cd68ab8ad48e390b505b9",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-sneak": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "9a5f7af9951cf3e2ae89fba86de930ee03eeb09cbadb78f9f12f7be4a1e08e01",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-survivalist": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "178bbaac71298ea6ce4d1cae0f7c720f4eb7f9fbb034aed414e153a2d9501357",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.legendary-thief": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "793623260c79353e9b6d37dfd317b32fcb31905f0c957464e339600a997738bb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2671,9 +5900,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "e78de7ba27a73eba0bbeeece0f22b266b6ebdc9b9aa029e372a6829a742de2a0",
+      "file_hash": "4c1f25276d1999884574350bf5e7423e4cd95b9b5a49573a50ffc5c29259d6df",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2684,9 +5915,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "8ec3b475106a1c7f75b30ef26aed8cfd1a322c099f98f224acb1cdfb3ee6ee0b",
+      "file_hash": "f8637d3a7cf9ade0412dda4d077728fb25655c84d929c9c698f49d7835b2a31f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.magical-crafting": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "2a6f0d19f99c6091111ac5cc41674848e302f88296f15cab5bbcf6fca8d42fe7",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.magical-shorthand": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "38bcd027db0cd0a1ed1e0ee1255885a73296b5f29a2d8a849e6593fb4c37b3d8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.monster-crafting": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1a6110512d9ed974e9ac1c2ad651236c7d2563ffac1e0b5547084d38076893c9",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2697,9 +5975,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "cb113bdb8002ece5ea833cac1910c439cef616ab61c04a450cfbb8309b722be5",
+      "file_hash": "c4b57aa597fc569f73df09770c918758d49438d1054f054faae4d18fa39fb161",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2710,9 +5990,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "fb317722ccee3533fcd8a56d8e7b564c8be40fd1ff16d95bc82e9371dbb5da83",
+      "file_hash": "75328b9896734a553132fcba763a77b13fc899b239adb2c3fa5cc0aa32a34aeb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2723,9 +6005,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "a532507f5bd07645bf0898e9191d7cbc5d250b5d335a76fbdb30ef8b5e8c9c8d",
+      "file_hash": "4bc39b3855b78857e893108f8fa0db446c8578abf6ec7f0a9abeeabb08e70951",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2736,9 +6020,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "34d04b27606ba8bad0636fe587d002ca4c05d8a0c83baf7d54e2d73fdcbd9815",
+      "file_hash": "712feb9e148f9f2fccac5765d11088d131d52ce9f5c2ebd1ab4fb27bc3b58eb0",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2749,9 +6035,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d7d1cf372bcb38d295427087c7b14ab79b52778bb7d6f42b3d7836cc25af003f",
+      "file_hash": "b080cf9fdf13303af7f81b314eb590a0ae0d3e0080d54f4adb29e29d35eb7489",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2762,9 +6050,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "410970e5dbf094d4c6622607abc4f2c2ff407c8ebf47220404ead81a9c2b582b",
+      "file_hash": "266e3db9cf88ed7db11eda88bfbfc3567d6e1be8e4fce2b88d4f164fec421120",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.planar-survival": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "fd086a5652a8a880f0a96f3e24492de9a4ec358c2b4b6b517b49a7dd959ddada",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2775,9 +6080,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "f5571e15fa3d197d3594f3a121c76b836462c681830358119aecf499bb09f2e1",
+      "file_hash": "8bdc3df2adc6fdd69e3cf0b65edd2d042958958e8f5776478dea98fc84d65f87",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quick-climb": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "ec71c1b81c0d719515d28ba52af465bbd7baba6e723cf6461c8e896b6dce7877",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2788,9 +6110,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "9fafaf683b8229b1a90631f5486a867bf4ee43ebf0147a3d7174dfb96873a04a",
+      "file_hash": "8d12b0a1e02afe5d5c1fc726af3cca7c5c2cd4bea827cfa150a925d90ec9d307",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quick-disguise": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "29e48a195c2bcc3ada4c4cd3388c3d54da2184396e960b63252a4f9a22162ace",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2801,9 +6140,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "8d774e1bb110f97fd9f21e42e497891078d72b8dc9efa17afac30d853e214d77",
+      "file_hash": "7c8c5631ab81078a224f963eb259fd8aa911b66bfb96cab812b5ed80dbe791a4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2814,9 +6155,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "fb7afa993ce0734f44c159859e052ad88638846a8f21b7df2946d84071d57da3",
+      "file_hash": "2dda4485075412e13200c43b9e0d6ddff60babaa0afb6e9a233368f88cb9af17",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quick-recognition": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "c900483404c41d9471e0841ba771c139ca0bade2f26f7305ce0b4caf4c1bd182",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2827,9 +6185,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "3ab74a666f840d310133a5c46b77869b99453bcfbeecab3d9933a22869044f16",
+      "file_hash": "9043e12edf0d668d5cfee1e2fbb37551ab4a7d44ecc5f5f35fdb0588a88e028b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2840,9 +6200,71 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d6c7fa0ed5ec7220b0c6ef0a176d59a6eea1e92773baf80e3f2caa2d57ff29f3",
+      "file_hash": "5b51e064d78a29110450303a3584add498ad819911a76df7fc2943e7549e39a4",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quick-swim": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "002cd4af4086591c194c49f4eaa362c7340e2071ab34daa2635ebd2577bb5470",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quick-unlock": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "085aaa0b3e5f6beecf59d14dc084bfc903a0c259c3acfb8f35e71018e6427692",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.quiet-allies": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1fce31a05049670fff1261211ed47884622a1e629bedf66027898f256efe179d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.rapid-mantel": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "aebd117726291c239339e2c2918b11df7bfbe37c303836151d822dfe220e2363",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2853,9 +6275,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "40e117f3672bd6abd086da99b2eefe7e88190b454ec40bd18e18dbdc7d52a7f1",
+      "file_hash": "6e94efe450fd758c2cbc6e98dda8d1db3660f59e9a26876eb2e3da9510086aa4",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2866,9 +6290,41 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "e6ad8a74cf97843245598093ce99718afc5df968e5325a6ee69ed7a61ff1252f",
+      "file_hash": "9db099598bc5ce48b87dcd4c0116684076c930a7dabdd230e3e105c68bebef9d",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.robust-recovery": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "fa1490ce002dc0c8ec8ea83ad4d555016d67dd8438936c96e3d4718d50634cf6",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.scare-to-death": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "34e7640c71f940b8c0391ecf92ed01d68bb2af8513db6efd6530103b721d1d61",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2879,9 +6335,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "629185fbdc16416c0588abac220087405f1a3250da1a1b70f5dcb05966b2b26c",
+      "file_hash": "f3ee635b2de43d34af1a524c9fb67b336ecf911d6987404d815d8e0fa40b0028",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2892,9 +6350,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "75f6d2582f1a1ed94ef2b9dc6ff506513e904bf7eafb7183908312bfef300a52",
+      "file_hash": "7263ba26e23ec38df7be5d295c626a97d7024d7efaf5fa4630c9002c1881886a",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.shameless-request": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "cd5423a41caaf4df131b66c2d802dcf6bc4072d0b01055d0b2af796eb5b0bdd6",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2905,9 +6380,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "29700cdf8c1ba0b347a9a96c9146647d6ec983c3886a85892a579a55bf3298c7",
+      "file_hash": "a2f8d11839859d8bcfa0bd506be23997debd387507b91e72e2fbabd10154ed9d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2918,9 +6395,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "655ccf5ec2a1ca909b6e8bdb8b35060b78ba1514004c5e60db17d78dc51b77bd",
+      "file_hash": "3c163715c4b34ce82b0fb02e9aaf0de011ed8eba8bba5ba05fd75b0175063458",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.slippery-secrets": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "1bf85079d75993aeea634c89517adbd6368f48d08cf219d00efb4d5b02870273",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2931,9 +6425,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "a639884ce98dd2f004a0aa59de6d00b24eaab495c443ea08c8a148d2a6ffa5dd",
+      "file_hash": "9446555d2d1f93c0528290312d94b2fe0d425d5c770fff9413ffdbc05f4f06c2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2944,9 +6440,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "8db786720d98de35cbd2f2099933a4b5564792f2eb9624b8f9005b65d2938286",
+      "file_hash": "9cedb589abcfdc79b96322dd01f037f374b6138bd3c0a3c47a8011791ca85f9c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2957,9 +6455,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d1ab29ab68b97c01f5100e2f62ade72830f8af78c5d465add8bd068ae7f54c8d",
+      "file_hash": "2595f5d99227c86a75e8bc7f1de686daa6e6329f3469ca82d4ae51a109d6313b",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2970,9 +6470,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "bd52abc1390c13be753d8ad5e0de5be98c48251ccd6298feeb2a5f60d3dafe39",
+      "file_hash": "46b47a39e32bc76cb0aebb54f208b6b11d68333b24c6026629ea2254977f757c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2983,9 +6485,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "004fb733490c29fc4493ca3a560024adcad00c803ed82122ad7eea1707c76f90",
+      "file_hash": "21ac5a0b91961d04fc5474163e2b89611b2f064404761944059095ee76894aac",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -2996,9 +6500,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "77e7aad107590acf43c5a36be08564f0fde096d51da4294cce6219f73e1d6f33",
+      "file_hash": "87f0bf457ebc6c3eb5a5e8bf7190cc621a7a3189829cb4f607d82b3cf252d305",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.swift-sneak": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "d17595e7ca3f2a3d0bc5803d93f5a00f32d9d1867e585c5b8ef1b97aba9f4c0a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3009,9 +6530,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "f3823ab88f4edb49fd90a8be456da50ce39465bb7d0045155c15e608357159c3",
+      "file_hash": "a7cbc5b5e81da56f053e935c2d326fcb687c6c96da6071212ef1ec3a7caf537a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3022,9 +6545,26 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "68eb50524e6efba96e2931c1f6b7d0c90da1d1936e9a27f972bced8e55ef4e7e",
+      "file_hash": "234bf3603c4d0af46e6ebe53089e71e8fe7cc8363c9877870fe9d5d5272d6e26",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.terrified-retreat": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "424c36be18f1089f00c710eaa5475d1cc4637e1a04deb626a6117bc80eb7d968",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3035,9 +6575,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "65fc2aa199ec93cf829698601172405a1da7eaee38e2c84207c0f978007ce3ac",
+      "file_hash": "8cad3a81e9e0f34ff43fb86250216a3d52b4da99c220f91c2f58dfb3bee202cb",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3048,9 +6590,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "fc1a62c5b9973abfeb74b31abb7083a2bcfccd7249624f940bfcad88417f57b7",
+      "file_hash": "8b5b12314831ec5b74cde273a0966949fef9b715040c73f58889a6cb2383aefc",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3061,9 +6605,11 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "cdaa63048089787bf2eeb9bff483af429a8dc26ef9e84e591c51625adb3b0913",
+      "file_hash": "4c4da5b001311a69522f02e8960288122104b9443135a68dccbfcbc61fd5bd92",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3074,9 +6620,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "d333133202b55bf8c1bb78428134c186b96eafb7ed687e0c7eb2dc396600787a",
+      "file_hash": "cd1c2e9f3b9f441a28b6dfc913072ea5ff4ccf19f5f232fdd626db9cf9923ea9",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.unified-theory": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "813a2cafab2e45b10be252238a97ba35f0bd6f010cf3ab13eb52be026b403ea8",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.unmistakable-lore": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "a06cfac3d534d3ab1beb0b680eef4caa7132113042e0ea48377471dcc525a10f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.unusual-treatment": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "18b153a44bbc35e94ff89ccba9d19d17aba7c5d7cfdf2a334c6ce8baecddae8d",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -3087,9 +6680,56 @@
         "name",
         "level",
         "category",
-        "prerequisites"
+        "prerequisites",
+        "repeatable",
+        "effects"
       ],
-      "file_hash": "237e48ce231f7f1671aefb5445684d58852bad85191f7670fd55e38ecfe701b4",
+      "file_hash": "90e664b695d72cce3a1ef6b95cc5d3f9416fa1f20304cc82a5722c33105113fb",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.wall-jump": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "8b5d39c7ab37960f6c81d136316558fa2ed69b17da306941855c031e49c9f94b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.ward-medic": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "636238939109c2b76045c0b5214fd91a722f2a3fddf5a49f2bba260e42a15145",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.skill.wary-disarmament": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "level",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "effects"
+      ],
+      "file_hash": "3343ced221bb76703907e6851d191bac47aaf145c640d2adcdfb9305cf08a0b3",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4115,7 +7755,8 @@
     "heritage.dwarf.ancient-blooded": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "11e757721951e28e2201ff331dfdcb0baaf3631fca4971d03e1494de2a74ef46",
       "mismatches": [],
@@ -4125,7 +7766,8 @@
     "heritage.dwarf.death-warden": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "55c675510f789829493a44a7008f415d5a92241d6c10588f423bba2596b879fe",
       "mismatches": [],
@@ -4135,7 +7777,8 @@
     "heritage.dwarf.forge": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "13cf351c8938f85db86192699cba441c74fcc3bb1173f2a2ec3e08ea04fc82ef",
       "mismatches": [],
@@ -4145,7 +7788,8 @@
     "heritage.dwarf.rock": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "52e647a84e0fdc828f31ee243293aa7d5384a0ad62850fc91519967b6c0e5c52",
       "mismatches": [],
@@ -4155,7 +7799,8 @@
     "heritage.dwarf.strong-blooded": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "3df5bdddbffe5ea73b9866cdac92cdc94678c243577111907206700f0ee2d485",
       "mismatches": [],
@@ -4165,7 +7810,8 @@
     "heritage.elf.ancient": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "d1ca5330011e853638037d178ab62b8becacabb004c97d7150bf2116eb06cc8f",
       "mismatches": [],
@@ -4175,7 +7821,8 @@
     "heritage.elf.arctic": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "28df5730d4af0b021614b3eb217474902fac146cfdbb7cc747721c1448c414b1",
       "mismatches": [],
@@ -4185,7 +7832,8 @@
     "heritage.elf.cavern": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "24caf83dc9fd52a3e1efceb7d337140c375bffb1ba673c16854eca891e088243",
       "mismatches": [],
@@ -4195,7 +7843,8 @@
     "heritage.elf.seer": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "ab5b41443bcfbe866886e347286170009073d5bff5e63df3bb7a8e927c981240",
       "mismatches": [],
@@ -4205,7 +7854,8 @@
     "heritage.elf.whisper": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "6f40c0a2baee047109ef8871aec179c049790e105f92d9104e28910c25f60d20",
       "mismatches": [],
@@ -4215,7 +7865,8 @@
     "heritage.elf.woodland": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "940c26ca28e5e44c7014870fa1fd17407737fa443bf6e221bca15de0e6950022",
       "mismatches": [],
@@ -4225,7 +7876,8 @@
     "heritage.gnome.chameleon": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "b0b7ef8db2b77ae559ae298037ed695c52eb8ceb8ccae87b8bbfe023588ffb56",
       "mismatches": [],
@@ -4235,7 +7887,8 @@
     "heritage.gnome.fey-touched": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "f0aedd677fe0a13da5fb9cb657586ff2ca6b742aed8a4a8b9c465b95fea69024",
       "mismatches": [],
@@ -4245,7 +7898,8 @@
     "heritage.gnome.sensate": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "72530d9a1dc28288a9ee9aa4c3387cf84f96fbfea2c2d9a6f1689a398704d422",
       "mismatches": [],
@@ -4255,7 +7909,8 @@
     "heritage.gnome.umbral": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "17d65636a5495461d0e7ac1f589ba6f53341c3367b8c5a82c2e1711ca3742766",
       "mismatches": [],
@@ -4265,7 +7920,8 @@
     "heritage.gnome.wellspring": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "89a422e57786ab7e69d258bf6e46e17bad269a78b57aef542db60a9de4a1f5d4",
       "mismatches": [],
@@ -4275,7 +7931,8 @@
     "heritage.goblin.charhide": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "d06f771946680c1b45a927a9c16674ef7dcf4017a462829f50663376dbcb1b31",
       "mismatches": [],
@@ -4285,7 +7942,8 @@
     "heritage.goblin.irongut": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "275be1cd03f3eabbfbbeed996b30d9b33e8be2c1c7bb311a0b40c1b72f66f34e",
       "mismatches": [],
@@ -4295,7 +7953,8 @@
     "heritage.goblin.razortooth": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "28cad09666b3e688194e8cc39169d819ea704aa1af3b96682ebb0a739c753fa2",
       "mismatches": [],
@@ -4305,7 +7964,8 @@
     "heritage.goblin.snow": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "172b60bde01fdf698655b127d6aa23e6527d611726a23430c6f9f638b8d53f98",
       "mismatches": [],
@@ -4315,7 +7975,8 @@
     "heritage.goblin.unbreakable": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "61c95500227b71e4040b191b7ea7ef3c46297011715d30f26ba059af0d92a17d",
       "mismatches": [],
@@ -4325,7 +7986,8 @@
     "heritage.halfling.gutsy": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "10a4a68459dd69139e2448359753d3274bcfa2139f41d4dfe99ecf9aca310f04",
       "mismatches": [],
@@ -4335,19 +7997,26 @@
     "heritage.halfling.hillock": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "ca8ca06ba9c2a1fc5246c3a41fcc1c7812fdcab1ee89726f7569bafa7abee146",
-      "mismatches": [],
-      "verdict": "match",
-      "waiver": null
+      "mismatches": [
+        "effects"
+      ],
+      "verdict": "waived",
+      "waiver": {
+        "reason": "The sheet has no value for this, so it is stated in the text: extra Hit Points when resting overnight.",
+        "state_hash": "d161d0e3ce7d959bb9d0b33dd1f624c7c0772bca39dca41ef537b87c3d27401d"
+      }
     },
     "heritage.halfling.nomadic": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "14590a6dd2b74b0db1d90e275d864dd719cf486d9c3c49450af68c6efb990bff",
+      "file_hash": "79da87bb638571987c04b0de8ea68e8630510e545ccc88d402249dcb672f20aa",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4355,7 +8024,8 @@
     "heritage.halfling.twilight": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "7c58251d481b408a669add5188697924eea531aa9338ff47b65a59aff97e85b5",
       "mismatches": [],
@@ -4365,7 +8035,8 @@
     "heritage.halfling.wildwood": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "a15ffc95fd0facd278299349f608d69348773e957eebc475752500480c12efb0",
       "mismatches": [],
@@ -4375,9 +8046,10 @@
     "heritage.human.skilled": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "9ca050ae9a3b90f4040d05bc1a606528351025cfff1ac4ea83dbce2cabe5c39c",
+      "file_hash": "ff5069fa3595b1674b2b73faf501aae61faa143d0743428bba6bc8ac82322008",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4385,7 +8057,8 @@
     "heritage.human.versatile": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "b4a67921687e4b16a1192a46c71fc0a8f52946306bc305f8e9bdec5cc1a095f6",
       "mismatches": [],
@@ -4395,7 +8068,8 @@
     "heritage.leshy.cactus": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "83aef703d8f0bed63698ef703b028970c0ed252784d9c065f53fa1b96ff30757",
       "mismatches": [],
@@ -4405,7 +8079,8 @@
     "heritage.leshy.fruit": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "7a02c4377e616c72080b1b595a93f2be1a826a1e07de195151f13b15063ae4bb",
       "mismatches": [],
@@ -4415,7 +8090,8 @@
     "heritage.leshy.fungus": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "be5386b10cf792e0cd753647cd0a368b55b4189575a750afbb6211510061b76f",
       "mismatches": [],
@@ -4425,7 +8101,8 @@
     "heritage.leshy.gourd": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "5c1869d84248c88731a07aebb5277fee4e4d6217e6acef1c62f7516118526a2b",
       "mismatches": [],
@@ -4435,7 +8112,8 @@
     "heritage.leshy.leaf": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "70613f79ca0d216bc54dbeb046079e23b3eac404061ebd8a6f6572ee6902b03e",
       "mismatches": [],
@@ -4445,7 +8123,8 @@
     "heritage.leshy.lotus": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "83f8d5b17314e4e2eb8e9f5b84d93f0afed9c765532d1b121e5d12eab14b59e8",
       "mismatches": [],
@@ -4455,7 +8134,8 @@
     "heritage.leshy.root": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "1dfdc0b8e3cada0a0a6f42dab416e93340afec8406d71ee4c7a93ee3d7d4791c",
       "mismatches": [],
@@ -4465,9 +8145,10 @@
     "heritage.leshy.seaweed": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "45dbaede3ef429d0d887b80b1875aadb50aa44bb3941d73a27eca285e071fe0a",
+      "file_hash": "2ff5542426d8fcfd7ddb69a2157ea89d17fd0a96fce86c08b8c8f992e2e47faa",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4475,7 +8156,8 @@
     "heritage.leshy.vine": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "0549852a37cc81cd6f1d5f4a76bd5233f898a377438aaf0fdb0dc019d85f4a13",
       "mismatches": [],
@@ -4485,7 +8167,8 @@
     "heritage.orc.badlands": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "1be59873e2dc5a3d3676ef821c8ff2e2fb641d6759069740cd9bdad837ab2bcd",
       "mismatches": [],
@@ -4495,9 +8178,10 @@
     "heritage.orc.battle-ready": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "f95f3e909ecca914546a83c8429640d3dce0c269f935142a066e7e6050de5227",
+      "file_hash": "661791d4108bec60267d83f1c915fb27fa785a05003f82ed596ad019f01c755a",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4505,9 +8189,10 @@
     "heritage.orc.deep": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "8df467671bb4ce9c4de9e182eaf575f99731bf7b6cd596a386e4577e14857c3c",
+      "file_hash": "9f811f48b39bb5f6a4081540958296c6b2acb3cf104bb9cabdd772ac01b04f2e",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4515,7 +8200,8 @@
     "heritage.orc.grave": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "6c845cd27da7b290aed3dc595f6c72f5df3f807be1c992de4d8b09f846795a9e",
       "mismatches": [],
@@ -4525,9 +8211,10 @@
     "heritage.orc.hold-scarred": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
-      "file_hash": "0b66843ca7d7540a6fa0aa4dcfeff52272fc1fd186c5f277fb830bc8c5bf613a",
+      "file_hash": "2e68e2e3f6822a40dae45d47cd396820f5359bb2f2c2a0325a65d14f070f5fec",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -4535,7 +8222,8 @@
     "heritage.orc.rainfall": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "b0dc7276972d6c50510b706c83a957baa69c638c0d88a7f274d02b24fb7ce1cb",
       "mismatches": [],
@@ -4545,7 +8233,8 @@
     "heritage.orc.winter": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "189652f7bb9162ffd1747315b158a8c11109c1164fa11c640d7493529baa940b",
       "mismatches": [],
@@ -4555,7 +8244,8 @@
     "heritage.versatile.aiuvarin": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "085963a66327522019f6da409f79b953ea438cbfe67dd4ed6231212bffb504f3",
       "mismatches": [],
@@ -4565,7 +8255,8 @@
     "heritage.versatile.dromaar": {
       "fields_checked": [
         "existence",
-        "name"
+        "name",
+        "effects"
       ],
       "file_hash": "4ff06b5f48cfcfff2f608154390b2488641984b34ba9197a81b50bb2bbfa4e34",
       "mismatches": [],
@@ -6730,11 +10421,11 @@
       "waiver": null
     }
   },
-  "rules_version": "pf2e-pc.0.4.0",
-  "tool_version": "0.1.0",
+  "rules_version": "pf2e-pc.0.5.0",
   "source": {
     "kind": "foundry-pf2e",
-    "tag": "pf2e-8.4.1",
-    "sha256": "b0a649e6f9859350f7eca86e85082ac68b20309f4335c77bf6e1643aff009c8a"
-  }
+    "sha256": "b0a649e6f9859350f7eca86e85082ac68b20309f4335c77bf6e1643aff009c8a",
+    "tag": "pf2e-8.4.1"
+  },
+  "tool_version": "0.1.0"
 }

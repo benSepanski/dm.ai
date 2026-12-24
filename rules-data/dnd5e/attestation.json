@@ -1,6 +1,6 @@
 {
   "claims_full_breadth": false,
-  "generated": "2026-09-06",
+  "generated": "2026-12-23",
   "missing_from_data": {
     "armor": {
       "count": 0,
@@ -10,7 +10,15 @@
       "count": 0,
       "names": []
     },
+    "epic_boons": {
+      "count": 0,
+      "names": []
+    },
     "fighting_styles": {
+      "count": 0,
+      "names": []
+    },
+    "general_feats": {
       "count": 0,
       "names": []
     },
@@ -349,10 +357,146 @@
         "features_l1",
         "advancement",
         "weapon_mastery_count",
+        "uses",
         "equipment_packages",
         "gold_alternative"
       ],
-      "file_hash": "cd4f5c366e4427e2bfa1152fc47b9dbca010bf439a90491ff78f248f4c0916b4",
+      "file_hash": "e080a18e034fe67672708219987f99dd72f8bb892b65e4df2aa6f9693a806392",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.combat-prowess": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "b78818a46c0bd39d568838f04f4b328bfce008bab1a05e6f4c38f9b835043ad2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.dimensional-travel": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "6edb0e1fb0951c721c1c5947eefd3507c9e8ab67611dced24d1e3753c35c8d03",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.fate": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "b727a99cfb2c11c19d524e8b1fc43c0fe077f412410288202b1d3d522fbadc7b",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.irresistible-offense": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "1dd74c10d9843376bbcdf5e95c99207b7cc42c31c904ec8b9ef5ebb7bd3aefd3",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.night-spirit": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "a04021d8106e203f8680243d0e57ad42d63594cef22ec521a938d3fd6269b073",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.spell-recall": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "284a8f06cd94d5147df3fc05ed968b4d2d92d73f45c92c2fcb3989e36921507f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.boon.truesight": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "d2bbbd965b7fd83593061aa76754f83d504b2d09188be54e37d6ac129f02c49f",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.general.ability-score-improvement": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "a8a95f42908189c6747ed96713942f84bb557f080745d11b6732f82f20bd03f2",
+      "mismatches": [],
+      "verdict": "match",
+      "waiver": null
+    },
+    "feat.general.grappler": {
+      "fields_checked": [
+        "existence",
+        "name",
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
+      ],
+      "file_hash": "805344e87a75a65e482f7feaa0dcb6f5cbe208911f8c54f06501a8ab88807f46",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -361,7 +505,11 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
       "file_hash": "c52ff85a146899fc863e42d8a82994ea11cf421103bfa60a31b74664dd5aa917",
       "mismatches": [],
@@ -372,9 +520,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "a0550342ea126148c0f778d8942f32e3dc8dc3bd9e7829031f8238c4ba6ef012",
+      "file_hash": "34a8912569a77f31c0ad111e1feca7a44cfff0e48ceb93dcf6df70a8ff9dc363",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -383,7 +535,11 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
       "file_hash": "93bd33d592ef2f55231647fb42f911022cc9710409dc2408111efe0c98a601ce",
       "mismatches": [],
@@ -394,9 +550,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "5d7fceda4afcff93a5e0a0346ecbb3302a6763c0c21ccb4faa38642ac401fbae",
+      "file_hash": "0f64e215b2da5596d5ce87f26483480be8918eb21a8173d20529d3f59bf3750f",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -405,9 +565,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "b430dcf74874c1ec2fdb9aaf97d0f2ff77144d2ebe107b1508ad2ce56ce015e5",
+      "file_hash": "a65d72f2366c54400a321bdf3b71aced2c768c18e9b42c9e1278878518241293",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -416,9 +580,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "f36f136494a327986ab4d7da85931b6e072d654f269d525be3ede0b521be2312",
+      "file_hash": "c23a58019ef46ff816c8de078a03b62d3e676324321f8f06abd0f3c12fe2be15",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -427,9 +595,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "d0f617e3c84b35a802714a616cb9c865f9144e38b0fa7d86ce5487f443d52eb8",
+      "file_hash": "8d5dbb9efb05878b9a05bc374c4419b533af43b3de5797e8c7110be3481095c2",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -438,9 +610,13 @@
       "fields_checked": [
         "existence",
         "name",
-        "category"
+        "category",
+        "prerequisites",
+        "repeatable",
+        "score_increase",
+        "effects_reviewed"
       ],
-      "file_hash": "dfdf08c4a8cca4a13bd9ed9c4cb8f02253c5a85c18e618922f5f169658732de7",
+      "file_hash": "17fe054ee5595071f5114ea81aca31c525c27426c7f93516eb36d5fc820fffcf",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -883,7 +1059,7 @@
         "class",
         "features"
       ],
-      "file_hash": "fd1bdb9bbce6d2e3a4714ce76d5485b47dc9a50d829b0c643721cd0943b62f19",
+      "file_hash": "453fb10d6086dee6c7215f8671c567fcda05163275ce6d8eaf1d757714dfcf0c",
       "mismatches": [],
       "verdict": "match",
       "waiver": null
@@ -1723,7 +1899,7 @@
       "waiver": null
     }
   },
-  "rules_version": "dnd5e-srd.0.2.0",
+  "rules_version": "dnd5e-srd.0.3.0",
   "source": {
     "commit": "f1f5060fd975aa2ffc3e4b336560ded479934d80",
     "kind": "srd521-markdown",

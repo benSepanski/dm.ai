@@ -6,7 +6,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use engine_core::{sheet_diffs, EngineError, EngineOps};
+use engine_core::{revision, sheet_diffs, EngineError, EngineOps, Ruleset};
 use types::{ClearedDecision, Decision, ReplayOutcome, Selection, VersionStatus};
 
 use crate::persistence::{DocState, Loaded};
@@ -135,7 +135,8 @@ fn parse_version_keys(text: &str) -> Result<BTreeSet<String>, String> {
 
 /// Compute a character's version status. Read-only: replays the log in
 /// memory, writes nothing.
-pub fn status_for(engine: &dyn EngineOps, known: &KnownVersions, loaded: &Loaded) -> VersionStatus {
+pub fn status_for(rs: &dyn Ruleset, known: &KnownVersions, loaded: &Loaded) -> VersionStatus {
+    let engine = rs.engine();
     if loaded.rules_version == known.current {
         return VersionStatus::Current;
     }
@@ -164,12 +165,24 @@ pub fn status_for(engine: &dyn EngineOps, known: &KnownVersions, loaded: &Loaded
         // Identical means the same values: a newer build may word a
         // breakdown differently (the detail text) without any number
         // moving, and that is not a divergence the DM must review.
-        Ok(replayed) if sheet_diffs(&loaded.sheet, &replayed).is_empty() => {
-            ReplayOutcome::Identical
+        Ok(replayed) => {
+            let differences = sheet_diffs(&loaded.sheet, &replayed);
+            // A draft's own checklist already says what it lacks.
+            let notices = match loaded.state {
+                DocState::Finalized => {
+                    revision::notices(rs, loaded.finalized_prefix()).unwrap_or_default()
+                }
+                DocState::Draft => types::Notices::default(),
+            };
+            if differences.is_empty() && notices.is_empty() {
+                ReplayOutcome::Identical
+            } else {
+                ReplayOutcome::Divergent {
+                    differences,
+                    notices,
+                }
+            }
         }
-        Ok(replayed) => ReplayOutcome::Divergent {
-            differences: sheet_diffs(&loaded.sheet, &replayed),
-        },
         Err(e) => {
             let (failing_decision, slot) = failing_decision(&loaded.log, &e);
             let would_reopen = if loaded.state == DocState::Draft {

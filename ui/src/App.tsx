@@ -6,7 +6,7 @@
 // The campaign view comes first on every load: it names the game this
 // directory plays (stamped once into the engine façade so the browser
 // selects the ruleset the server did), or asks for it on an empty campaign.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   cloneCharacter,
   createCharacter,
@@ -57,6 +57,9 @@ export function App() {
   const [resolveBusy, setResolveBusy] = useState(false);
   const [resolveError, setResolveError] = useState<string | null>(null);
   const [levelBusy, setLevelBusy] = useState(false);
+  // The character whose level was just finished: the page offers the next
+  // one before the sheet. Page state only — a reload shows the sheet.
+  const [justLeveled, setJustLeveled] = useState<string | null>(null);
 
   useEffect(() => {
     const onHashChange = () => setRoute(parseHash());
@@ -103,6 +106,7 @@ export function App() {
   );
 
   useEffect(() => {
+    setJustLeveled((id) => (route.view === 'character' && route.id === id ? id : null));
     void loadRoute(route);
   }, [route, loadRoute]);
 
@@ -231,18 +235,25 @@ export function App() {
     // Creation drafts and pending levels are the same guided dialog over
     // whatever steps the projection says are live; the router only picks
     // which draft view to hand over.
+    const leveling = character.state === 'leveling';
     const initial = character.state === 'draft' ? character : character.draft;
     return (
       <Wizard
         key={`${character.id}:${initial.version}`}
         initial={initial}
         onFinalized={() => {
+          setJustLeveled(leveling ? character.id : null);
           // Reload the truth (the finalized view carries the next level).
           void loadRoute({ view: 'character', id: character.id, page: 'sheet' }).then(() =>
             goto(`#/c/${route.id}/sheet`),
           );
         }}
-        onAbandoned={() => void loadRoute({ view: 'character', id: character.id, page: 'sheet' })}
+        onAbandoned={() => {
+          // Back to the sheet, not to the offer made when the last level
+          // finished.
+          setJustLeveled(null);
+          void loadRoute({ view: 'character', id: character.id, page: 'sheet' });
+        }}
         onExit={() => goto('#/')}
       />
     );
@@ -265,6 +276,26 @@ export function App() {
         />
         <Sheet sheet={character.sheet} />
       </div>
+    );
+  }
+
+  const startNextLevel = () => {
+    setLevelBusy(true);
+    levelUp(character.id, character.version)
+      .then(() => loadRoute({ view: 'character', id: character.id, page: 'sheet' }))
+      .catch((e: unknown) => setError(String(e instanceof Error ? e.message : e)))
+      .finally(() => setLevelBusy(false));
+  };
+
+  if (justLeveled === character.id && character.next_level !== undefined) {
+    return (
+      <LevelFinished
+        name={character.sheet.name}
+        next={character.next_level}
+        busy={levelBusy}
+        onNext={startNextLevel}
+        onSheet={() => setJustLeveled(null)}
+      />
     );
   }
 
@@ -291,23 +322,61 @@ export function App() {
             type="button"
             className="confirm level-up"
             disabled={levelBusy}
-            onClick={() => {
-              setLevelBusy(true);
-              levelUp(character.id, character.version)
-                .then(() => loadRoute({ view: 'character', id: character.id, page: 'sheet' }))
-                .catch((e: unknown) => setError(String(e instanceof Error ? e.message : e)))
-                .finally(() => setLevelBusy(false));
-            }}
+            onClick={startNextLevel}
           >
             Level up to {character.next_level}
           </button>
         </div>
       ) : (
-        !character.revision_pending && character.version_status.status === 'current' && (
+        character.awaiting_levels === true && (
           <p className="level-cap-note">Higher levels are coming.</p>
         )
       )}
       <Sheet sheet={character.sheet} />
     </div>
+  );
+}
+
+/** A level is finished and saved: offer the next one beside the sheet. */
+function LevelFinished({
+  name,
+  next,
+  busy,
+  onNext,
+  onSheet,
+}: {
+  name: string;
+  next: number;
+  busy: boolean;
+  onNext: () => void;
+  onSheet: () => void;
+}) {
+  const nextButton = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    nextButton.current?.focus();
+  }, []);
+  return (
+    <section className="level-finished" aria-labelledby="level-finished-title">
+      <h1 id="level-finished-title">Level {next - 1} finished</h1>
+      <p role="status">
+        {name} is saved at level {next - 1}.
+      </p>
+      <div className="level-finished-actions">
+        <button
+          type="button"
+          className="confirm"
+          ref={nextButton}
+          disabled={busy}
+          data-busy={busy || undefined}
+          onClick={onNext}
+        >
+          Level up to {next}
+        </button>
+        <button type="button" disabled={busy} onClick={onSheet}>
+          Go to the sheet
+        </button>
+      </div>
+    </section>
   );
 }

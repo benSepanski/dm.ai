@@ -77,16 +77,13 @@ pub fn registrations(data: &Arc<RulesData>) -> Vec<SlotRegistration<Pf2eState>> 
                     .as_ref()
                     .and_then(|id| d_apply.class(id))
                     .ok_or_else(|| ApplyError::new("choose a class before advancing"))?;
-                let adv = class.advancement_at(level).ok_or_else(|| {
+                class.advancement_at(level).ok_or_else(|| {
                     ApplyError::new(format!(
                         "{} has no level {level} in this rules data",
                         class.name
                     ))
                 })?;
                 state.level_advances += 1;
-                for feature in &adv.features {
-                    state.effects.extend(feature.effects.iter().cloned());
-                }
                 Ok(())
             }),
             validate: Box::new(|_, _| vec![]),

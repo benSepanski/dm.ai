@@ -242,12 +242,18 @@ fn revision_full_validation_with_thousand_sets_is_under_20ms() {
     let set = roll.last().unwrap().clone();
     roll.resize(1000, set);
     for _ in 0..5 {
-        engine_core::revision::validate_levels(rs.as_ref(), &log, &[]).unwrap();
+        engine_core::revision::validate_levels(rs.as_ref(), &log, &Default::default(), &[])
+            .unwrap();
     }
     let start = std::time::Instant::now();
     for _ in 0..100 {
-        engine_core::revision::validate_levels(rs.as_ref(), std::hint::black_box(&log), &[])
-            .unwrap();
+        engine_core::revision::validate_levels(
+            rs.as_ref(),
+            std::hint::black_box(&log),
+            &Default::default(),
+            &[],
+        )
+        .unwrap();
     }
     let mean = start.elapsed() / 100;
     eprintln!("full validation and projection: {mean:?}");
@@ -422,12 +428,14 @@ fn ability_archive_save_budget() {
 /// Fifty abilities of five modifiers and a grant each, on the longest logs.
 #[test]
 #[allow(clippy::disallowed_methods)] // timing a budget needs a clock
-fn projection_with_fifty_abilities_is_under_20ms() {
+fn projection_with_fifty_abilities_is_within_budget() {
     use ability_perf as a;
     for (name, rs, log) in a::builds() {
-        if !name.ends_with('3') {
-            continue;
-        }
+        let budget = match name.rsplit(' ').next().unwrap() {
+            "3" => 20,
+            "20" => 30,
+            _ => continue,
+        };
         let engine = rs.engine();
         let targets = engine.ability_targets(&log).unwrap();
         let grants = engine.grant_options();
@@ -444,22 +452,70 @@ fn projection_with_fifty_abilities_is_under_20ms() {
                 ability
             })
             .collect();
-        for _ in 0..3 {
-            engine.project(&log, &abilities).unwrap();
-        }
-        let start = std::time::Instant::now();
-        for _ in 0..100 {
-            std::hint::black_box(
-                engine
-                    .project(&log, std::hint::black_box(&abilities))
-                    .unwrap(),
-            );
-        }
-        let mean = start.elapsed() / 100;
+        let mean = mean(25, || {
+            use std::hint::black_box;
+            drop(black_box(
+                engine.project(&log, black_box(&abilities)).unwrap(),
+            ))
+        });
         eprintln!("{name} with 50 abilities: {mean:?}");
         assert!(
-            mean < std::time::Duration::from_millis(20),
+            mean < std::time::Duration::from_millis(budget),
             "{name}: projection with 50 abilities took {mean:?}"
+        );
+    }
+}
+
+/// Mean time of `runs` calls after a short warm-up.
+#[allow(clippy::disallowed_methods)] // timing a budget needs a clock
+fn mean(runs: u32, mut call: impl FnMut()) -> std::time::Duration {
+    for _ in 0..3 {
+        call();
+    }
+    let start = std::time::Instant::now();
+    for _ in 0..runs {
+        call();
+    }
+    start.elapsed() / runs
+}
+
+/// fighters-to-20: replaying a level-20 character, showing any level on the
+/// way there with its options and checklist, and checking every level of a
+/// corrected build.
+#[test]
+fn level_20_characters_are_within_budget() {
+    use ability_perf as a;
+    use std::hint::black_box;
+    use std::time::Duration;
+    for (name, rs, log) in a::builds() {
+        if !name.ends_with(" 20") {
+            continue;
+        }
+        let engine = rs.engine();
+        let replay = mean(50, || drop(black_box(engine.sheet(black_box(&log), &[]))));
+        let mut shown = Duration::ZERO;
+        for (_, end) in engine_core::revision::stage_ranges(rs.as_ref(), &log) {
+            let at = &log[..end];
+            // The level as it opens, before its own choices, lists the most.
+            shown = shown.max(mean(20, || {
+                drop(black_box(engine.project(black_box(at), &[])))
+            }));
+        }
+        let corrected = mean(10, || {
+            let all = engine_core::revision::validate_levels(
+                rs.as_ref(),
+                black_box(&log),
+                &Default::default(),
+                &[],
+            );
+            drop(black_box(all.unwrap()));
+        });
+        eprintln!("{name}: replay {replay:?}, show {shown:?}, corrected {corrected:?}");
+        assert!(replay < Duration::from_millis(10), "{name}: {replay:?}");
+        assert!(shown < Duration::from_millis(20), "{name}: {shown:?}");
+        assert!(
+            corrected < Duration::from_millis(100),
+            "{name}: {corrected:?}"
         );
     }
 }
