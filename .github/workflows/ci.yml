@@ -171,5 +171,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: ui
       - name: Playwright user stories
+        # Without this the first test compiles a debug server inside its own
+        # 60 s timeout.
+        env:
+          DMAI_SERVER_BIN: ${{ github.workspace }}/target/release/server
         run: npm run e2e
         working-directory: ui

@@ -176,7 +176,19 @@ These fixes have not had a second independent review.
 - Saving with the largest test archive: 200 ms, or 341 ms for a DM ability (limit 500).
 - Browser engine: 2,543,163 bytes (limit 2,621,440). About 3% is left, so the Wizard checkpoint
   will need a plan for size.
-- Hosted CI has not run; nothing has been pushed.
+- Hosted CI had not run when this was accepted. See below.
+
+## After acceptance
+
+Hosted CI failed on speed alone: the Rust suite took 30–39 s against its 20 s limit. No rules or
+results changed in fixing it, and no limit was raised. The suite now takes 9–10 s.
+
+- A Pathfinder character is worked out once per replay, not after every pick.
+- Feats and languages are looked up from an index.
+- Test builds lightly optimize dependencies, which makes the speed checks slightly easier to pass.
+- The fifty-ability timing averages 25 runs instead of 100.
+- CI's browser walkthroughs use the release server CI already builds.
+- The browser engine is now 2,561,864 bytes.
 
 ## Complaints logged
 
