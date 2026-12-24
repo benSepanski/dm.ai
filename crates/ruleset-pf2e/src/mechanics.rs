@@ -238,7 +238,8 @@ pub struct Pf2eState {
     /// Spells added to the spellbook at level-up, (level, spell ID).
     pub spellbook_added: Vec<(u32, String)>,
 
-    /// What the picks add up to; `lib.rs` refreshes it after every pick.
+    /// What the picks add up to, worked out once per replay after the last
+    /// pick (`lib.rs`). No pick's `apply` may read it.
     pub build: Build,
 
     /// DM ability effects. Always empty on a folded state: only

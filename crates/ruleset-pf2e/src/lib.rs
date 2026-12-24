@@ -90,21 +90,7 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
     registrations.extend(boosts::registrations(&data));
     registrations.extend(equipment::registrations(&data));
 
-    // Whatever a pick was, what the build adds up to is worked out again.
-    let registrations = registrations
-        .into_iter()
-        .map(|mut reg: engine_core::SlotRegistration<Pf2eState>| {
-            let (apply, data) = (reg.apply, data.clone());
-            reg.apply = Box::new(move |state, decision| {
-                apply(state, decision)?;
-                state.build = build::resolve(state, &data);
-                Ok(())
-            });
-            reg
-        })
-        .collect();
-
-    let d_sheet = data.clone();
+    let (d_sheet, d_settle) = (data.clone(), data.clone());
     Engine::new(
         steps,
         registrations,
@@ -112,6 +98,7 @@ pub fn engine(data: Arc<RulesData>) -> Pf2eEngine {
         Box::new(move |state, effects| mechanics::derive_sheet(state, &d_sheet, effects)),
         dm::rules(&data),
     )
+    .with_settle(move |state| state.build = build::resolve(state, &d_settle))
     .with_slot_titles(Box::new(|state, slot| {
         let id = slot.as_str();
         let base = id.strip_suffix(".late").unwrap_or(id);

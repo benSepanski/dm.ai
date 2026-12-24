@@ -20,6 +20,7 @@ pub struct Engine<S> {
     steps: Vec<StepRegistration<S>>,
     slots: Vec<SlotRegistration<S>>,
     new_state: Box<dyn Fn() -> S + Send + Sync>,
+    settle: Box<dyn Fn(&mut S) + Send + Sync>,
     sheet: SheetFn<S>,
     abilities: AbilityRules<S>,
     titles: TitleFn<S>,
@@ -141,10 +142,18 @@ impl<S> Engine<S> {
             steps,
             slots,
             new_state,
+            settle: Box::new(|_| {}),
             sheet,
             abilities,
             titles: Box::new(|_, _| None),
         }
+    }
+
+    /// Work out what the picks add up to, once per replay after the last
+    /// pick is applied. No `apply` may read what this fills in.
+    pub fn with_settle(mut self, settle: impl Fn(&mut S) + Send + Sync + 'static) -> Self {
+        self.settle = Box::new(settle);
+        self
     }
 
     /// Title cards from the build (see [`TitleFn`]).
@@ -173,6 +182,9 @@ impl<S> Engine<S> {
                 slot: decision.slot.clone(),
                 message: e.message,
             })?;
+        }
+        if !log.is_empty() {
+            (self.settle)(&mut state);
         }
         Ok(state)
     }
@@ -205,6 +217,9 @@ impl<S> Engine<S> {
             // Whether the choice would be offered today is not asked: a
             // changed rule must never strand a saved character.
             (reg.apply)(&mut state, decision).map_err(|e| error(e.message))?;
+        }
+        if !log.is_empty() {
+            (self.settle)(&mut state);
         }
         Ok(state)
     }
