@@ -1,6 +1,6 @@
 # Both Fighters to level 20 — report
 
-Checkpoint: `fighters-to-20` · Branch: `checkpoint/fighters-to-20` · Status: **delivered, awaiting review**
+Checkpoint: `fighters-to-20` · Branch: `checkpoint/fighters-to-20` · Status: **accepted 2026-12-24**
 
 ## What changed and why
 
