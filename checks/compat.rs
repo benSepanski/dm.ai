@@ -374,7 +374,8 @@ fn characters_of_the_last_release_move_on_with_their_picks() {
         assert_eq!((code, &out["outcome"]), (200, &json!("resolved")), "{out}");
         status
     };
-    for (i, (name, b, expect)) in cases.iter().enumerate() {
+    // Each case is its own character, so several can move on at once.
+    let move_on = |i: usize, (name, b, expect): &(String, Value, &str)| {
         let id = format!("old-{i}");
         let status = resolve(&id);
         if !expect.is_empty() {
@@ -406,7 +407,14 @@ fn characters_of_the_last_release_move_on_with_their_picks() {
             let up = lv::complete_level(&c, url, &id);
             assert_eq!(up["next_level"], 5, "{name}: {up}");
         }
-    }
+    };
+    let numbered: Vec<_> = cases.iter().enumerate().collect();
+    std::thread::scope(|scope| {
+        for part in numbered.chunks(numbered.len().div_ceil(4)) {
+            let move_on = &move_on;
+            scope.spawn(move || part.iter().for_each(|(i, case)| move_on(*i, case)));
+        }
+    });
 
     resolve("half");
     let view = lv::character(&c, url, "half");

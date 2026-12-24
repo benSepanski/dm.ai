@@ -1083,6 +1083,21 @@ pub struct RulesData {
     pub skills: Vec<SkillRecord>,
     pub equipment: EquipmentFile,
     pub spells: SpellsFile,
+    index: Index,
+}
+
+/// Lookups a replay repeats too often to scan for. Built once by `parse`;
+/// the records never change after it.
+#[derive(Debug, Clone, Default)]
+struct Index {
+    ancestry_feats: BTreeMap<String, usize>,
+    class_feats: BTreeMap<String, usize>,
+    general_feats: BTreeMap<String, usize>,
+    languages: BTreeSet<String>,
+}
+
+fn positions<'a>(ids: impl Iterator<Item = &'a String>) -> BTreeMap<String, usize> {
+    ids.enumerate().map(|(at, id)| (id.clone(), at)).collect()
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -1102,7 +1117,7 @@ fn parse<T: serde::de::DeserializeOwned>(file: &'static str, s: &str) -> Result<
 
 impl RulesData {
     pub fn parse(files: &RulesDataFiles<'_>) -> Result<Self, DataError> {
-        let data = RulesData {
+        let mut data = RulesData {
             manifest: parse("manifest.json", files.manifest)?,
             ancestries: parse("ancestries.json", files.ancestries)?,
             heritages: parse("heritages.json", files.heritages)?,
@@ -1114,6 +1129,16 @@ impl RulesData {
             skills: parse("skills.json", files.skills)?,
             equipment: parse("equipment.json", files.equipment)?,
             spells: parse("spells.json", files.spells)?,
+            index: Index::default(),
+        };
+        data.index = Index {
+            ancestry_feats: positions(data.ancestry_feats.iter().map(|r| &r.id)),
+            class_feats: positions(data.class_feats.iter().map(|r| &r.id)),
+            general_feats: positions(data.general_feats.iter().map(|r| &r.id)),
+            languages: (data.ancestries.iter())
+                .flat_map(|a| a.languages.iter().chain(&a.additional_languages))
+                .cloned()
+                .collect(),
         };
         data.check_integrity()?;
         Ok(data)
@@ -1618,7 +1643,8 @@ impl RulesData {
         self.heritages.iter().find(|r| r.id == id)
     }
     pub fn ancestry_feat(&self, id: &str) -> Option<&AncestryFeatRecord> {
-        self.ancestry_feats.iter().find(|r| r.id == id)
+        let at = self.index.ancestry_feats.get(id)?;
+        self.ancestry_feats.get(*at)
     }
     pub fn background(&self, id: &str) -> Option<&BackgroundRecord> {
         self.backgrounds.iter().find(|r| r.id == id)
@@ -1637,10 +1663,12 @@ impl RulesData {
         self.classes.iter().find(|r| r.id == id)
     }
     pub fn class_feat(&self, id: &str) -> Option<&ClassFeatRecord> {
-        self.class_feats.iter().find(|r| r.id == id)
+        let at = self.index.class_feats.get(id)?;
+        self.class_feats.get(*at)
     }
     pub fn general_feat(&self, id: &str) -> Option<&GeneralFeatRecord> {
-        self.general_feats.iter().find(|r| r.id == id)
+        let at = self.index.general_feats.get(id)?;
+        self.general_feats.get(*at)
     }
     pub fn feat(&self, id: &str) -> Option<FeatRef<'_>> {
         self.general_feat(id)
@@ -1658,12 +1686,8 @@ impl RulesData {
         self.feat(id).is_some_and(|f| f.repeatable)
     }
     /// Every language the ancestries publish, by name.
-    pub fn languages(&self) -> BTreeSet<&str> {
-        self.ancestries
-            .iter()
-            .flat_map(|a| a.languages.iter().chain(&a.additional_languages))
-            .map(String::as_str)
-            .collect()
+    pub fn languages(&self) -> &BTreeSet<String> {
+        &self.index.languages
     }
     /// The name of whatever an option of a further choice stands for.
     pub fn choice_name(&self, id: &str) -> String {

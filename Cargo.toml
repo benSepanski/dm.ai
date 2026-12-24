@@ -61,8 +61,9 @@ opt-level = 1
 [profile.dev.package.ruleset-dnd5e]
 opt-level = 1
 
-# The save budgets are dominated by reading and writing one large document.
-[profile.dev.package.serde_json]
+# Every dependency: the save budgets are dominated by reading and writing one
+# large document, and most of a server test is HTTP and JSON.
+[profile.dev.package."*"]
 opt-level = 1
 
 [profile.release]

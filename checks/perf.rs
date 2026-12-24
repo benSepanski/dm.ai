@@ -452,18 +452,12 @@ fn projection_with_fifty_abilities_is_within_budget() {
                 ability
             })
             .collect();
-        for _ in 0..3 {
-            engine.project(&log, &abilities).unwrap();
-        }
-        let start = std::time::Instant::now();
-        for _ in 0..100 {
-            std::hint::black_box(
-                engine
-                    .project(&log, std::hint::black_box(&abilities))
-                    .unwrap(),
-            );
-        }
-        let mean = start.elapsed() / 100;
+        let mean = mean(25, || {
+            use std::hint::black_box;
+            drop(black_box(
+                engine.project(&log, black_box(&abilities)).unwrap(),
+            ))
+        });
         eprintln!("{name} with 50 abilities: {mean:?}");
         assert!(
             mean < std::time::Duration::from_millis(budget),

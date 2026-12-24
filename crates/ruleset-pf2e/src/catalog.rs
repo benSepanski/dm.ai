@@ -361,7 +361,7 @@ pub fn language_options(
     if !any && listed.iter().filter(|o| o.available).count() >= count as usize {
         return listed;
     }
-    data.languages().into_iter().map(view).collect()
+    data.languages().iter().map(|l| view(l)).collect()
 }
 
 /// What a further choice offers.
